@@ -1,0 +1,253 @@
+@import "tailwindcss";
+
+/*
+ * RAIHAN PATEL — THE CHECKING MARGIN (2026–2031)
+ * Central design tokens and editorial typography rules.
+ * Edit values here to apply changes across the entire website.
+ */
+:root {
+  --color-vellum: #F7F3E8;
+  --color-vellum-subtle: #EFE9D8;
+  --color-ink: #192D32;
+  --color-ink-muted: #3A4F54;
+  --color-teal: #14545A;
+  --color-teal-hover: #0E3E43;
+  --color-copper: #934825;
+  --color-copper-light: #B8653E;
+  --color-white: #FFFFFF;
+
+  --font-serif: "Spectral", Georgia, "Times New Roman", serif;
+  --font-sans: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --font-size-body: 1.125rem; /* 18px comfortable starting size */
+  --line-height-body: 1.65;
+  --measure-book: 65ch; /* 60–70 character measure */
+  --radius-panel: 0px; /* Square corners on editorial panels */
+  --radius-button: 0.375rem; /* Gently rounded buttons (6px) */
+}
+
+html {
+  font-family: var(--font-sans);
+  font-size: 100%;
+  background-color: var(--color-vellum);
+  color: var(--color-ink);
+  scroll-behavior: smooth;
+}
+
+body {
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  background-color: var(--color-vellum);
+  color: var(--color-ink);
+  margin: 0;
+  overflow-x: hidden;
+}
+
+@layer components {
+  .font-serif-editorial {
+    font-family: var(--font-serif);
+  }
+
+  .font-sans-ui {
+    font-family: var(--font-sans);
+  }
+
+  .font-mono-code,
+  .font-mono-tech {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .book-measure {
+    max-width: var(--measure-book);
+  }
+
+  /* Editorial panels: square corners, crisp hairline borders */
+  .editorial-panel {
+    border-radius: var(--radius-panel);
+    border: 1px solid rgba(25, 45, 50, 0.18);
+    background-color: var(--color-vellum);
+  }
+
+  .editorial-panel-subtle,
+  .editorial-panel-tinted {
+    border-radius: var(--radius-panel);
+    border: 1px solid rgba(25, 45, 50, 0.16);
+    background-color: var(--color-vellum-subtle);
+  }
+
+  .editorial-panel-ink {
+    border-radius: var(--radius-panel);
+    background-color: var(--color-ink);
+    color: var(--color-vellum);
+    border: 1px solid var(--color-ink);
+  }
+
+  .checking-margin-note {
+    border-left: 2px solid var(--color-copper);
+    padding-left: 0.875rem;
+  }
+
+  /* Gently rounded buttons with high-contrast focus states */
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0.625rem 1.25rem;
+    border-radius: var(--radius-button);
+    background-color: var(--color-teal);
+    color: var(--color-white);
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: 1rem;
+    line-height: 1.25;
+    text-decoration: none;
+    border: 1px solid var(--color-teal);
+    transition: background-color 150ms ease, border-color 150ms ease;
+    cursor: pointer;
+  }
+
+  .btn-primary:hover {
+    background-color: var(--color-teal-hover);
+    border-color: var(--color-teal-hover);
+  }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0.625rem 1.25rem;
+    border-radius: var(--radius-button);
+    background-color: transparent;
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: 1rem;
+    line-height: 1.25;
+    text-decoration: none;
+    border: 1.5px solid var(--color-ink);
+    transition: background-color 150ms ease, color 150ms ease;
+    cursor: pointer;
+  }
+
+  .btn-secondary:hover {
+    background-color: rgba(25, 45, 50, 0.07);
+  }
+
+  .btn-secondary-on-ink {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0.625rem 1.25rem;
+    border-radius: var(--radius-button);
+    background-color: transparent;
+    color: var(--color-vellum);
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: 1rem;
+    line-height: 1.25;
+    text-decoration: none;
+    border: 1.5px solid rgba(247, 243, 232, 0.45);
+    transition: background-color 150ms ease, border-color 150ms ease;
+    cursor: pointer;
+  }
+
+  .btn-secondary-on-ink:hover {
+    background-color: rgba(247, 243, 232, 0.1);
+    border-color: var(--color-vellum);
+  }
+}
+
+/* Visible keyboard focus across all surfaces */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible {
+  outline: 3px solid var(--color-copper);
+  outline-offset: 3px;
+}
+
+/* Editorial links: brief underline or colour transition */
+.editorial-link {
+  color: var(--color-teal);
+  text-decoration: underline;
+  text-decoration-color: rgba(20, 84, 90, 0.45);
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1.5px;
+  transition: color 140ms ease, text-decoration-color 140ms ease;
+}
+
+.editorial-link:hover {
+  color: var(--color-ink);
+  text-decoration-color: var(--color-copper);
+}
+
+.editorial-link-on-ink {
+  color: #E5DFCE;
+  text-decoration: underline;
+  text-decoration-color: #D88B68;
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1.5px;
+  transition: color 140ms ease, text-decoration-color 140ms ease;
+}
+
+.editorial-link-on-ink:hover {
+  color: #FFFFFF;
+  text-decoration-color: #FFFFFF;
+}
+
+/* Reduced motion compliance */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Clean CV & Book chapter print stylesheet */
+@media print {
+  body {
+    background-color: #FFFFFF !important;
+    color: #000000 !important;
+    font-size: 11pt !important;
+    line-height: 1.45 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .editorial-panel,
+  .editorial-panel-subtle,
+  .editorial-panel-ink {
+    background-color: #FFFFFF !important;
+    color: #000000 !important;
+    border: 1px solid #CCCCCC !important;
+    box-shadow: none !important;
+  }
+
+  a {
+    color: #000000 !important;
+    text-decoration: underline !important;
+  }
+}

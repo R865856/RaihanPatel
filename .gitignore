@@ -1,0 +1,12 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+
+# Private source documents (never deploy or commit employer-addressed/unredacted CVs)
+private-sources/
+.playwright-cli/

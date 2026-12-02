@@ -1,0 +1,7 @@
+# Legacy slug redirects and SPA fallback for static hosts (Netlify / Cloudflare Pages)
+/book/december-2026 /book/editions/dec-2026 301
+/cv/it-support /cv/it-support-v2026-12 301
+/cv/cybersecurity /cv/cybersecurity-v2026-12 301
+/cv/apprenticeships /cv/apprenticeships-v2026-12 301
+/cv/ai /cv/ai-technology-v2026-12 301
+/* /index.html 200
