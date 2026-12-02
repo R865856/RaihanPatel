@@ -1,0 +1,32 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "installCommand": "npm install --legacy-peer-deps",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "redirects": [
+    {
+      "source": "/assets/aistudio/The_Foundations_of_Modern_AI_-_Raihan_Patel_5e8f2b24.pdf",
+      "destination": "/assets/books/the-foundations-of-modern-ai-dec-2026.pdf",
+      "permanent": true
+    },
+    { "source": "/contact", "destination": "/hire", "permanent": true },
+    { "source": "/for/support", "destination": "/for/it-support", "permanent": true },
+    { "source": "/for/service-desk", "destination": "/for/it-support", "permanent": true },
+    { "source": "/for/cyber", "destination": "/for/cybersecurity", "permanent": true },
+    { "source": "/for/soc", "destination": "/for/cybersecurity", "permanent": true },
+    { "source": "/for/artificial-intelligence", "destination": "/for/ai", "permanent": true },
+    { "source": "/work/postforge", "destination": "/work/postforge-ai", "permanent": true },
+    { "source": "/work/ey", "destination": "/work/ey-smart-futures", "permanent": true },
+    { "source": "/work/ecoglow", "destination": "/work/ey-smart-futures", "permanent": true },
+    { "source": "/work/mealmind", "destination": "/work/ey-smart-futures", "permanent": true },
+    { "source": "/work/connect-muslim", "destination": "/work/connectmuslim", "permanent": true },
+    { "source": "/work/ucen", "destination": "/work/ucen-cyber-labs", "permanent": true }
+  ],
+  "rewrites": [
+    {
+      "source": "/((?!assets/|.*\\..*).*)",
+      "destination": "/index.html"
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 # Legacy slug redirects and SPA fallback for static hosts (Netlify / Cloudflare Pages)
+/assets/aistudio/The_Foundations_of_Modern_AI_-_Raihan_Patel_5e8f2b24.pdf /assets/books/the-foundations-of-modern-ai-dec-2026.pdf 301
 /book/december-2026 /book/editions/dec-2026 301
 /cv/it-support /cv/it-support-v2026-12 301
 /cv/cybersecurity /cv/cybersecurity-v2026-12 301
