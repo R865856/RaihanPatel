@@ -1,143 +1,157 @@
 import React from 'react';
-import { BrandMark } from './BrandMark';
-import { profileData } from '../utils/portfolio';
+import { RpMonogram, CheckingEndpointLink } from './BrandMark';
+import { profile } from '../content/profile';
 
 interface FooterProps {
   onNavigate: (path: string) => void;
 }
 
 export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
-  const handleNav = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
+  const handleInternalClick = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
     e.preventDefault();
     onNavigate(path);
   };
 
+  const primaryArchitecture = [
+    { label: '01. Overview', path: '/' },
+    { label: '02. Company & Journey', path: '/about' },
+    { label: '03. Products & PostForge AI', path: '/projects' },
+    { label: '04. Security & Network Lab', path: '/cybersecurity-lab' },
+    { label: '05. AI Library & Book Reader', path: '/ai-library' },
+    { label: '06. Professional Experience', path: '/experience' },
+    { label: '07. Credentials & Awards', path: '/certifications' },
+    { label: '08. Research & Insights', path: '/insights' },
+    { label: '09. Career & CV Studio', path: '/career' },
+    { label: '10. Direct Contact', path: '/contact' }
+  ];
+
   return (
-    <footer className="no-print border-t border-[#192D32]/20 bg-[#EFE9D8] text-[#192D32] mt-16">
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-8 border-b border-[#192D32]/15">
-          {/* Col 1: Identity & Availability */}
-          <div className="md:col-span-5">
-            <div className="flex items-center gap-2.5 font-serif-editorial font-bold text-xl">
-              <BrandMark size={24} />
-              <span>{profileData.publicBrandName}</span>
+    <footer className="no-print border-t border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] mt-20">
+      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
+          {/* Column 1: Master Brand Identity */}
+          <div className="lg:col-span-5">
+            <div className="flex items-center gap-3.5">
+              <RpMonogram size={36} />
+              <div>
+                <p className="font-display text-lg font-bold tracking-tight text-[#0F172A]">
+                  Raihan Patel
+                </p>
+                <p className="text-xs font-medium text-[#475569]">
+                  {profile.brandDirection} · {profile.location}
+                </p>
+              </div>
             </div>
-            <p className="mt-3 text-base text-[#192D32] max-w-md">
-              Based in {profileData.location}. Studying FdSc Cyber Security (Defensive Threat Detection) at UCEN Manchester.
+
+            <p className="mt-4 text-sm font-semibold text-[#0F172A]">
+              {profile.heroSubtitle}
             </p>
-            <p className="mt-2 text-sm text-[#3A4F54]">
-              Confirmed availability: <strong className="text-[#192D32]">{profileData.availability.days}</strong> · Next availability review by {profileData.availability.reviewByDisplay}.
+            <p className="mt-2 text-sm text-[#475569] max-w-md leading-relaxed">
+              “{profile.brandPhilosophy}” — Engineered to represent my long-term work in defensive cybersecurity, AI-assisted software systems, and technical authorship from December 2026 through 2036.
             </p>
+
+            <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2">
+              <CheckingEndpointLink
+                href={profile.githubUrl}
+                label="GitHub (SalamCircle)"
+                external
+              />
+              <CheckingEndpointLink
+                href={profile.linkedinUrl}
+                label="LinkedIn"
+                external
+              />
+              <CheckingEndpointLink
+                href={`mailto:${profile.email}`}
+                label={profile.email}
+                external
+              />
+            </div>
           </div>
 
-          {/* Col 2: Direct Routes */}
-          <div className="md:col-span-4">
-            <h2 className="text-sm font-bold tracking-wide text-[#934825]">
-              Employer &amp; Reader Routes
+          {/* Column 2: Complete 10-Section Brand Architecture */}
+          <div className="lg:col-span-4">
+            <h2 className="font-display text-xs font-bold tracking-wide text-[#0F172A]">
+              Platform Directory
             </h2>
-            <ul className="mt-3 space-y-2 text-base">
+            <ul className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 text-sm">
+              {primaryArchitecture.map((item) => (
+                <li key={item.path}>
+                  <a
+                    href={item.path}
+                    onClick={(e) => handleInternalClick(e, item.path)}
+                    className="text-[#475569] hover:text-[#1D4ED8] transition-colors"
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Column 3: Direct Recruitment & Verification Shortcuts */}
+          <div className="lg:col-span-3">
+            <h2 className="font-display text-xs font-bold tracking-wide text-[#0F172A]">
+              Verification &amp; Partner Routes
+            </h2>
+            <ul className="mt-3 space-y-2 text-sm">
               <li>
                 <a
-                  href="/for/it-support"
-                  onClick={(e) => handleNav(e, '/for/it-support')}
-                  className="editorial-link inline-block py-1"
+                  href="/for/cybersecurity"
+                  onClick={(e) => handleInternalClick(e, '/for/cybersecurity')}
+                  className="text-[#475569] hover:text-[#1D4ED8] transition-colors"
                 >
-                  I’m hiring for IT support
+                  For Cybersecurity &amp; SOC Teams
                 </a>
               </li>
               <li>
                 <a
-                  href="/for/cybersecurity"
-                  onClick={(e) => handleNav(e, '/for/cybersecurity')}
-                  className="editorial-link inline-block py-1"
+                  href="/for/it-support"
+                  onClick={(e) => handleInternalClick(e, '/for/it-support')}
+                  className="text-[#475569] hover:text-[#1D4ED8] transition-colors"
                 >
-                  I’m hiring for cybersecurity
+                  For IT Support &amp; Operations Teams
                 </a>
               </li>
               <li>
                 <a
                   href="/for/ai"
-                  onClick={(e) => handleNav(e, '/for/ai')}
-                  className="editorial-link inline-block py-1"
+                  onClick={(e) => handleInternalClick(e, '/for/ai')}
+                  className="text-[#475569] hover:text-[#1D4ED8] transition-colors"
                 >
-                  I’m interested in Raihan’s AI work
+                  For AI &amp; Software Teams
                 </a>
               </li>
               <li>
                 <a
-                  href="/book"
-                  onClick={(e) => handleNav(e, '/book')}
-                  className="editorial-link inline-block py-1"
+                  href="/cv"
+                  onClick={(e) => handleInternalClick(e, '/cv')}
+                  className="text-[#475569] hover:text-[#1D4ED8] transition-colors"
                 >
-                  Read The Foundations of Modern AI
+                  Interactive CV Studio (/cv)
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/assets/books/the-foundations-of-modern-ai-dec-2026.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-[#1D4ED8] hover:text-[#0F172A] transition-colors"
+                >
+                  Direct Book PDF (157p / 14.3 MB) ↗
                 </a>
               </li>
             </ul>
           </div>
-
-          {/* Col 3: Direct Contact & Optional External Links */}
-          <div className="md:col-span-3">
-            <h2 className="text-sm font-bold tracking-wide text-[#934825]">
-              Direct Contact
-            </h2>
-            <p className="mt-3 text-base font-semibold break-all">
-              <a href={`mailto:${profileData.approvedEmail}`} className="editorial-link">
-                {profileData.approvedEmail}
-              </a>
-            </p>
-            <div className="mt-3">
-              <a
-                href="/hire"
-                onClick={(e) => handleNav(e, '/hire')}
-                className="editorial-link text-sm font-semibold"
-              >
-                Open interview invitation draft →
-              </a>
-            </div>
-
-            <div className="mt-5 pt-4 border-t border-[#192D32]/15">
-              <p className="text-xs text-[#3A4F54] mb-2">
-                Optional external profiles (no account required to inspect this site):
-              </p>
-              <ul className="space-y-1.5 text-sm">
-                {profileData.optionalFooterLinks.map((item) => (
-                  <li key={item.url}>
-                    <a
-                      href={item.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="editorial-link"
-                    >
-                      {item.label} ↗
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
         </div>
 
-        <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-sm text-[#3A4F54]">
+        <div className="mt-10 border-t border-[#E2E8F0] pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#64748B]">
           <p>
-            © 2026–2031 {profileData.publicBrandName} · Manchester, UK
+            © {new Date().getFullYear()} Raihan Patel · Content &amp; external links verified {profile.lastVerifiedDate}.
           </p>
-          <div className="flex flex-wrap items-center gap-4">
-            <a href="/work" onClick={(e) => handleNav(e, '/work')} className="editorial-link">
-              All Work
-            </a>
-            <span aria-hidden="true">·</span>
-            <a href="/book" onClick={(e) => handleNav(e, '/book')} className="editorial-link">
-              Book (/book)
-            </a>
-            <span aria-hidden="true">·</span>
-            <a href="/cv" onClick={(e) => handleNav(e, '/cv')} className="editorial-link">
-              CV Centre (/cv)
-            </a>
-            <span aria-hidden="true">·</span>
-            <a href="/hire" onClick={(e) => handleNav(e, '/hire')} className="editorial-link">
-              Hire (/hire)
-            </a>
-          </div>
+          <p>
+            Zero analytics cookies or third-party trackers · Direct contact via {profile.email}.
+          </p>
         </div>
       </div>
     </footer>

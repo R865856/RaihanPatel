@@ -1,11 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
-  cvLibrary,
   resolveCvVersion,
   profileData,
   CvVersion
 } from '../utils/portfolio';
 import { CvRoleCategory } from '../content/cvs';
+import { usePortfolioStudioStore } from '../utils/liveTelemetry';
 import { CheckingEndpointLink } from './BrandMark';
 
 interface CvCentreViewProps {
@@ -26,10 +26,11 @@ export const CvCentreView: React.FC<CvCentreViewProps> = ({
   textOnly = false,
   onNavigate
 }) => {
-  const activeCvs = cvLibrary.filter((c) => !c.archived);
-  const archivedCvs = cvLibrary.filter((c) => c.archived);
+  const { cvs, updateCv, hasCustomEdits, resetToBaseline } = usePortfolioStudioStore();
+  const activeCvs = cvs.filter((c) => !c.archived);
 
-  const resolved = selectedCvId
+  // Resolve requested ID against baseline or live studio CVs
+  const baselineResolved = selectedCvId
     ? resolveCvVersion(selectedCvId)
     : {
         cv: activeCvs[0],
@@ -37,7 +38,72 @@ export const CvCentreView: React.FC<CvCentreViewProps> = ({
         recommendedReplacement: undefined
       };
 
-  const activeCv: CvVersion = resolved.cv || activeCvs[0];
+  const resolvedId = baselineResolved.cv?.id || activeCvs[0]?.id;
+  const activeCv: CvVersion =
+    cvs.find((c) => c.id === resolvedId) || activeCvs[0];
+
+  // Live Studio Editor State
+  const [studioEditOpen, setStudioEditOpen] = useState(false);
+  const [draftStatement, setDraftStatement] = useState(activeCv.profileStatement);
+  const [draftSkillsText, setDraftSkillsText] = useState(activeCv.coreSkills.join(', '));
+  const [draftAvailability, setDraftAvailability] = useState(activeCv.availabilityNote);
+  const [newExpTitle, setNewExpTitle] = useState('');
+  const [newExpOrg, setNewExpOrg] = useState('');
+  const [newExpPeriod, setNewExpPeriod] = useState('2027');
+  const [newExpBullet, setNewExpBullet] = useState('');
+  const [exportedJsonCopied, setExportedJsonCopied] = useState(false);
+
+  const openEditorForCurrentCv = () => {
+    setDraftStatement(activeCv.profileStatement);
+    setDraftSkillsText(activeCv.coreSkills.join(', '));
+    setDraftAvailability(activeCv.availabilityNote);
+    setStudioEditOpen((prev) => !prev);
+  };
+
+  const handleSaveCvChanges = (e: React.FormEvent) => {
+    e.preventDefault();
+    const updatedSkills = draftSkillsText
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    const updatedExperience = [...activeCv.experience];
+    if (newExpTitle.trim() && newExpOrg.trim()) {
+      updatedExperience.unshift({
+        title: newExpTitle.trim(),
+        organisation: newExpOrg.trim(),
+        period: newExpPeriod.trim() || '2027',
+        bullets: [
+          newExpBullet.trim() ||
+            'Delivered verified engineering and operational outcomes.'
+        ]
+      });
+    }
+
+    updateCv(activeCv.id, (prev) => ({
+      ...prev,
+      lastUpdated: 'Dec 2026 (Live Studio)',
+      profileStatement: draftStatement.trim() || prev.profileStatement,
+      coreSkills: updatedSkills.length > 0 ? updatedSkills : prev.coreSkills,
+      availabilityNote: draftAvailability.trim() || prev.availabilityNote,
+      experience: updatedExperience
+    }));
+
+    setNewExpTitle('');
+    setNewExpOrg('');
+    setNewExpBullet('');
+    setStudioEditOpen(false);
+  };
+
+  const handleCopyCvJson = () => {
+    if (navigator.clipboard) {
+      navigator.clipboard
+        .writeText(JSON.stringify(activeCv, null, 2))
+        .catch(() => {});
+    }
+    setExportedJsonCopied(true);
+    setTimeout(() => setExportedJsonCopied(false), 2500);
+  };
 
   const handleLink = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
     e.preventDefault();
@@ -53,580 +119,641 @@ export const CvCentreView: React.FC<CvCentreViewProps> = ({
     : `/cv/${activeCv.id}?format=text`;
 
   return (
-    <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
-      {/* Top Header & Role Directory (hidden when printing so printed CV starts cleanly with Raihan Patel) */}
-      <section
-        aria-labelledby="cv-centre-heading"
-        className="no-print pb-10 border-b border-[#192D32]/20"
-      >
-        <p className="text-xs font-bold tracking-wide text-[#934825]">
-          CV Library &amp; Role-Specific Summaries (2026–2031)
-        </p>
-        <h1
-          id="cv-centre-heading"
-          className="mt-2 font-serif-editorial font-bold text-3xl sm:text-5xl text-[#192D32] tracking-tight"
+    <div className="bg-[#F8FAFC] text-[#0F172A]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+        {/* Top Header & Role Directory (hidden when printing so printed CV starts cleanly with Raihan Patel) */}
+        <section
+          aria-labelledby="cv-centre-heading"
+          className="no-print pb-10 border-b border-[#E2E8F0]"
         >
-          CV Centre
-        </h1>
-        <p className="mt-3 text-lg text-[#192D32] book-measure">
-          Choose the CV version tailored to the role you are hiring for. Each version provides an accessible HTML summary, a clean browser print layout, a text-only mode for applicant tracking or plain-text copying, and permanent versioned URLs.
-        </p>
+          <div className="bg-white text-[#0F172A] border border-[#E2E8F0] p-6 sm:p-8 mb-8 shadow-sm">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+              <div>
+                <p className="font-mono text-xs font-semibold uppercase tracking-[0.15em] text-[#475569]">
+                  09 · Career &amp; Dynamic CV Studio (2026–2036)
+                </p>
+                <h1
+                  id="cv-centre-heading"
+                  className="mt-2 font-serif font-semibold text-3xl sm:text-5xl text-[#0F172A] tracking-tight"
+                >
+                  Career &amp; CV Centre
+                </h1>
+                <p className="mt-3 text-base sm:text-lg text-[#475569] max-w-3xl leading-relaxed">
+                  Select any role-specific CV below to inspect verified evidence, switch to plain-text ATS format, print a clean A4 PDF, or open the Live CV Studio to edit profile statements, skills, and experience directly in the browser.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-3 shrink-0">
+                <button
+                  type="button"
+                  onClick={openEditorForCurrentCv}
+                  className="btn-primary text-xs px-4 py-2.5"
+                >
+                  {studioEditOpen ? 'Close Live CV Studio' : 'Edit Active CV in Live Studio'}
+                </button>
+                {hasCustomEdits && (
+                  <button
+                    type="button"
+                    onClick={resetToBaseline}
+                    className="btn-secondary text-xs px-3.5 py-2.5"
+                  >
+                    Reset to Verified Baseline
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
 
-        {/* Organised by the 4 required role categories */}
-        <div className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          {ROLE_CATEGORIES.map((category) => {
-            const cvForCategory = activeCvs.find((c) => c.roleCategory === category);
-            if (!cvForCategory) return null;
-            const isSelected = activeCv.id === cvForCategory.id;
-
-            return (
-              <div
-                key={category}
-                className={`editorial-panel p-5 flex flex-col justify-between transition-colors ${
-                  isSelected
-                    ? 'bg-[#192D32] text-[#F7F3E8] border-[#192D32]'
-                    : 'bg-[#F7F3E8] text-[#192D32]'
-                }`}
-              >
+          {/* Live CV Studio Editor Drawer */}
+          {studioEditOpen && (
+            <div className="mb-8 bg-white border border-[#1D4ED8] p-6 sm:p-8 shadow-sm">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#E2E8F0]">
                 <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span
-                      className={`text-xs font-bold tracking-wide ${
-                        isSelected ? 'text-[#E89A74]' : 'text-[#934825]'
-                      }`}
-                    >
-                      {category}
-                    </span>
-                    <span
-                      className={`text-xs font-mono-tech ${
-                        isSelected ? 'text-[#D6D0BE]' : 'text-[#3A4F54]'
-                      }`}
-                    >
-                      {cvForCategory.lastUpdated}
-                    </span>
-                  </div>
-                  <h2
-                    className={`mt-2 font-serif-editorial font-bold text-lg leading-snug ${
-                      isSelected ? 'text-[#F7F3E8]' : 'text-[#192D32]'
-                    }`}
-                  >
-                    {cvForCategory.title.replace('Raihan Patel — ', '')}
+                  <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#1D4ED8]">
+                    Live Browser CV Studio · Persisted in LocalStorage
+                  </span>
+                  <h2 className="mt-1 font-serif text-2xl font-semibold text-[#0F172A]">
+                    Editing: {activeCv.title}
                   </h2>
-                  <p
-                    className={`mt-2 text-sm leading-relaxed ${
-                      isSelected ? 'text-[#E5DFCE]' : 'text-[#3A4F54]'
-                    }`}
-                  >
-                    {cvForCategory.focusSummary}
-                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleCopyCvJson}
+                  className="btn-secondary text-xs px-3 py-1.5"
+                >
+                  {exportedJsonCopied ? '✓ Copied CV JSON' : 'Export CV as JSON'}
+                </button>
+              </div>
+
+              <form onSubmit={handleSaveCvChanges} className="mt-5 space-y-4">
+                <div>
+                  <label className="block font-mono text-xs font-semibold text-[#1D4ED8] mb-1">
+                    Executive Profile Statement
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={draftStatement}
+                    onChange={(e) => setDraftStatement(e.target.value)}
+                    className="w-full bg-[#F8FAFC] border border-[#CBD5E1] p-3 text-sm text-[#0F172A]"
+                  />
                 </div>
 
-                <div className="mt-5 pt-3 border-t border-current/15 flex items-center justify-between gap-2">
+                <div>
+                  <label className="block font-mono text-xs font-semibold text-[#1D4ED8] mb-1">
+                    Core Technical Capabilities (Comma-separated)
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={draftSkillsText}
+                    onChange={(e) => setDraftSkillsText(e.target.value)}
+                    className="w-full bg-[#F8FAFC] border border-[#CBD5E1] p-3 text-sm text-[#0F172A]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-mono text-xs font-semibold text-[#1D4ED8] mb-1">
+                    Availability &amp; Right-to-Work Note
+                  </label>
+                  <input
+                    type="text"
+                    value={draftAvailability}
+                    onChange={(e) => setDraftAvailability(e.target.value)}
+                    className="w-full bg-[#F8FAFC] border border-[#CBD5E1] px-3 py-2 text-sm text-[#0F172A]"
+                  />
+                </div>
+
+                <div className="pt-4 border-t border-[#E2E8F0]">
+                  <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[#475569] mb-3">
+                    Optional: Prepend New Role / Project Entry to This CV
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <input
+                      type="text"
+                      value={newExpTitle}
+                      onChange={(e) => setNewExpTitle(e.target.value)}
+                      placeholder="Role Title (e.g. Junior SOC Analyst)"
+                      className="bg-[#F8FAFC] border border-[#CBD5E1] px-3 py-2 text-xs text-[#0F172A]"
+                    />
+                    <input
+                      type="text"
+                      value={newExpOrg}
+                      onChange={(e) => setNewExpOrg(e.target.value)}
+                      placeholder="Organisation"
+                      className="bg-[#F8FAFC] border border-[#CBD5E1] px-3 py-2 text-xs text-[#0F172A]"
+                    />
+                    <input
+                      type="text"
+                      value={newExpPeriod}
+                      onChange={(e) => setNewExpPeriod(e.target.value)}
+                      placeholder="Period (e.g. 2027 – Present)"
+                      className="bg-[#F8FAFC] border border-[#CBD5E1] px-3 py-2 text-xs text-[#0F172A]"
+                    />
+                  </div>
+                  <input
+                    type="text"
+                    value={newExpBullet}
+                    onChange={(e) => setNewExpBullet(e.target.value)}
+                    placeholder="Key evidence-backed achievement bullet..."
+                    className="mt-3 w-full bg-[#F8FAFC] border border-[#CBD5E1] px-3 py-2 text-xs text-[#0F172A]"
+                  />
+                </div>
+
+                <div className="flex items-center gap-3 pt-2">
+                  <button type="submit" className="btn-primary text-xs px-5 py-2.5">
+                    Save Changes to Active CV
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setStudioEditOpen(false)}
+                    className="btn-secondary text-xs px-4 py-2.5"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            </div>
+          )}
+
+          {/* Organised by the 4 required role categories */}
+          <div className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            {ROLE_CATEGORIES.map((category) => {
+              const cvForCategory = activeCvs.find((c) => c.roleCategory === category);
+              if (!cvForCategory) return null;
+              const isSelected = activeCv.id === cvForCategory.id;
+
+              return (
+                <div
+                  key={category}
+                  className={`p-5 flex flex-col justify-between border transition-colors ${
+                    isSelected
+                      ? 'bg-white text-[#0F172A] border-[#1D4ED8] ring-1 ring-[#1D4ED8] shadow-sm'
+                      : 'bg-white text-[#475569] border-[#E2E8F0] hover:border-[#94A3B8]'
+                  }`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className={`font-mono text-xs font-semibold tracking-wide ${
+                          isSelected ? 'text-[#1D4ED8]' : 'text-[#475569]'
+                        }`}
+                      >
+                        {category}
+                      </span>
+                      <span className="text-xs font-mono text-[#64748B]">
+                        {cvForCategory.lastUpdated}
+                      </span>
+                    </div>
+                    <h2 className="mt-2 font-serif font-semibold text-lg leading-snug text-[#0F172A]">
+                      {cvForCategory.title.replace('Raihan Patel — ', '')}
+                    </h2>
+                    <p className="mt-2 text-xs leading-relaxed text-[#475569]">
+                      {cvForCategory.focusSummary}
+                    </p>
+                  </div>
+
+                  <div className="mt-5 pt-3 border-t border-[#E2E8F0] flex items-center justify-between gap-2">
+                    <a
+                      href={`/cv/${cvForCategory.id}${textOnly ? '?format=text' : ''}`}
+                      onClick={(e) =>
+                        handleLink(
+                          e,
+                          `/cv/${cvForCategory.id}${textOnly ? '?format=text' : ''}`
+                        )
+                      }
+                      aria-current={isSelected ? 'true' : undefined}
+                      className={`text-xs font-mono uppercase tracking-wider min-h-[36px] inline-flex items-center ${
+                        isSelected ? 'text-[#1D4ED8] font-semibold' : 'text-[#0F172A] hover:text-[#1D4ED8]'
+                      }`}
+                    >
+                      {isSelected ? '● Active CV' : 'Switch to this CV →'}
+                    </a>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Legacy shortcut resolution notice */}
+        {baselineResolved.redirectedFromLegacy && (
+          <div
+            role="status"
+            className="no-print mt-8 bg-white border border-[#475569]/40 p-4 text-xs text-[#0F172A]"
+          >
+            Resolved permanent role shortcut{' '}
+            <span className="font-mono font-semibold text-[#1D4ED8]">/cv/{selectedCvId}</span> to
+            current version:{' '}
+            <span className="font-mono font-semibold text-[#1D4ED8]">{activeCv.id}</span> (updated{' '}
+            {activeCv.lastUpdated}).
+          </div>
+        )}
+
+        {/* Main CV Display + The Checking Margin */}
+        <section aria-labelledby="active-cv-heading" className="mt-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+            {/* Primary Column: Accessible HTML CV or Text-Only CV */}
+            <div className="lg:col-span-8">
+              {textOnly ? (
+                <article
+                  aria-label={`${activeCv.title} (Text-only format)`}
+                  className="bg-white border border-[#E2E8F0] p-6 sm:p-10 font-mono text-sm leading-relaxed text-[#0F172A] shadow-sm"
+                >
+                  <div className="no-print mb-6 pb-4 border-b border-[#E2E8F0] flex flex-wrap items-center justify-between gap-3 font-sans">
+                    <span className="text-xs font-mono uppercase tracking-wider text-[#475569]">
+                      Text-Only ATS Mode (Link labels alone carry evidence meaning without SVG marks)
+                    </span>
+                    <a
+                      href={`/cv/${activeCv.id}`}
+                      onClick={(e) => handleLink(e, `/cv/${activeCv.id}`)}
+                      className="text-xs font-mono font-semibold text-[#1D4ED8] hover:underline"
+                    >
+                      Switch to styled editorial CV →
+                    </a>
+                  </div>
+
+                  <header className="pb-6 border-b border-[#E2E8F0]">
+                    <h2
+                      id="active-cv-heading"
+                      className="text-xl sm:text-2xl font-bold text-[#0F172A]"
+                    >
+                      {profileData.publicBrandName}
+                    </h2>
+                    <p className="mt-1 text-[#475569]">
+                      {activeCv.roleCategory} · Version ID: {activeCv.id} · Updated:{' '}
+                      {activeCv.lastUpdated}
+                    </p>
+                    <p className="mt-1 text-[#475569]">
+                      Location: {profileData.location} · Email: {profileData.approvedEmail}
+                    </p>
+                    <p className="mt-1 text-[#475569]">
+                      Portfolio: /for/{activeCv.routeId} · GitHub:
+                      https://github.com/SalamCircle/postforge-ai
+                    </p>
+                  </header>
+
+                  <section className="mt-6">
+                    <h3 className="font-bold uppercase tracking-wider text-xs text-[#1D4ED8]">
+                      Profile
+                    </h3>
+                    <p className="mt-2 text-[#0F172A]">{activeCv.profileStatement}</p>
+                  </section>
+
+                  <section className="mt-6">
+                    <h3 className="font-bold uppercase tracking-wider text-xs text-[#1D4ED8]">
+                      Core Technical &amp; Professional Skills
+                    </h3>
+                    <p className="mt-2 text-[#0F172A]">{activeCv.coreSkills.join(' · ')}</p>
+                  </section>
+
+                  <section className="mt-6">
+                    <h3 className="font-bold uppercase tracking-wider text-xs text-[#1D4ED8]">
+                      Projects &amp; Experience
+                    </h3>
+                    <div className="mt-3 space-y-5">
+                      {activeCv.experience.map((exp, idx) => (
+                        <div key={idx}>
+                          <p className="font-bold text-[#0F172A]">
+                            {exp.title} — {exp.organisation} ({exp.period})
+                          </p>
+                          <ul className="mt-1.5 space-y-1 list-disc pl-5 text-[#475569]">
+                            {exp.bullets.map((b, bIdx) => (
+                              <li key={bIdx}>{b}</li>
+                            ))}
+                          </ul>
+                          {exp.evidenceLabel && exp.evidenceUrl && (
+                            <div className="mt-1.5">
+                              <CheckingEndpointLink
+                                label={`Evidence: ${exp.evidenceLabel}`}
+                                href={exp.evidenceUrl}
+                                external={exp.evidenceUrl.startsWith('http')}
+                                isTextOnlyCv={true}
+                                onNavigate={onNavigate}
+                              />
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+
+                  <section className="mt-6">
+                    <h3 className="font-bold uppercase tracking-wider text-xs text-[#1D4ED8]">
+                      Education &amp; Qualifications
+                    </h3>
+                    <div className="mt-3 space-y-4">
+                      {activeCv.education.map((edu, idx) => (
+                        <div key={idx}>
+                          <p className="font-bold text-[#0F172A]">
+                            {edu.qualification} — {edu.institution} ({edu.period})
+                          </p>
+                          <p className="mt-0.5 text-[#475569]">{edu.details}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+
+                  <section className="mt-6 pt-4 border-t border-[#E2E8F0]">
+                    <h3 className="font-bold uppercase tracking-wider text-xs text-[#1D4ED8]">
+                      Availability &amp; Right to Work
+                    </h3>
+                    <p className="mt-1 text-[#0F172A]">{activeCv.availabilityNote}</p>
+                  </section>
+                </article>
+              ) : (
+                /* Styled Editorial HTML CV (High-Craft Crisp Paper in browser, prints black-on-white A4 via @media print) */
+                <article
+                  aria-labelledby="active-cv-heading"
+                  className="editorial-panel bg-white border border-[#E2E8F0] p-6 sm:p-10 text-[#0F172A] shadow-sm"
+                >
+                  {/* CV Document Masthead */}
+                  <header className="pb-6 border-b-2 border-[#1D4ED8]">
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#1D4ED8]">
+                        {activeCv.roleCategory} CV
+                      </span>
+                      <span className="text-xs font-mono text-[#64748B]">
+                        Version {activeCv.id} · Updated {activeCv.lastUpdated}
+                      </span>
+                    </div>
+
+                    <h2
+                      id="active-cv-heading"
+                      className="mt-2 font-serif font-semibold text-3xl sm:text-4xl text-[#0F172A] tracking-tight"
+                    >
+                      {profileData.publicBrandName}
+                    </h2>
+
+                    <p className="mt-2 text-base font-medium text-[#475569]">
+                      {activeCv.title.replace('Raihan Patel — ', '')}
+                    </p>
+
+                    <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-[#475569]">
+                      <span>
+                        <strong className="text-[#0F172A]">Location:</strong> {profileData.location}
+                      </span>
+                      <span>
+                        <strong className="text-[#0F172A]">Email:</strong>{' '}
+                        <a
+                          href={`mailto:${profileData.approvedEmail}`}
+                          className="font-mono font-medium text-[#1D4ED8] hover:underline"
+                        >
+                          {profileData.approvedEmail}
+                        </a>
+                      </span>
+                      <span>
+                        <strong className="text-[#0F172A]">GitHub:</strong>{' '}
+                        <a
+                          href="https://github.com/SalamCircle/postforge-ai"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-mono font-medium text-[#1D4ED8] hover:underline"
+                        >
+                          github.com/SalamCircle/postforge-ai
+                        </a>
+                      </span>
+                    </div>
+                  </header>
+
+                  {/* Profile Summary */}
+                  <section aria-labelledby="cv-profile-heading" className="mt-7">
+                    <h3
+                      id="cv-profile-heading"
+                      className="font-mono text-xs font-semibold tracking-wider uppercase text-[#475569]"
+                    >
+                      Executive Profile
+                    </h3>
+                    <p className="mt-2.5 text-base sm:text-lg text-[#0F172A] leading-relaxed">
+                      {activeCv.profileStatement}
+                    </p>
+                  </section>
+
+                  {/* Core Skills Grid */}
+                  <section
+                    aria-labelledby="cv-skills-heading"
+                    className="mt-8 pt-6 border-t border-[#E2E8F0]"
+                  >
+                    <h3
+                      id="cv-skills-heading"
+                      className="font-mono text-xs font-semibold tracking-wider uppercase text-[#475569]"
+                    >
+                      Technical &amp; Operational Capabilities
+                    </h3>
+                    <ul className="mt-3 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-2.5 text-sm font-medium text-[#0F172A]">
+                      {activeCv.coreSkills.map((skill) => (
+                        <li key={skill} className="flex items-center gap-2.5">
+                          <span
+                            className="w-1.5 h-1.5 bg-[#1D4ED8] shrink-0"
+                            aria-hidden="true"
+                          />
+                          <span>{skill}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+
+                  {/* Projects & Work Experience */}
+                  <section
+                    aria-labelledby="cv-experience-heading"
+                    className="mt-8 pt-6 border-t border-[#E2E8F0]"
+                  >
+                    <h3
+                      id="cv-experience-heading"
+                      className="font-mono text-xs font-semibold tracking-wider uppercase text-[#475569]"
+                    >
+                      Projects &amp; Experience
+                    </h3>
+
+                    <div className="mt-4 space-y-7">
+                      {activeCv.experience.map((exp, idx) => (
+                        <div
+                          key={idx}
+                          className={
+                            idx > 0 ? 'pt-6 border-t border-[#E2E8F0]' : ''
+                          }
+                        >
+                          <div className="flex flex-wrap items-baseline justify-between gap-2">
+                            <h4 className="font-serif font-semibold text-xl text-[#0F172A]">
+                              {exp.title}{' '}
+                              <span className="font-normal text-[#475569]">
+                                · {exp.organisation}
+                              </span>
+                            </h4>
+                            <span className="text-xs font-mono font-semibold text-[#1D4ED8]">
+                              {exp.period}
+                            </span>
+                          </div>
+
+                          <ul className="mt-3 space-y-2 text-sm sm:text-base text-[#334155]">
+                            {exp.bullets.map((bullet, bIdx) => (
+                              <li key={bIdx} className="flex items-start gap-2.5">
+                                <span
+                                  className="text-[#475569] font-bold mt-0.5"
+                                  aria-hidden="true"
+                                >
+                                  •
+                                </span>
+                                <span>{bullet}</span>
+                              </li>
+                            ))}
+                          </ul>
+
+                          {exp.evidenceLabel && exp.evidenceUrl && (
+                            <div className="no-print mt-3 pt-2">
+                              <CheckingEndpointLink
+                                label={exp.evidenceLabel}
+                                href={exp.evidenceUrl}
+                                external={exp.evidenceUrl.startsWith('http')}
+                                onNavigate={onNavigate}
+                              />
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+
+                  {/* Education & Qualifications */}
+                  <section
+                    aria-labelledby="cv-education-heading"
+                    className="mt-8 pt-6 border-t border-[#E2E8F0]"
+                  >
+                    <h3
+                      id="cv-education-heading"
+                      className="font-mono text-xs font-semibold tracking-wider uppercase text-[#475569]"
+                    >
+                      Education &amp; Qualifications
+                    </h3>
+
+                    <div className="mt-4 space-y-5">
+                      {activeCv.education.map((edu, idx) => (
+                        <div key={idx}>
+                          <div className="flex flex-wrap items-baseline justify-between gap-2">
+                            <h4 className="font-serif font-semibold text-lg text-[#0F172A]">
+                              {edu.qualification}
+                            </h4>
+                            <span className="text-xs font-mono font-semibold text-[#1D4ED8]">
+                              {edu.period}
+                            </span>
+                          </div>
+                          <p className="text-sm font-medium text-[#475569]">
+                            {edu.institution}
+                          </p>
+                          <p className="mt-1 text-sm sm:text-base text-[#475569]">{edu.details}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+
+                  {/* Availability & Right to Work */}
+                  <section
+                    aria-labelledby="cv-availability-heading"
+                    className="mt-8 pt-6 border-t border-[#E2E8F0]"
+                  >
+                    <h3
+                      id="cv-availability-heading"
+                      className="font-mono text-xs font-semibold tracking-wider uppercase text-[#475569]"
+                    >
+                      Availability &amp; Right to Work
+                    </h3>
+                    <p className="mt-2 text-sm sm:text-base text-[#0F172A]">
+                      {activeCv.availabilityNote}
+                    </p>
+                  </section>
+                </article>
+              )}
+            </div>
+
+            {/* Right Column: The Checking Margin for CV Pages */}
+            <aside
+              aria-label="CV version details and actions"
+              className="no-print lg:col-span-4 space-y-6"
+            >
+              <div className="bg-white border border-[#E2E8F0] p-6 shadow-sm">
+                <div>
+                  <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[#1D4ED8]">
+                    CV Version &amp; Export Controls
+                  </p>
+                  <p className="mt-2 font-serif text-lg font-semibold text-[#0F172A]">
+                    {activeCv.title}
+                  </p>
+                  <dl className="mt-3 space-y-1.5 text-xs text-[#475569]">
+                    <div className="flex justify-between gap-2">
+                      <dt className="font-semibold text-[#0F172A]">Version ID:</dt>
+                      <dd className="font-mono text-[#1D4ED8]">{activeCv.id}</dd>
+                    </div>
+                    <div className="flex justify-between gap-2">
+                      <dt className="font-semibold text-[#0F172A]">Last updated:</dt>
+                      <dd className="font-mono">{activeCv.lastUpdated}</dd>
+                    </div>
+                    <div className="flex justify-between gap-2">
+                      <dt className="font-semibold text-[#0F172A]">Permanent URL:</dt>
+                      <dd className="font-mono">/cv/{activeCv.id}</dd>
+                    </div>
+                  </dl>
+                </div>
+
+                {/* Primary Print / Save as PDF & Interview Actions */}
+                <div className="mt-6 flex flex-col gap-3">
+                  <button
+                    type="button"
+                    onClick={handlePrint}
+                    className="btn-primary w-full text-sm"
+                  >
+                    Print or Save A4 PDF
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={openEditorForCurrentCv}
+                    className="btn-secondary w-full text-xs"
+                  >
+                    {studioEditOpen ? 'Close Live Studio Editor' : 'Customize / Edit This CV Live'}
+                  </button>
+
                   <a
-                    href={`/cv/${cvForCategory.id}${textOnly ? '?format=text' : ''}`}
+                    href={toggleTextOnlyPath}
+                    onClick={(e) => handleLink(e, toggleTextOnlyPath)}
+                    className="btn-secondary w-full text-xs"
+                  >
+                    {textOnly
+                      ? 'Switch to Styled Editorial CV'
+                      : 'Switch to Plain-Text ATS Format'}
+                  </a>
+
+                  <a
+                    href={`/hire?role=${encodeURIComponent(activeCv.roleCategory)}`}
                     onClick={(e) =>
                       handleLink(
                         e,
-                        `/cv/${cvForCategory.id}${textOnly ? '?format=text' : ''}`
+                        `/hire?role=${encodeURIComponent(activeCv.roleCategory)}`
                       )
                     }
-                    aria-current={isSelected ? 'true' : undefined}
-                    className={`text-sm font-semibold min-h-[36px] inline-flex items-center ${
-                      isSelected ? 'editorial-link-on-ink' : 'editorial-link'
-                    }`}
+                    className="btn-secondary w-full text-xs"
                   >
-                    {isSelected ? 'Currently viewing' : 'Inspect this CV →'}
+                    Invite Raihan to Interview for This Role
                   </a>
                 </div>
               </div>
-            );
-          })}
-        </div>
-      </section>
 
-      {/* Legacy redirect or Archived CV Notice */}
-      {(resolved.redirectedFromLegacy || activeCv.archived) && (
-        <div
-          role="status"
-          className="no-print mt-8 editorial-panel-tinted p-5 border-l-4 border-l-[#934825]"
-        >
-          {activeCv.archived ? (
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
-                <p className="text-xs font-bold tracking-wide text-[#934825]">
-                  Archived CV Snapshot Preserved ({activeCv.id})
+              {/* Matching Employer Route Link */}
+              <div className="bg-white border border-[#E2E8F0] p-6 shadow-sm">
+                <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[#475569]">
+                  Matching Evidence Route
                 </p>
-                <p className="mt-1 text-sm text-[#192D32]">
-                  You are viewing an older CV snapshot ({activeCv.lastUpdated}) kept online so previously shared links remain valid.
+                <p className="mt-2 text-sm text-[#475569]">
+                  Inspect the interactive projects, live GitHub commits, and academic labs that verify every line of this CV.
                 </p>
-              </div>
-              {resolved.recommendedReplacement && (
-                <a
-                  href={`/cv/${resolved.recommendedReplacement.id}`}
-                  onClick={(e) =>
-                    handleLink(e, `/cv/${resolved.recommendedReplacement!.id}`)
-                  }
-                  className="btn-primary text-sm py-2 px-4 shrink-0"
-                >
-                  Open current recommended {activeCv.roleCategory} CV
-                </a>
-              )}
-            </div>
-          ) : (
-            <p className="text-sm text-[#192D32]">
-              Resolved permanent role shortcut{' '}
-              <span className="font-mono-tech font-semibold">/cv/{selectedCvId}</span> to
-              the current recommended version:{' '}
-              <span className="font-mono-tech font-semibold">{activeCv.id}</span> (updated{' '}
-              {activeCv.lastUpdated}).
-            </p>
-          )}
-        </div>
-      )}
-
-      {/* Main CV Display + The Checking Margin (Version dates, print/download actions, and privacy verification) */}
-      <section aria-labelledby="active-cv-heading" className="mt-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          {/* Primary Column: Accessible HTML CV or Text-Only CV */}
-          <div className="lg:col-span-8">
-            {textOnly ? (
-              <article
-                aria-label={`${activeCv.title} (Text-only format)`}
-                className="editorial-panel p-6 sm:p-10 bg-[#F7F3E8] font-mono-tech text-sm leading-relaxed text-[#192D32]"
-              >
-                <div className="no-print mb-6 pb-4 border-b border-[#192D32]/20 flex flex-wrap items-center justify-between gap-3 font-sans-ui">
-                  <span className="text-xs font-bold tracking-wide text-[#934825]">
-                    Text-Only CV View (In text-only mode, link labels alone carry evidence meaning without SVG marks)
-                  </span>
-                  <a
-                    href={`/cv/${activeCv.id}`}
-                    onClick={(e) => handleLink(e, `/cv/${activeCv.id}`)}
-                    className="editorial-link text-sm font-semibold"
-                  >
-                    Switch to styled editorial CV
-                  </a>
+                <div className="mt-4">
+                  <CheckingEndpointLink
+                    label={`Open /for/${activeCv.routeId} employer evidence view`}
+                    href={`/for/${activeCv.routeId}`}
+                    onNavigate={onNavigate}
+                  />
                 </div>
-
-                <header className="pb-6 border-b border-[#192D32]/30">
-                  <h2
-                    id="active-cv-heading"
-                    className="text-xl sm:text-2xl font-bold text-[#192D32]"
-                  >
-                    {profileData.publicBrandName}
-                  </h2>
-                  <p className="mt-1">
-                    {activeCv.roleCategory} · Version ID: {activeCv.id} · Updated:{' '}
-                    {activeCv.lastUpdated}
-                  </p>
-                  <p className="mt-1">
-                    Location: {profileData.location} · Email: {profileData.approvedEmail}
-                  </p>
-                  <p className="mt-1">
-                    Portfolio: /for/{activeCv.routeId} · GitHub:
-                    https://github.com/SalamCircle/postforge-ai
-                  </p>
-                </header>
-
-                <section className="mt-6">
-                  <h3 className="font-bold uppercase tracking-wider text-xs text-[#934825]">
-                    Profile
-                  </h3>
-                  <p className="mt-2">{activeCv.profileStatement}</p>
-                </section>
-
-                <section className="mt-6">
-                  <h3 className="font-bold uppercase tracking-wider text-xs text-[#934825]">
-                    Core Technical &amp; Professional Skills
-                  </h3>
-                  <p className="mt-2">{activeCv.coreSkills.join(' · ')}</p>
-                </section>
-
-                <section className="mt-6">
-                  <h3 className="font-bold uppercase tracking-wider text-xs text-[#934825]">
-                    Projects &amp; Experience
-                  </h3>
-                  <div className="mt-3 space-y-5">
-                    {activeCv.experience.map((exp, idx) => (
-                      <div key={idx}>
-                        <p className="font-bold">
-                          {exp.title} — {exp.organisation} ({exp.period})
-                        </p>
-                        <ul className="mt-1.5 space-y-1 list-disc pl-5">
-                          {exp.bullets.map((b, bIdx) => (
-                            <li key={bIdx}>{b}</li>
-                          ))}
-                        </ul>
-                        {exp.evidenceLabel && exp.evidenceUrl && (
-                          <div className="mt-1.5">
-                            {/* In text-only CV, the link label alone carries the meaning (no SVG endpoint mark) */}
-                            <CheckingEndpointLink
-                              label={`Evidence: ${exp.evidenceLabel}`}
-                              href={exp.evidenceUrl}
-                              external={exp.evidenceUrl.startsWith('http')}
-                              isTextOnlyCv={true}
-                              onNavigate={onNavigate}
-                            />
-                          </div>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </section>
-
-                <section className="mt-6">
-                  <h3 className="font-bold uppercase tracking-wider text-xs text-[#934825]">
-                    Education &amp; Qualifications
-                  </h3>
-                  <div className="mt-3 space-y-4">
-                    {activeCv.education.map((edu, idx) => (
-                      <div key={idx}>
-                        <p className="font-bold">
-                          {edu.qualification} — {edu.institution} ({edu.period})
-                        </p>
-                        <p className="mt-0.5">{edu.details}</p>
-                      </div>
-                    ))}
-                  </div>
-                </section>
-
-                <section className="mt-6 pt-4 border-t border-[#192D32]/30">
-                  <h3 className="font-bold uppercase tracking-wider text-xs text-[#934825]">
-                    Availability &amp; Right to Work
-                  </h3>
-                  <p className="mt-1">{activeCv.availabilityNote}</p>
-                </section>
-              </article>
-            ) : (
-              /* Styled Editorial HTML CV */
-              <article
-                aria-labelledby="active-cv-heading"
-                className="editorial-panel p-6 sm:p-10 bg-[#F7F3E8]"
-              >
-                {/* CV Document Masthead */}
-                <header className="pb-6 border-b-2 border-[#192D32]">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <span className="text-xs font-bold tracking-wide text-[#934825]">
-                      {activeCv.roleCategory} CV
-                    </span>
-                    <span className="text-xs font-mono-tech text-[#3A4F54]">
-                      Version {activeCv.id} · Updated {activeCv.lastUpdated}
-                    </span>
-                  </div>
-
-                  <h2
-                    id="active-cv-heading"
-                    className="mt-2 font-serif-editorial font-bold text-3xl sm:text-4xl text-[#192D32] tracking-tight"
-                  >
-                    {profileData.publicBrandName}
-                  </h2>
-
-                  <p className="mt-2 text-base font-semibold text-[#192D32]">
-                    {activeCv.title.replace('Raihan Patel — ', '')}
-                  </p>
-
-                  <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-[#192D32]">
-                    <span>
-                      <strong>Location:</strong> {profileData.location}
-                    </span>
-                    <span>
-                      <strong>Email:</strong>{' '}
-                      <a
-                        href={`mailto:${profileData.approvedEmail}`}
-                        className="editorial-link font-mono-tech"
-                      >
-                        {profileData.approvedEmail}
-                      </a>
-                    </span>
-                    <span>
-                      <strong>GitHub:</strong>{' '}
-                      <a
-                        href="https://github.com/SalamCircle/postforge-ai"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="editorial-link font-mono-tech"
-                      >
-                        github.com/SalamCircle/postforge-ai
-                      </a>
-                    </span>
-                  </div>
-                </header>
-
-                {/* Profile Summary */}
-                <section aria-labelledby="cv-profile-heading" className="mt-7">
-                  <h3
-                    id="cv-profile-heading"
-                    className="text-xs font-bold tracking-wider uppercase text-[#934825]"
-                  >
-                    Profile
-                  </h3>
-                  <p className="mt-2.5 text-base sm:text-lg text-[#192D32] leading-relaxed">
-                    {activeCv.profileStatement}
-                  </p>
-                </section>
-
-                {/* Core Skills Grid (Clean tabular list, never skill scores or percentage bars) */}
-                <section
-                  aria-labelledby="cv-skills-heading"
-                  className="mt-8 pt-6 border-t border-[#192D32]/20"
-                >
-                  <h3
-                    id="cv-skills-heading"
-                    className="text-xs font-bold tracking-wider uppercase text-[#934825]"
-                  >
-                    Technical &amp; Operational Capabilities
-                  </h3>
-                  <ul className="mt-3 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-2 text-sm font-medium text-[#192D32]">
-                    {activeCv.coreSkills.map((skill) => (
-                      <li key={skill} className="flex items-center gap-2">
-                        <span
-                          className="w-1.5 h-1.5 bg-[#934825] shrink-0"
-                          aria-hidden="true"
-                        />
-                        <span>{skill}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-
-                {/* Projects & Work Experience */}
-                <section
-                  aria-labelledby="cv-experience-heading"
-                  className="mt-8 pt-6 border-t border-[#192D32]/20"
-                >
-                  <h3
-                    id="cv-experience-heading"
-                    className="text-xs font-bold tracking-wider uppercase text-[#934825]"
-                  >
-                    Projects &amp; Experience
-                  </h3>
-
-                  <div className="mt-4 space-y-7">
-                    {activeCv.experience.map((exp, idx) => (
-                      <div
-                        key={idx}
-                        className={
-                          idx > 0 ? 'pt-6 border-t border-[#192D32]/15' : ''
-                        }
-                      >
-                        <div className="flex flex-wrap items-baseline justify-between gap-2">
-                          <h4 className="font-serif-editorial font-bold text-xl text-[#192D32]">
-                            {exp.title}{' '}
-                            <span className="font-normal text-[#3A4F54]">
-                              · {exp.organisation}
-                            </span>
-                          </h4>
-                          <span className="text-xs font-mono-tech font-semibold text-[#934825]">
-                            {exp.period}
-                          </span>
-                        </div>
-
-                        <ul className="mt-3 space-y-2 text-base text-[#192D32]">
-                          {exp.bullets.map((bullet, bIdx) => (
-                            <li key={bIdx} className="flex items-start gap-2.5">
-                              <span
-                                className="text-[#934825] font-bold mt-0.5"
-                                aria-hidden="true"
-                              >
-                                •
-                              </span>
-                              <span>{bullet}</span>
-                            </li>
-                          ))}
-                        </ul>
-
-                        {exp.evidenceLabel && exp.evidenceUrl && (
-                          <div className="no-print mt-3 checking-margin-note">
-                            <CheckingEndpointLink
-                              label={exp.evidenceLabel}
-                              href={exp.evidenceUrl}
-                              external={exp.evidenceUrl.startsWith('http')}
-                              onNavigate={onNavigate}
-                            />
-                          </div>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </section>
-
-                {/* Education & Qualifications */}
-                <section
-                  aria-labelledby="cv-education-heading"
-                  className="mt-8 pt-6 border-t border-[#192D32]/20"
-                >
-                  <h3
-                    id="cv-education-heading"
-                    className="text-xs font-bold tracking-wider uppercase text-[#934825]"
-                  >
-                    Education &amp; Qualifications
-                  </h3>
-
-                  <div className="mt-4 space-y-5">
-                    {activeCv.education.map((edu, idx) => (
-                      <div key={idx}>
-                        <div className="flex flex-wrap items-baseline justify-between gap-2">
-                          <h4 className="font-serif-editorial font-bold text-lg text-[#192D32]">
-                            {edu.qualification}
-                          </h4>
-                          <span className="text-xs font-mono-tech font-semibold text-[#934825]">
-                            {edu.period}
-                          </span>
-                        </div>
-                        <p className="text-sm font-semibold text-[#3A4F54]">
-                          {edu.institution}
-                        </p>
-                        <p className="mt-1 text-base text-[#192D32]">{edu.details}</p>
-                      </div>
-                    ))}
-                  </div>
-                </section>
-
-                {/* Availability & Right to Work */}
-                <section
-                  aria-labelledby="cv-availability-heading"
-                  className="mt-8 pt-6 border-t border-[#192D32]/20"
-                >
-                  <h3
-                    id="cv-availability-heading"
-                    className="text-xs font-bold tracking-wider uppercase text-[#934825]"
-                  >
-                    Availability &amp; Right to Work
-                  </h3>
-                  <p className="mt-2 text-base text-[#192D32]">
-                    {activeCv.availabilityNote}
-                  </p>
-                </section>
-              </article>
-            )}
+              </div>
+            </aside>
           </div>
-
-          {/* Right Column: The Checking Margin for CV Pages (Version dates, print/download actions, text-only toggle, and archive access) */}
-          <aside
-            aria-label="CV version details and actions"
-            className="no-print lg:col-span-4 space-y-6"
-          >
-            <div className="editorial-panel-tinted p-6">
-              <div className="checking-margin-note">
-                <p className="text-xs font-bold tracking-wide text-[#934825]">
-                  The Checking Margin · CV Version &amp; Actions
-                </p>
-                <p className="mt-2 text-sm font-semibold text-[#192D32]">
-                  {activeCv.title}
-                </p>
-                <dl className="mt-3 space-y-1.5 text-xs text-[#3A4F54]">
-                  <div className="flex justify-between gap-2">
-                    <dt className="font-semibold text-[#192D32]">Version ID:</dt>
-                    <dd className="font-mono-tech">{activeCv.id}</dd>
-                  </div>
-                  <div className="flex justify-between gap-2">
-                    <dt className="font-semibold text-[#192D32]">Last updated:</dt>
-                    <dd className="font-mono-tech">{activeCv.lastUpdated}</dd>
-                  </div>
-                  <div className="flex justify-between gap-2">
-                    <dt className="font-semibold text-[#192D32]">Permanent URL:</dt>
-                    <dd className="font-mono-tech">/cv/{activeCv.id}</dd>
-                  </div>
-                </dl>
-              </div>
-
-              {/* Primary Print / Save as PDF & Interview Actions */}
-              <div className="mt-6 flex flex-col gap-3">
-                <button
-                  type="button"
-                  onClick={handlePrint}
-                  className="btn-primary w-full"
-                >
-                  Print or save CV as PDF
-                </button>
-
-                {activeCv.pdfApproved && activeCv.pdfPublicUrl ? (
-                  <a
-                    href={activeCv.pdfPublicUrl}
-                    download
-                    className="btn-secondary w-full"
-                  >
-                    Download approved PDF
-                  </a>
-                ) : (
-                  <div className="p-3.5 bg-[#F7F3E8] border border-[#192D32]/20 text-xs text-[#3A4F54] leading-relaxed">
-                    <p className="font-semibold text-[#192D32]">
-                      Public privacy &amp; PDF status:
-                    </p>
-                    <p className="mt-1">
-                      {activeCv.sourceNote} Use <strong>Print or save CV as PDF</strong> above for a clean A4 document, or view the text-only format below.
-                    </p>
-                  </div>
-                )}
-
-                <a
-                  href={toggleTextOnlyPath}
-                  onClick={(e) => handleLink(e, toggleTextOnlyPath)}
-                  className="btn-secondary w-full text-sm"
-                >
-                  {textOnly
-                    ? 'Switch to styled editorial CV'
-                    : 'Switch to text-only CV (no SVG marks)'}
-                </a>
-
-                <a
-                  href={`/hire?role=${encodeURIComponent(activeCv.roleCategory)}`}
-                  onClick={(e) =>
-                    handleLink(
-                      e,
-                      `/hire?role=${encodeURIComponent(activeCv.roleCategory)}`
-                    )
-                  }
-                  className="btn-secondary w-full text-sm"
-                >
-                  Invite Raihan to interview for this role
-                </a>
-              </div>
-            </div>
-
-            {/* Matching Employer Route Link */}
-            <div className="editorial-panel p-6">
-              <p className="text-xs font-bold tracking-wide text-[#934825]">
-                Matching Evidence Route
-              </p>
-              <p className="mt-2 text-sm text-[#192D32]">
-                Inspect the interactive projects, verification logs, and academic labs that support this CV.
-              </p>
-              <div className="mt-4">
-                <CheckingEndpointLink
-                  label={`Open /for/${activeCv.routeId} employer evidence view`}
-                  href={`/for/${activeCv.routeId}`}
-                  onNavigate={onNavigate}
-                />
-              </div>
-            </div>
-
-            {/* Permanent Link Policy & Archived Versions */}
-            <div className="editorial-panel p-6">
-              <p className="text-xs font-bold tracking-wide text-[#934825]">
-                Permanent Links &amp; Archived Versions
-              </p>
-              <p className="mt-2 text-xs text-[#3A4F54] leading-relaxed">
-                When a new CV version is published between 2026 and 2031, older version links remain online with a pointer to the current recommended CV so bookmarked recruiter links never break.
-              </p>
-              {archivedCvs.length > 0 && (
-                <ul className="mt-3 space-y-2 text-xs">
-                  {archivedCvs.map((arch) => (
-                    <li key={arch.id}>
-                      <a
-                        href={`/cv/${arch.id}`}
-                        onClick={(e) => handleLink(e, `/cv/${arch.id}`)}
-                        className="editorial-link font-mono-tech"
-                      >
-                        /cv/{arch.id} ({arch.lastUpdated})
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          </aside>
-        </div>
-      </section>
+        </section>
+      </div>
     </div>
   );
 };

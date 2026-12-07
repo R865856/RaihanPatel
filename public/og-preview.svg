@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">
+  <rect width="1200" height="630" fill="#0B1117"/>
+  <rect x="28" y="28" width="1144" height="574" stroke="#C38B52" stroke-width="2"/>
+  <path d="M80 480H1040" stroke="#C38B52" stroke-width="4" stroke-linecap="square"/>
+  <rect x="1040" y="468" width="24" height="24" fill="#39D6B4"/>
+  <text x="80" y="160" fill="#39D6B4" font-family="monospace" font-size="22" letter-spacing="4">THE EVIDENCE LINE · MANCHESTER, UK</text>
+  <text x="80" y="260" fill="#E8DCC3" font-family="Georgia, serif" font-size="76" font-weight="bold">RAIHAN PATEL</text>
+  <text x="80" y="330" fill="#39D6B4" font-family="sans-serif" font-size="30" font-weight="600">Cybersecurity Student · Founder of PostForge AI · Author of The Foundations of Modern AI</text>
+  <text x="80" y="405" fill="#C38B52" font-family="monospace" font-size="24">Learning with purpose. Building with intelligence. Verifying with evidence.</text>
+  <text x="80" y="540" fill="#E8DCC3" font-family="monospace" font-size="20">raihan-patel-ten.vercel.app</text>
+</svg>

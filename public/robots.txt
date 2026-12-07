@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /private-sources/
+
+Sitemap: https://raihan-patel-ten.vercel.app/sitemap.xml

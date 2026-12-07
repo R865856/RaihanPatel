@@ -393,65 +393,6 @@ export const cvLibrary: CvVersion[] = [
     ],
     availabilityNote:
       'UK right to work without employer sponsorship at present. Confirmed availability: Wednesday–Sunday in Manchester, UK.'
-  },
-  {
-    id: 'it-support-v2026-11-archived',
-    legacyIds: ['it-support-v1', 'it-support-nov-2026'],
-    roleCategory: 'IT Support and Service Desk',
-    routeId: 'it-support',
-    title: 'Raihan Patel — IT Support CV (November 2026 Archived Snapshot)',
-    focusSummary:
-      'Earlier November 2026 summary preserved so previously shared links continue to resolve cleanly.',
-    lastUpdated: '15 November 2026',
-    recommended: false,
-    archived: true,
-    pdfApproved: false,
-    sourceNote:
-      'Archived version demonstrating permanent link preservation. Visitors following an older link see this record with a direct pointer to the current recommended December 2026 IT Support CV.',
-    profileStatement:
-      'Cybersecurity undergraduate at UCEN Manchester and creator of PostForge AI, seeking IT Support and Service Desk roles in Greater Manchester.',
-    coreSkills: [
-      'Application troubleshooting',
-      'GitHub Actions & API logs',
-      'Windows / Linux basics',
-      'Cisco Packet Tracer & SSH',
-      'Clear written communication'
-    ],
-    experience: [
-      {
-        title: 'Founder & Developer',
-        organisation: 'PostForge AI',
-        period: 'Nov 2026–Present',
-        bullets: [
-          'Initial release and end-to-end testing of automated LinkedIn publishing workflows.'
-        ],
-        evidenceLabel: 'Inspect public repository',
-        evidenceUrl: 'https://github.com/SalamCircle/postforge-ai'
-      },
-      {
-        title: 'Paid Intern',
-        organisation: 'EY Smart Futures',
-        period: 'Apr–May 2025',
-        bullets: [
-          'Built and deployed EcoGlow in one day and contributed to MealMind in a four-hour team challenge.'
-        ]
-      }
-    ],
-    education: [
-      {
-        qualification: 'FdSc Cyber Security (Defensive Threat Detection)',
-        institution: 'UCEN Manchester',
-        period: 'Sep 2026–Expected 2028',
-        details: 'Year 1 in progress.'
-      },
-      {
-        qualification: 'BTEC Level 3 National Extended Diploma in Computing',
-        institution: 'The Manchester College',
-        period: 'Sep 2024–2026',
-        details: 'Triple Distinction (DDD).'
-      }
-    ],
-    availabilityNote: 'Confirmed availability: Wednesday–Sunday in Manchester, UK.'
   }
 ];
 
@@ -462,23 +403,23 @@ export function resolveCvVersion(idOrAlias: string): {
 } {
   const direct = cvLibrary.find((c) => c.id === idOrAlias);
   if (direct) {
-    const recommendedReplacement = direct.archived
-      ? cvLibrary.find(
-          (c) => c.roleCategory === direct.roleCategory && c.recommended && !c.archived
-        )
-      : undefined;
-    return { cv: direct, redirectedFromLegacy: false, recommendedReplacement };
+    return { cv: direct, redirectedFromLegacy: false };
   }
 
   const viaAlias = cvLibrary.find((c) => c.legacyIds.includes(idOrAlias));
   if (viaAlias) {
-    const recommendedReplacement = viaAlias.archived
-      ? cvLibrary.find(
-          (c) => c.roleCategory === viaAlias.roleCategory && c.recommended && !c.archived
-        )
-      : undefined;
-    return { cv: viaAlias, redirectedFromLegacy: true, recommendedReplacement };
+    return { cv: viaAlias, redirectedFromLegacy: true };
+  }
+
+  // Fallback for any older archived link IDs to the current primary IT Support CV
+  if (idOrAlias.startsWith('it-support-')) {
+    return {
+      cv: cvLibrary[0],
+      redirectedFromLegacy: true,
+      recommendedReplacement: cvLibrary[0]
+    };
   }
 
   return { cv: undefined, redirectedFromLegacy: false };
 }
+

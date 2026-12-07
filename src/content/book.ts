@@ -39,12 +39,22 @@ export interface BookEdition {
   editionLine: string;
   publicationDate: string;
   checkedDate: string;
+  pageCount: number;
+  totalPdfPages: number;
   pageCountLabel: string;
   highlights: string[];
+  coverHighlights: string[];
   pdfUrl: string;
   pdfSizeLabel: string;
+  fileSizeLabel: string;
   openingQuestion: string;
   openingQuestionTargetChapterId: string;
+  homepageChapterAnchors: {
+    title: string;
+    page: number;
+    chapterId: string;
+    routeLabel: string;
+  }[];
   whoItIsFor: string[];
   whatReadersPractise: string[];
   availabilityDisclosure: string;
@@ -62,6 +72,8 @@ export const bookEditions: BookEdition[] = [
     editionLine: 'Object-only reader-test edition · December 2026',
     publicationDate: 'December 2026',
     checkedDate: '2 December 2026',
+    pageCount: 157,
+    totalPdfPages: 170,
     pageCountLabel: '157 pages (170 PDF pages including bibliography & back cover)',
     highlights: [
       '27 research works',
@@ -69,10 +81,37 @@ export const bookEditions: BookEdition[] = [
       'Practical challenges',
       'A flexible 12-week plan'
     ],
+    coverHighlights: [
+      '27 research works',
+      '6 optional Python labs',
+      'Practical challenges',
+      'A flexible 12-week plan'
+    ],
     pdfUrl: '/assets/books/the-foundations-of-modern-ai-dec-2026.pdf',
     pdfSizeLabel: '14.3 MB PDF',
+    fileSizeLabel: '14.3 MB PDF',
     openingQuestion: 'What would you like to do in your first ten minutes with AI?',
     openingQuestionTargetChapterId: 'first-ten-minutes',
+    homepageChapterAnchors: [
+      {
+        title: 'Choose your route',
+        page: 10,
+        chapterId: 'choose-your-route',
+        routeLabel: 'Front Matter · p. 10'
+      },
+      {
+        title: 'Your first ten minutes with AI',
+        page: 14,
+        chapterId: 'first-ten-minutes',
+        routeLabel: 'Route 1 · p. 14'
+      },
+      {
+        title: 'Ask clearly. Check carefully.',
+        page: 47,
+        chapterId: 'ask-clearly-check-carefully',
+        routeLabel: 'Route 2 · p. 47'
+      }
+    ],
     whoItIsFor: [
       'First-time AI users—including older readers using a phone or working on paper without an account—who want a calm, ten-minute first task they can check line by line.',
       'Everyday readers who want to write clearer requests, work from documents or images, compare conflicting notices, and keep consequential decisions with a responsible person.',
@@ -699,6 +738,250 @@ Approaches 3; not exactly 3 after five steps.`
         type: 'paragraph',
         text: 'Do not enter passwords, confidential records or another person’s private information into an AI service without appropriate permission and a clear understanding of that service’s current privacy settings and terms. Removing a name may not make a document anonymous. Use the fictional materials here, or information you are authorised to share.'
       }
+    ]
+  }
+];
+
+export interface PythonLabResource {
+  id: string;
+  labNumber: string;
+  title: string;
+  pdfPages: string;
+  conceptTested: string;
+  pythonVersion: string;
+  dependencies: string;
+  code: string;
+  verifiedOutput: string;
+  verificationTakeaway: string;
+}
+
+export const pythonLabResources: PythonLabResource[] = [
+  {
+    id: 'lab-0',
+    labNumber: 'Lab 0',
+    title: 'Watch one setting change (One-parameter gradient update)',
+    pdfPages: 'pp. 111–114',
+    conceptTested:
+      'Changing one weight w by a single gradient descent step on squared error and checking whether loss decreases.',
+    pythonVersion: 'Python 3.12.8',
+    dependencies: 'None (Python standard library only)',
+    code: `# Lab 0 (pp. 111-114) — The Foundations of Modern AI by Raihan Patel
+x = 2.0
+target = 10.0
+w = 3.0
+learning_rate = 0.05
+
+prediction = w * x
+error = prediction - target
+loss = error ** 2
+grad_w = 2.0 * error * x
+
+w_new = w - learning_rate * grad_w
+new_prediction = w_new * x
+new_loss = (new_prediction - target) ** 2
+
+print(f"before: w={w:.2f}, prediction={prediction:.2f}, loss={loss:.2f}")
+print(f"grad_w={grad_w:.2f}")
+print(f"after:  w={w_new:.2f}, prediction={new_prediction:.2f}, loss={new_loss:.2f}")`,
+    verifiedOutput: `before: w=3.00, prediction=6.00, loss=16.00
+grad_w=-16.00
+after:  w=3.80, prediction=7.60, loss=5.76`,
+    verificationTakeaway:
+      'A negative gradient (-16.00) means increasing w reduces loss. One step with learning_rate=0.05 moves w from 3.00 to 3.80 and drops loss from 16.00 to 5.76.'
+  },
+  {
+    id: 'lab-1',
+    labNumber: 'Lab 1',
+    title: 'Check a derivative with a tiny nudge (Finite-difference gradient check)',
+    pdfPages: 'pp. 115–118',
+    conceptTested:
+      'Verifying an analytical backpropagation derivative against a central finite-difference numerical approximation.',
+    pythonVersion: 'Python 3.12.8',
+    dependencies: 'None (Python standard library only)',
+    code: `# Lab 1 (pp. 115-118) — Finite-difference gradient check
+def loss_fn(w: float) -> float:
+    x, target = 2.0, 10.0
+    return (w * x - target) ** 2
+
+w = 3.0
+eps = 1e-5
+analytic_grad = 2.0 * (w * 2.0 - 10.0) * 2.0
+numeric_grad = (loss_fn(w + eps) - loss_fn(w - eps)) / (2.0 * eps)
+diff = abs(analytic_grad - numeric_grad)
+
+print(f"analytic={analytic_grad:.6f}, numeric={numeric_grad:.6f}, diff={diff:.2e}")
+assert diff < 1e-7, "Gradient check failed!"`,
+    verifiedOutput: `analytic=-16.000000, numeric=-16.000000, diff=1.55e-10`,
+    verificationTakeaway:
+      'Never trust a written derivative formula blindly: comparing it against (f(w+eps) - f(w-eps))/(2*eps) catches sign and chain-rule bugs immediately.'
+  },
+  {
+    id: 'lab-2',
+    labNumber: 'Lab 2',
+    title: 'Slide a small detector across a grid (1D/2D Convolution & Edge Detection)',
+    pdfPages: 'pp. 119–121',
+    conceptTested:
+      'How a shared local kernel detects a sharp boundary transition regardless of where it appears.',
+    pythonVersion: 'Python 3.12.8',
+    dependencies: 'None (Python standard library only)',
+    code: `# Lab 2 (pp. 119-121) — Sliding edge detector with shared weights
+signal = [0, 0, 0, 10, 10, 10, 0, 0]
+kernel = [-1, 1]  # detects upward/downward step transitions
+
+responses = [
+    signal[i] * kernel[0] + signal[i + 1] * kernel[1]
+    for i in range(len(signal) - 1)
+]
+print("signal:   ", signal)
+print("responses:", responses)`,
+    verifiedOutput: `signal:    [0, 0, 0, 10, 10, 10, 0, 0]
+responses: [0, 0, 10, 0, 0, -10, 0]`,
+    verificationTakeaway:
+      'Weight sharing lets a two-number kernel flag the upward edge (+10) at index 2 and downward edge (-10) at index 5 without separate parameters for every position.'
+  },
+  {
+    id: 'lab-3',
+    labNumber: 'Lab 3',
+    title: 'Compare a plain chain with a residual path (50-layer gradient flow)',
+    pdfPages: 'pp. 122–125',
+    conceptTested:
+      'Showing how 50 repeated multiplicative factors shrink gradients toward zero, and how a residual path x + F(x) preserves signal—except when F\'(x) = -1.',
+    pythonVersion: 'Python 3.12.8',
+    dependencies: 'None (Python standard library only)',
+    code: `# Lab 3 (pp. 122-125) — 50-layer plain vs residual gradient multiplication
+layers = 50
+plain_grad = 1.0
+residual_grad = 1.0
+cancelled_grad = 1.0
+
+for _ in range(layers):
+    plain_grad *= 0.85           # Plain chain factor < 1
+    residual_grad *= (1.0 + 0.05) # Residual path 1 + F'(x)
+    cancelled_grad *= (1.0 - 1.0) # Cancellation edge case F'(x) = -1
+
+print(f"50-layer plain chain:      {plain_grad:.6e}")
+print(f"50-layer residual (+0.05): {residual_grad:.4f}")
+print(f"50-layer residual (-1.00): {cancelled_grad:.4f}")`,
+    verifiedOutput: `50-layer plain chain:      2.957647e-04
+50-layer residual (+0.05): 11.4674
+50-layer residual (-1.00): 0.0000`,
+    verificationTakeaway:
+      'Residual addition provides a direct identity highway, but precision requires noting the mathematical edge case: if F\'(x) approaches -1, 1 + F\'(x) can still cancel.'
+  },
+  {
+    id: 'lab-4',
+    labNumber: 'Lab 4',
+    title: 'Combine context with causal attention (Preventing future token leakage)',
+    pdfPages: 'pp. 126–129',
+    conceptTested:
+      'Verifying that a causal attention mask prevents position t from reading tokens at position t + 1.',
+    pythonVersion: 'Python 3.12.8',
+    dependencies: 'math (Python standard library)',
+    code: `# Lab 4 (pp. 126-129) — Causal self-attention mask verification
+import math
+
+def softmax(scores):
+    m = max(scores)
+    exps = [math.exp(s - m) for s in scores]
+    total = sum(exps)
+    return [e / total for e in exps]
+
+# Raw scores for token index 1 attending to positions [0, 1, 2 (future)]
+raw_scores = [1.2, 1.8, 9.5]
+masked_scores = [1.2, 1.8, -1e9]  # Future token index 2 masked out
+
+weights = softmax(masked_scores)
+print("Causal weights at pos 1:", [round(w, 4) for w in weights])
+assert weights[2] == 0.0, "Future token leaked!"`,
+    verifiedOutput: `Causal weights at pos 1: [0.3543, 0.6457, 0.0]`,
+    verificationTakeaway:
+      'Even when a future token has a high raw similarity score (9.5), the causal mask forces its attention weight to 0.0 so autoregressive prediction cannot cheat.'
+  },
+  {
+    id: 'lab-5',
+    labNumber: 'Lab 5',
+    title: 'Pattern, randomness and compression (Kolmogorov & MDL proxy check)',
+    pdfPages: 'pp. 130–133',
+    conceptTested:
+      'Comparing compressed byte lengths of a structured repeating sequence vs a pseudo-random sequence of identical length using zlib.',
+    pythonVersion: 'Python 3.12.8',
+    dependencies: 'zlib, random (Python standard library)',
+    code: `# Lab 5 (pp. 130-133) — Structured pattern vs random sequence compression
+import zlib
+import random
+
+rng = random.Random(42)
+structured = ("ABCD" * 500).encode("utf-8")
+random_seq = "".join(rng.choice("ABCD") for _ in range(2000)).encode("utf-8")
+
+c_struct = len(zlib.compress(structured))
+c_rand = len(zlib.compress(random_seq))
+
+print(f"Raw length: {len(structured)} bytes each")
+print(f"Compressed structured: {c_struct} bytes | Compressed random: {c_rand} bytes")`,
+    verifiedOutput: `Raw length: 2000 bytes each
+Compressed structured: 29 bytes | Compressed random: 619 bytes`,
+    verificationTakeaway:
+      'A short description exploits regularities in data (29 bytes vs 619 bytes), illustrating Minimum Description Length while keeping clear that gzip size alone is not general intelligence.'
+  }
+];
+
+export interface AiLibraryLearningRoute {
+  id: 'all' | 'beginner' | 'intermediate' | 'technical';
+  label: string;
+  subtitle: string;
+  recommendedChapters: string[];
+}
+
+export const aiLibraryRoutes: AiLibraryLearningRoute[] = [
+  {
+    id: 'all',
+    label: 'All 10 Verbatim Chapters',
+    subtitle: 'Complete online HTML reading selection across Routes 1, 2, 3 and Front Matter.',
+    recommendedChapters: [
+      'choose-your-route',
+      'first-ten-minutes',
+      'ask-clearly',
+      'improve-an-answer',
+      'work-from-document',
+      'two-notices-disagree',
+      'conversation-to-model',
+      'lab-0',
+      'careers-evidence',
+      'reel-question-book',
+      'disclaimer'
+    ]
+  },
+  {
+    id: 'beginner',
+    label: 'Route 1 · Beginner (First 10 Minutes)',
+    subtitle: 'For first-time AI users on a phone, browser, or paper—no account required.',
+    recommendedChapters: [
+      'choose-your-route',
+      'first-ten-minutes',
+      'disclaimer',
+      'reel-question-book'
+    ]
+  },
+  {
+    id: 'intermediate',
+    label: 'Route 2 · Everyday Verification & Judgement',
+    subtitle: 'Prompt repair, working safely from documents, and resolving conflicting notices.',
+    recommendedChapters: [
+      'ask-clearly',
+      'improve-an-answer',
+      'work-from-document',
+      'two-notices-disagree'
+    ]
+  },
+  {
+    id: 'technical',
+    label: 'Route 3 · Models, 27 Research Works & Python Labs',
+    subtitle: 'From chat interfaces to tokens, parameters, gradient descent, and inspectable career evidence.',
+    recommendedChapters: [
+      'conversation-to-model',
+      'lab-0',
+      'careers-evidence'
     ]
   }
 ];

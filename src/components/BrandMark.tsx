@@ -1,181 +1,206 @@
 import React from 'react';
-import { shouldRenderEndpointMark } from '../utils/portfolio';
 
 interface BrandMarkProps {
-  size?: 16 | 24;
-  onDark?: boolean;
+  size?: 16 | 24 | 28;
   className?: string;
 }
 
 /**
- * Original inline SVG mark ("The Checking Margin"):
- * Two parallel vertical strokes suggest a book spine;
- * one short horizontal stroke steps out from the right spine and ends at a square point.
+ * Original inline SVG mark for Raihan Patel ("The Evidence Line & Checking Margin").
+ * Two parallel vertical strokes suggest a structured spine;
+ * one horizontal Evidence Line steps out from the right spine and terminates in a verified square node.
  */
-export const BrandMark: React.FC<BrandMarkProps> = ({
-  size = 24,
-  onDark = false,
-  className = ''
-}) => {
-  const spineColor = onDark ? '#F7F3E8' : '#192D32';
-  const copperColor = onDark ? '#D88B68' : '#934825';
-
+export const BrandMark: React.FC<BrandMarkProps> = ({ size = 24, className = '' }) => {
   if (size === 16) {
     return (
       <svg
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 16 16"
         width="16"
         height="16"
+        viewBox="0 0 16 16"
         fill="none"
+        xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
         className={`shrink-0 ${className}`}
       >
         <path
           d="M3.5 2.5V13.5M7 2.5V13.5"
-          stroke={spineColor}
-          strokeWidth="1.75"
+          stroke="currentColor"
+          strokeWidth="1.6"
           strokeLinecap="square"
         />
         <path
           d="M7 8H11.5"
-          stroke={copperColor}
-          strokeWidth="1.75"
+          stroke="#1D4ED8"
+          strokeWidth="1.6"
           strokeLinecap="square"
         />
-        <rect x="11" y="6.5" width="3" height="3" fill={copperColor} />
+        <rect x="11.2" y="6.4" width="3.2" height="3.2" fill="#0F172A" />
       </svg>
     );
   }
 
   return (
     <svg
-      xmlns="http://www.w3.org/2000/svg"
+      width={size}
+      height={size}
       viewBox="0 0 24 24"
-      width="24"
-      height="24"
       fill="none"
+      xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
       className={`shrink-0 ${className}`}
     >
       <path
         d="M5 3.5V20.5M10 3.5V20.5"
-        stroke={spineColor}
+        stroke="currentColor"
         strokeWidth="2"
         strokeLinecap="square"
       />
       <path
         d="M10 12H16.5"
-        stroke={copperColor}
+        stroke="#1D4ED8"
         strokeWidth="2"
         strokeLinecap="square"
       />
-      <rect x="16.5" y="10" width="4" height="4" fill={copperColor} />
+      <rect x="16.5" y="9.75" width="4.5" height="4.5" fill="#0F172A" />
     </svg>
   );
 };
 
-interface EndpointGraphicProps {
+/**
+ * Precision Corporate Monogram:
+ * Deep Slate (#0F172A) architectural square with crisp White (#FFFFFF) RP geometry
+ * and Enterprise Cobalt (#3B82F6) verification node.
+ */
+export const RpMonogram: React.FC<{ size?: number; className?: string }> = ({
+  size = 32,
+  className = ''
+}) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 40 40"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true"
+    className={`shrink-0 rounded-lg ${className}`}
+  >
+    <rect x="0.75" y="0.75" width="38.5" height="38.5" rx="7" fill="#0F172A" stroke="#1E293B" strokeWidth="1.5" />
+    {/* Geometric R */}
+    <path
+      d="M9.5 11V28M9.5 11H16.2C18.5 11 19.8 12.4 19.8 14.6C19.8 16.8 18.5 18.2 16.2 18.2H9.5M15 18.2L20.2 28"
+      stroke="#FFFFFF"
+      strokeWidth="2.2"
+      strokeLinecap="square"
+      strokeLinejoin="miter"
+    />
+    {/* Geometric P */}
+    <path
+      d="M24.2 11V28M24.2 11H30C32.3 11 33.6 12.4 33.6 14.6C33.6 16.8 32.3 18.2 30 18.2H24.2"
+      stroke="#FFFFFF"
+      strokeWidth="2.2"
+      strokeLinecap="square"
+      strokeLinejoin="miter"
+    />
+    {/* The Evidence Line & Verified Node */}
+    <path d="M9.5 32.5H28.5" stroke="#3B82F6" strokeWidth="2" strokeLinecap="square" />
+    <rect x="28.5" y="30.25" width="4.5" height="4.5" fill="#60A5FA" />
+  </svg>
+);
+
+interface CheckingEndpointLinkProps {
+  href: string;
+  label: string;
+  external?: boolean;
+  meta?: string;
+  metaNote?: string;
+  isTextOnlyCv?: boolean;
+  hasVerifiedSource?: boolean;
+  onNavigate?: (href: string) => void;
+  className?: string;
   onDark?: boolean;
 }
 
 /**
- * The checking-margin endpoint graphic: a short horizontal stroke stepping out to a square point.
- * Used only beside a real page reference, test result, or verified evidence link.
+ * Functional evidence endpoint link:
+ * Consistent enterprise link styling with precision verification node.
  */
-export const EndpointGraphic: React.FC<EndpointGraphicProps> = ({ onDark = false }) => {
-  const copperColor = onDark ? '#D88B68' : '#934825';
-  const spineColor = onDark ? 'rgba(247,243,232,0.5)' : 'rgba(25,45,50,0.45)';
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 18 16"
-      width="18"
-      height="16"
-      fill="none"
-      aria-hidden="true"
-      className="shrink-0 mt-0.5"
-    >
-      <path d="M2 2V14M5.5 2V14" stroke={spineColor} strokeWidth="1.5" strokeLinecap="square" />
-      <path d="M5.5 8H12.5" stroke={copperColor} strokeWidth="1.75" strokeLinecap="square" />
-      <rect x="12.5" y="6" width="3.5" height="3.5" fill={copperColor} />
-    </svg>
-  );
-};
-
-interface CheckingEndpointLinkProps {
-  label: string;
-  href?: string;
-  external?: boolean;
-  hasVerifiedSource?: boolean;
-  isTextOnlyCv?: boolean;
-  onDark?: boolean;
-  metaNote?: string;
-  onNavigate?: (href: string) => void;
-}
-
 export const CheckingEndpointLink: React.FC<CheckingEndpointLinkProps> = ({
-  label,
   href,
+  label,
   external = false,
-  hasVerifiedSource = true,
-  isTextOnlyCv = false,
-  onDark = false,
+  meta,
   metaNote,
-  onNavigate
+  isTextOnlyCv = false,
+  hasVerifiedSource = true,
+  onNavigate,
+  className = ''
 }) => {
-  const showMark = shouldRenderEndpointMark({
-    hasVerifiedSource: Boolean(hasVerifiedSource && href),
-    label,
-    isTextOnlyCv
-  });
+  if (!href || !label || !hasVerifiedSource) return null;
+  const displayMeta = meta || metaNote;
 
-  const handleInternalClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    if (!external && href && onNavigate && href.startsWith('/')) {
+  const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (!external && onNavigate && href.startsWith('/')) {
       e.preventDefault();
       onNavigate(href);
     }
   };
 
-  if (!href) {
-    return (
-      <div className="text-sm">
-        <span className={onDark ? 'text-[#E5DFCE]' : 'text-[#3A4F54]'}>{label}</span>
-        {metaNote && (
-          <p className={`text-xs mt-1 ${onDark ? 'text-[#C8C2B0]' : 'text-[#3A4F54]'}`}>
-            {metaNote}
-          </p>
-        )}
-      </div>
-    );
-  }
-
   return (
-    <div className="flex items-start gap-2.5">
-      {showMark && <EndpointGraphic onDark={onDark} />}
-      <div className="min-w-0">
-        <a
-          href={href}
-          onClick={handleInternalClick}
-          target={external ? '_blank' : undefined}
-          rel={external ? 'noopener noreferrer' : undefined}
-          className={`inline-flex items-center gap-1.5 font-semibold text-base leading-snug min-h-[36px] ${
-            onDark ? 'editorial-link-on-ink' : 'editorial-link'
-          }`}
+    <a
+      href={href}
+      onClick={handleClick}
+      target={external ? '_blank' : undefined}
+      rel={external ? 'noopener noreferrer' : undefined}
+      className={`group inline-flex items-center gap-2 text-sm font-semibold text-[#0F172A] hover:text-[#1D4ED8] transition-colors py-1 ${className}`}
+    >
+      {!isTextOnlyCv && (
+        <svg
+          width="16"
+          height="12"
+          viewBox="0 0 16 12"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+          className="shrink-0"
         >
-          <span>{label}</span>
-          {external && (
-            <span className="text-xs font-normal opacity-80" aria-label="(opens external site)">
-              ↗
-            </span>
-          )}
-        </a>
-        {metaNote && (
-          <p className={`text-xs mt-0.5 leading-relaxed ${onDark ? 'text-[#D6D0BE]' : 'text-[#3A4F54]'}`}>
-            {metaNote}
-          </p>
-        )}
-      </div>
-    </div>
+          <path
+            d="M1 1.5V10.5"
+            stroke="#0F172A"
+            strokeWidth="1.5"
+            strokeLinecap="square"
+          />
+          <path
+            d="M1 6H10.5"
+            stroke="#1D4ED8"
+            strokeWidth="1.5"
+            strokeLinecap="square"
+          />
+          <rect
+            x="10.5"
+            y="3.75"
+            width="4.5"
+            height="4.5"
+            fill="#1D4ED8"
+            className="group-hover:fill-[#0F172A] transition-colors"
+          />
+        </svg>
+      )}
+      <span className="underline decoration-[#CBD5E1] decoration-1 underline-offset-4 group-hover:decoration-[#1D4ED8]">
+        {label}
+      </span>
+      {external && (
+        <span
+          className="text-xs font-normal no-underline text-[#64748B]"
+          aria-label="(opens external site)"
+        >
+          ↗
+        </span>
+      )}
+      {displayMeta && (
+        <span className="text-xs font-normal no-underline text-[#64748B]">
+          · {displayMeta}
+        </span>
+      )}
+    </a>
   );
 };

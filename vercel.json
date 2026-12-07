@@ -1,31 +1,86 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
-  "installCommand": "npm install --legacy-peer-deps",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "headers": [
+    {
+      "source": "/assets/books/(.*)\\.pdf",
+      "headers": [
+        { "key": "Content-Type", "value": "application/pdf" },
+        { "key": "Content-Disposition", "value": "inline" },
+        { "key": "Accept-Ranges", "value": "bytes" },
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/sitemap.xml",
+      "headers": [
+        { "key": "Content-Type", "value": "application/xml; charset=utf-8" }
+      ]
+    },
+    {
+      "source": "/robots.txt",
+      "headers": [
+        { "key": "Content-Type", "value": "text/plain; charset=utf-8" }
+      ]
+    }
+  ],
   "redirects": [
     {
-      "source": "/assets/aistudio/The_Foundations_of_Modern_AI_-_Raihan_Patel_5e8f2b24.pdf",
+      "source": "/book.pdf",
       "destination": "/assets/books/the-foundations-of-modern-ai-dec-2026.pdf",
       "permanent": true
     },
-    { "source": "/contact", "destination": "/hire", "permanent": true },
-    { "source": "/for/support", "destination": "/for/it-support", "permanent": true },
-    { "source": "/for/service-desk", "destination": "/for/it-support", "permanent": true },
-    { "source": "/for/cyber", "destination": "/for/cybersecurity", "permanent": true },
-    { "source": "/for/soc", "destination": "/for/cybersecurity", "permanent": true },
-    { "source": "/for/artificial-intelligence", "destination": "/for/ai", "permanent": true },
-    { "source": "/work/postforge", "destination": "/work/postforge-ai", "permanent": true },
-    { "source": "/work/ey", "destination": "/work/ey-smart-futures", "permanent": true },
-    { "source": "/work/ecoglow", "destination": "/work/ey-smart-futures", "permanent": true },
-    { "source": "/work/mealmind", "destination": "/work/ey-smart-futures", "permanent": true },
-    { "source": "/work/connect-muslim", "destination": "/work/connectmuslim", "permanent": true },
-    { "source": "/work/ucen", "destination": "/work/ucen-cyber-labs", "permanent": true }
+    {
+      "source": "/the-foundations-of-modern-ai.pdf",
+      "destination": "/assets/books/the-foundations-of-modern-ai-dec-2026.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/book/2026",
+      "destination": "/book/editions/dec-2026",
+      "permanent": true
+    },
+    {
+      "source": "/book/december-2026",
+      "destination": "/book/editions/dec-2026",
+      "permanent": true
+    },
+    {
+      "source": "/cv/it-support",
+      "destination": "/cv/it-support-v2026-12",
+      "permanent": true
+    },
+    {
+      "source": "/cv/cybersecurity",
+      "destination": "/cv/cybersecurity-v2026-12",
+      "permanent": true
+    },
+    {
+      "source": "/cv/apprenticeships",
+      "destination": "/cv/apprenticeships-v2026-12",
+      "permanent": true
+    },
+    {
+      "source": "/cv/ai",
+      "destination": "/cv/ai-tech-v2026-12",
+      "permanent": true
+    },
+    {
+      "source": "/work/postforge",
+      "destination": "/work/postforge-ai",
+      "permanent": true
+    },
+    {
+      "source": "/projects/postforge",
+      "destination": "/projects/postforge-ai",
+      "permanent": true
+    }
   ],
   "rewrites": [
     {
-      "source": "/((?!assets/|.*\\..*).*)",
+      "source": "/((?!assets/|robots\\.txt|sitemap\\.xml|favicon\\.svg|og-preview\\.svg).*)",
       "destination": "/index.html"
     }
   ]

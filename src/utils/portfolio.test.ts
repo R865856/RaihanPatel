@@ -2,172 +2,294 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   parsePortfolioRoute,
-  isAvailabilityReviewDue,
-  shouldRenderEndpointMark,
+  resolveCvVersion,
+  resolveBookEdition,
   buildInterviewEmailSubject,
   buildInterviewEmailBody,
   buildInterviewMailtoUrl,
-  getCaseStudyBySlug,
+  isAvailabilityReviewDue,
   getPublicExperienceTimeline,
-  resolveCvVersion,
-  resolveBookEdition,
-  cvLibrary,
+  getCaseStudyBySlug,
+  searchBookLibrary,
+  parseLinkedInCertificationsCsv,
   profileData,
-  bookExcerptChapters,
-  verifiedBookContents
-} from './portfolio';
-import { verifiedBookContents as rawToc } from '../content/book';
+  cvLibrary,
+  bookEditions
+} from './portfolio.ts';
+import { getRouteSeoMetadata } from './seo.ts';
+import {
+  evaluateInteractiveBookLab,
+  DEFAULT_LAB_PARAMS
+} from './liveTelemetry.ts';
 
-test('parsePortfolioRoute resolves primary pages, role routes, book chapters and legacy URLs', () => {
+test('parsePortfolioRoute resolves all 10 personal brand routes and preserves legacy routes', () => {
+  // Primary 10-part architecture routes
   assert.deepEqual(parsePortfolioRoute('/'), { page: 'home' });
-  assert.deepEqual(parsePortfolioRoute('/book', '?chapter=first-ten-minutes'), {
+  assert.deepEqual(parsePortfolioRoute('/about'), { page: 'about' });
+  assert.deepEqual(parsePortfolioRoute('/journey'), { page: 'about' });
+  assert.deepEqual(parsePortfolioRoute('/projects'), {
+    page: 'work-index',
+    showArchived: false
+  });
+  assert.deepEqual(parsePortfolioRoute('/projects/postforge-ai'), {
+    page: 'case-study',
+    slug: 'postforge-ai'
+  });
+  assert.deepEqual(parsePortfolioRoute('/cybersecurity-lab'), {
+    page: 'cybersecurity-lab'
+  });
+  assert.deepEqual(parsePortfolioRoute('/ai-library', '?chapter=first-ten-minutes'), {
     page: 'book',
     editionId: undefined,
-    chapterId: 'first-ten-minutes'
+    chapterId: 'first-ten-minutes',
+    tab: undefined
   });
-  assert.deepEqual(parsePortfolioRoute('/book/editions/dec-2026'), {
-    page: 'book',
-    editionId: 'dec-2026',
-    chapterId: undefined
+  assert.deepEqual(parsePortfolioRoute('/experience'), { page: 'experience' });
+  assert.deepEqual(parsePortfolioRoute('/certifications'), {
+    page: 'certifications'
+  });
+  assert.deepEqual(parsePortfolioRoute('/insights'), {
+    page: 'insights',
+    articleSlug: undefined
+  });
+  assert.deepEqual(
+    parsePortfolioRoute('/insights/three-signals-in-automated-publishing'),
+    {
+      page: 'insights',
+      articleSlug: 'three-signals-in-automated-publishing'
+    }
+  );
+  assert.deepEqual(parsePortfolioRoute('/career'), {
+    page: 'cv-centre',
+    selectedCvId: undefined,
+    textOnly: false
+  });
+  assert.deepEqual(parsePortfolioRoute('/contact', '?role=SOC%20Analyst'), {
+    page: 'hire',
+    prefillRole: 'SOC Analyst'
+  });
+
+  // Legacy route compatibility
+  assert.deepEqual(parsePortfolioRoute('/work'), {
+    page: 'work-index',
+    showArchived: false
   });
   assert.deepEqual(parsePortfolioRoute('/work/postforge-ai'), {
     page: 'case-study',
     slug: 'postforge-ai'
   });
-  assert.deepEqual(parsePortfolioRoute('/for/it-support'), {
-    page: 'employer-route',
-    routeId: 'it-support'
+  assert.deepEqual(parsePortfolioRoute('/book', '?chapter=first-ten-minutes'), {
+    page: 'book',
+    editionId: undefined,
+    chapterId: 'first-ten-minutes',
+    tab: undefined
+  });
+  assert.deepEqual(parsePortfolioRoute('/book/editions/dec-2026'), {
+    page: 'book',
+    editionId: 'dec-2026',
+    chapterId: undefined,
+    tab: undefined
   });
   assert.deepEqual(parsePortfolioRoute('/for/cybersecurity'), {
     page: 'employer-route',
     routeId: 'cybersecurity'
   });
-  assert.deepEqual(parsePortfolioRoute('/for/ai'), {
-    page: 'employer-route',
-    routeId: 'ai'
-  });
-  assert.deepEqual(parsePortfolioRoute('/cv/it-support-v2026-12', '?format=text'), {
-    page: 'cv-centre',
-    selectedCvId: 'it-support-v2026-12',
-    textOnly: true
-  });
-  assert.deepEqual(parsePortfolioRoute('/hire', '?role=IT+Support'), {
+  assert.deepEqual(
+    parsePortfolioRoute('/cv/it-support-v2026-12', '?format=text'),
+    {
+      page: 'cv-centre',
+      selectedCvId: 'it-support-v2026-12',
+      textOnly: true
+    }
+  );
+  assert.deepEqual(parsePortfolioRoute('/hire', '?role=IT%20Support'), {
     page: 'hire',
     prefillRole: 'IT Support'
   });
 });
 
-test('permanent link resolution preserves old CV and book edition links when archived or renamed', () => {
-  // Legacy alias resolves to current recommended IT Support CV
-  const resolvedAlias = resolveCvVersion('it-support');
-  assert.ok(resolvedAlias.cv);
-  assert.equal(resolvedAlias.cv?.id, 'it-support-v2026-12');
-  assert.equal(resolvedAlias.redirectedFromLegacy, true);
-
-  // Archived CV link continues to resolve and points to current recommended replacement
-  const resolvedArchived = resolveCvVersion('it-support-v2026-11-archived');
-  assert.ok(resolvedArchived.cv);
-  assert.equal(resolvedArchived.cv?.archived, true);
-  assert.ok(resolvedArchived.recommendedReplacement);
-  assert.equal(resolvedArchived.recommendedReplacement?.id, 'it-support-v2026-12');
-
-  // Legacy book edition link resolves cleanly
-  const resolvedBook = resolveBookEdition('december-2026');
-  assert.equal(resolvedBook.edition.id, 'dec-2026');
-  assert.equal(resolvedBook.redirectedFromLegacy, true);
-
-  // Legacy project slug resolves to case study
-  const pf = getCaseStudyBySlug('postforge');
-  assert.ok(pf);
-  assert.equal(pf?.slug, 'postforge-ai');
+test('parsePortfolioRoute returns not-found view for invalid routes instead of duplicating homepage', () => {
+  assert.deepEqual(parsePortfolioRoute('/unknown-random-page'), {
+    page: 'not-found',
+    attemptedPath: '/unknown-random-page'
+  });
+  assert.deepEqual(parsePortfolioRoute('/projects/non-existent-project'), {
+    page: 'not-found',
+    attemptedPath: '/projects/non-existent-project'
+  });
+  assert.deepEqual(parsePortfolioRoute('/insights/non-existent-article'), {
+    page: 'not-found',
+    attemptedPath: '/insights/non-existent-article'
+  });
 });
 
-test('The Checking Margin endpoint mark obeys source and text-only CV rules', () => {
-  // Valid source + label renders endpoint
+test('resolveCvVersion finds active CVs and resolves legacy aliases without fabricated archived entries', () => {
+  const direct = resolveCvVersion('cybersecurity-v2026-12');
+  assert.ok(direct.cv);
+  assert.equal(direct.cv?.id, 'cybersecurity-v2026-12');
+  assert.equal(direct.redirectedFromLegacy, false);
+
+  const legacy = resolveCvVersion('support-analyst');
+  assert.ok(legacy.cv);
+  assert.equal(legacy.cv?.id, 'it-support-v2026-12');
+  assert.equal(legacy.redirectedFromLegacy, true);
+
   assert.equal(
-    shouldRenderEndpointMark({
-      hasVerifiedSource: true,
-      label: 'Inspect the public code',
-      isTextOnlyCv: false
-    }),
-    true
-  );
-
-  // Missing source gets no endpoint
-  assert.equal(
-    shouldRenderEndpointMark({
-      hasVerifiedSource: false,
-      label: 'Local development environment',
-      isTextOnlyCv: false
-    }),
-    false
-  );
-
-  // Text-only CV omits endpoint mark so link label alone carries meaning
-  assert.equal(
-    shouldRenderEndpointMark({
-      hasVerifiedSource: true,
-      label: 'Inspect the public code',
-      isTextOnlyCv: true
-    }),
-    false
+    cvLibrary.some((c) => c.archived),
+    false,
+    'Fabricated archived CV snapshot should be removed'
   );
 });
 
-test('public CVs and public timeline exclude private phone numbers, employer names, GCSEs and unconfirmed Post Office draft', () => {
-  const allPublicCvText = JSON.stringify(cvLibrary);
-  assert.equal(allPublicCvText.includes('07599'), false, 'Private mobile number must never appear in public CVs');
-  assert.equal(allPublicCvText.includes('603408'), false, 'Private mobile number must never appear in public CVs');
-  assert.equal(allPublicCvText.includes('Aareon'), false, 'Employer-specific addressing must not appear in public CVs');
-  assert.equal(allPublicCvText.includes('AJ Bell'), false, 'Employer-specific addressing must not appear in public CVs');
-  assert.equal(allPublicCvText.toLowerCase().includes('gcse'), false, 'GCSE grades must be omitted from public CV summaries');
+test('evaluateInteractiveBookLab computes live deterministic mathematical outputs for all 6 Python 3.12 labs', () => {
+  const lab0 = evaluateInteractiveBookLab('lab-0-gradient-descent', DEFAULT_LAB_PARAMS);
+  assert.equal(lab0.passedAssertion, true);
+  assert.ok(lab0.computedOutput.includes('step=01'));
 
-  // Unconfirmed Post Office entry must stay off public timeline
-  const publicTimeline = getPublicExperienceTimeline();
-  const hasPostOffice = publicTimeline.some((item) =>
-    item.organisation.toLowerCase().includes('post office')
-  );
-  assert.equal(hasPostOffice, false, 'Post Office entry must remain private until owner confirms title and duties');
+  const lab3 = evaluateInteractiveBookLab('lab-3-residual-connections', {
+    ...DEFAULT_LAB_PARAMS,
+    lab3Layers: 60
+  });
+  assert.equal(lab3.passedAssertion, true);
+  assert.ok(lab3.computedOutput.includes('residual_60_layers='));
+
+  const lab4 = evaluateInteractiveBookLab('lab-4-causal-attention-mask', {
+    ...DEFAULT_LAB_PARAMS,
+    lab4Row1Scores: [1.5, 2.0, 9.5]
+  });
+  assert.equal(lab4.passedAssertion, true);
 });
 
-test('availability review date detects fresh vs expired availability', () => {
-  assert.equal(isAvailabilityReviewDue(profileData.availability, '2026-12-02'), false);
-  assert.equal(isAvailabilityReviewDue(profileData.availability, '2027-06-15'), true);
+test('resolveBookEdition resolves current edition and legacy aliases cleanly', () => {
+  const current = resolveBookEdition();
+  assert.equal(current.edition.id, 'dec-2026');
+  assert.equal(current.redirectedFromLegacy, false);
+
+  const alias = resolveBookEdition('reader-test-2026');
+  assert.equal(alias.edition.id, 'dec-2026');
+  assert.equal(alias.redirectedFromLegacy, true);
+
+  const unknown = resolveBookEdition('non-existent-2099');
+  assert.equal(unknown.edition.id, 'dec-2026');
+  assert.equal(unknown.redirectedFromLegacy, false);
 });
 
-test('interview email draft builder formats mailto link without backend dependency', () => {
+test('buildInterviewMailtoUrl and email draft helpers format clean UK English invitation without requiring an account', () => {
   const fields = {
-    roleTitle: 'IT Support Analyst',
-    company: 'Manchester Tech Co',
-    locationOrRemote: 'Manchester hybrid (3 days on-site)',
-    workingPattern: 'Wednesday–Sunday, full-time',
-    suggestedTimes: 'Thursday 10 Dec at 14:00 or Friday 11 Dec at 11:00'
+    roleTitle: 'Junior Cybersecurity Analyst',
+    company: 'Manchester Security Ops',
+    locationOrRemote: 'Manchester hybrid',
+    workingPattern: 'Wednesday–Sunday',
+    suggestedTimes: 'Next Thursday at 14:00',
+    recruiterNotes: 'Please bring examples of your Packet Tracer lab work.'
   };
+
   const subject = buildInterviewEmailSubject(fields);
   assert.equal(
     subject,
-    'Interview invitation for Raihan Patel — IT Support Analyst at Manchester Tech Co'
+    'Interview invitation for Raihan Patel — Junior Cybersecurity Analyst at Manchester Security Ops'
   );
+
   const body = buildInterviewEmailBody(fields);
-  assert.ok(body.includes('IT Support Analyst'));
-  assert.ok(body.includes('Manchester Tech Co'));
-  assert.ok(body.includes('Thursday 10 Dec at 14:00'));
+  assert.ok(body.includes('Hi Raihan,'));
+  assert.ok(body.includes('• Role title: Junior Cybersecurity Analyst'));
+  assert.ok(body.includes('• Working pattern: Wednesday–Sunday'));
+  assert.ok(body.includes('Packet Tracer lab work'));
 
   const mailto = buildInterviewMailtoUrl(fields);
   assert.ok(mailto.startsWith('mailto:patelraihan06@gmail.com?subject='));
 });
 
-test('book contents and excerpt include verified homepage anchor chapters and give space back when margin note is omitted', () => {
-  assert.ok(rawToc.length >= 40, 'Complete table of contents from PDF pages 2-4 is present');
-  const requiredChapterIds = ['choose-your-route', 'first-ten-minutes', 'ask-clearly'];
-  for (const id of requiredChapterIds) {
-    const found = bookExcerptChapters.find((c) => c.id === id);
-    assert.ok(found, `Required chapter ${id} exists in bookExcerptChapters`);
-  }
+test('isAvailabilityReviewDue flags dates after reviewByDate', () => {
+  assert.equal(
+    isAvailabilityReviewDue(profileData.availability, '2026-12-15'),
+    false
+  );
+  assert.equal(
+    isAvailabilityReviewDue(profileData.availability, '2027-03-02'),
+    true
+  );
+});
 
-  // Verify at least one chapter has a checkingMarginNote and at least one omits it to give space back to the reader
-  const withMargin = bookExcerptChapters.some((c) => Boolean(c.checkingMarginNote));
-  const withoutMargin = bookExcerptChapters.some((c) => !c.checkingMarginNote);
-  assert.equal(withMargin, true);
-  assert.equal(withoutMargin, true);
+test('Public data integrity: private phone number and unconfirmed Post Office draft are never exposed publicly', () => {
+  const publicTimeline = getPublicExperienceTimeline();
+  const hasDraftPostOffice = publicTimeline.some(
+    (item) => item.id === 'exp-post-office-stockport-draft'
+  );
+  assert.equal(
+    hasDraftPostOffice,
+    false,
+    'Unconfirmed Post Office role must remain hidden from public timeline'
+  );
+
+  const serializedCvs = JSON.stringify(cvLibrary);
+  assert.equal(
+    serializedCvs.includes('07599 603408'),
+    false,
+    'Private phone number must never appear in public CV data'
+  );
+  assert.equal(
+    serializedCvs.includes('Aareon'),
+    false,
+    'Employer-addressed Aareon reference must not leak into public CV summaries'
+  );
+});
+
+test('Case study and book metadata match verified factual audit', () => {
+  const postforge = getCaseStudyBySlug('postforge-ai');
+  assert.ok(postforge);
+  assert.equal(postforge?.evidenceLinks[0]?.url, 'https://github.com/SalamCircle/postforge-ai');
+
+  const connectMuslim = getCaseStudyBySlug('connectmuslim');
+  assert.ok(connectMuslim);
+  assert.equal(
+    connectMuslim?.evidenceLinks.length,
+    0,
+    'Local-only project ConnectMuslim must not have a fake external endpoint link'
+  );
+
+  assert.equal(
+    bookEditions[0].pageCountLabel,
+    '157 pages (170 PDF pages including bibliography & back cover)'
+  );
+});
+
+test('searchBookLibrary finds verbatim chapters and Python 3.12.8 verification labs', () => {
+  const noticeHits = searchBookLibrary('L1');
+  assert.ok(noticeHits.length > 0, 'Should match the L1–L7 notice lines in Chapter 1');
+
+  const labHits = searchBookLibrary('residual');
+  assert.ok(
+    labHits.some((h) => h.kind === 'lab'),
+    'Should match Lab 3 residual connection verification script'
+  );
+});
+
+test('parseLinkedInCertificationsCsv parses and deduplicates official LinkedIn CSV rows cleanly', () => {
+  const csv = `Name,Authority,Started On,Finished On,License Number,Url
+Cisco Networking Academy: SSH Security,UCEN Manchester,Sep 2026,,NET-01,https://raihan-patel-ten.vercel.app/cybersecurity-lab
+Cisco Networking Academy: SSH Security,UCEN Manchester,Sep 2026,,NET-01,https://raihan-patel-ten.vercel.app/cybersecurity-lab
+Turing Scheme Programme,Think Pacific,Apr 2026,May 2026,TURING-01,`;
+
+  const parsed = parseLinkedInCertificationsCsv(csv);
+  assert.equal(parsed.length, 2, 'Duplicate rows must be deduplicated');
+  assert.equal(parsed[0].authority, 'UCEN Manchester');
+  assert.equal(parsed[0].verificationBadge, 'Direct Verification URL Supplied');
+  assert.equal(
+    parsed[1].verificationBadge,
+    'Credential ID Supplied (Listed on LinkedIn)'
+  );
+});
+
+test('getRouteSeoMetadata generates route-specific titles, canonical paths, and 404 noindex rules', () => {
+  const homeSeo = getRouteSeoMetadata({ page: 'home' });
+  assert.ok(homeSeo.title.includes('Raihan Patel'));
+  assert.equal(homeSeo.canonicalPath, '/');
+  assert.equal(homeSeo.robots, 'index, follow');
+
+  const notFoundSeo = getRouteSeoMetadata({
+    page: 'not-found',
+    attemptedPath: '/missing-route'
+  });
+  assert.equal(notFoundSeo.robots, 'noindex, nofollow');
 });

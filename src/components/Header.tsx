@@ -1,14 +1,97 @@
 import React, { useState } from 'react';
-import { BrandMark } from './BrandMark';
-import { profileData, RouteView } from '../utils/portfolio';
+import { RpMonogram } from './BrandMark';
+import { RouteView } from '../utils/portfolio';
 
 interface HeaderProps {
   currentRoute: RouteView;
   onNavigate: (path: string) => void;
 }
 
+/**
+ * Strict 3-Zone Top Bar Contract (frontend-design §2):
+ * [Zone 1: Brand title, one line] — [Zone 2: 5 concise nav links, 1-2 words, single-line] — [Zone 3: 1 primary action]
+ */
 export const Header: React.FC<HeaderProps> = ({ currentRoute, onNavigate }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const primaryDesktopLinks = [
+    {
+      label: 'Products',
+      path: '/projects',
+      active: currentRoute.page === 'work-index' || currentRoute.page === 'case-study'
+    },
+    {
+      label: 'AI Library',
+      path: '/ai-library',
+      active: currentRoute.page === 'book'
+    },
+    {
+      label: 'Security Lab',
+      path: '/cybersecurity-lab',
+      active: currentRoute.page === 'cybersecurity-lab'
+    },
+    {
+      label: 'Company',
+      path: '/about',
+      active:
+        currentRoute.page === 'about' ||
+        currentRoute.page === 'experience' ||
+        currentRoute.page === 'certifications' ||
+        currentRoute.page === 'insights'
+    },
+    {
+      label: 'Career Studio',
+      path: '/career',
+      active:
+        currentRoute.page === 'cv-centre' || currentRoute.page === 'employer-route'
+    }
+  ];
+
+  const allArchitectureRoutes = [
+    { label: '01. Overview', path: '/', active: currentRoute.page === 'home' },
+    { label: '02. Company & Journey', path: '/about', active: currentRoute.page === 'about' },
+    {
+      label: '03. Products & PostForge AI',
+      path: '/projects',
+      active: currentRoute.page === 'work-index' || currentRoute.page === 'case-study'
+    },
+    {
+      label: '04. Security & Network Lab',
+      path: '/cybersecurity-lab',
+      active: currentRoute.page === 'cybersecurity-lab'
+    },
+    {
+      label: '05. AI Library & Book',
+      path: '/ai-library',
+      active: currentRoute.page === 'book'
+    },
+    {
+      label: '06. Experience Matrix',
+      path: '/experience',
+      active: currentRoute.page === 'experience'
+    },
+    {
+      label: '07. Credentials & Awards',
+      path: '/certifications',
+      active: currentRoute.page === 'certifications'
+    },
+    {
+      label: '08. Research & Notes',
+      path: '/insights',
+      active: currentRoute.page === 'insights'
+    },
+    {
+      label: '09. Career & CV Studio',
+      path: '/career',
+      active:
+        currentRoute.page === 'cv-centre' || currentRoute.page === 'employer-route'
+    },
+    {
+      label: '10. Direct Contact',
+      path: '/contact',
+      active: currentRoute.page === 'hire'
+    }
+  ];
 
   const handleNav = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
     e.preventDefault();
@@ -16,175 +99,89 @@ export const Header: React.FC<HeaderProps> = ({ currentRoute, onNavigate }) => {
     onNavigate(path);
   };
 
-  const isWorkActive =
-    currentRoute.page === 'work-index' ||
-    currentRoute.page === 'case-study' ||
-    currentRoute.page === 'employer-route';
-  const isBookActive = currentRoute.page === 'book';
-  const isCvActive = currentRoute.page === 'cv-centre';
-  const isHireActive = currentRoute.page === 'hire';
-
   return (
-    <header className="no-print border-b border-[#192D32]/20 bg-[#F7F3E8]">
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-[#14545A] focus:text-white focus:px-4 focus:py-2 focus:rounded"
-      >
-        Skip to main content
-      </a>
-
-      {/* Strict 3-zone Top Bar Contract on Desktop; compact mobile bar */}
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-6">
-        {/* Zone 1: Brand Wordmark */}
-        <a
-          href="/"
-          onClick={(e) => handleNav(e, '/')}
-          className="inline-flex items-center gap-2.5 text-[#192D32] font-serif-editorial font-bold text-xl tracking-tight whitespace-nowrap shrink-0 min-h-[44px]"
-        >
-          <BrandMark size={24} />
-          <span>{profileData.publicBrandName}</span>
-        </a>
-
-        {/* Zone 2: Primary Navigation Links (Work, Book, CVs, Hire) */}
-        <nav
-          aria-label="Primary navigation"
-          className="hidden md:flex items-center gap-7 text-base font-sans-ui"
-        >
+    <header className="no-print sticky top-0 z-40 border-b border-[#E2E8F0] bg-white/95 backdrop-blur-md">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="flex h-16 items-center justify-between gap-8">
+          {/* Zone 1: Single-line Brand Wordmark */}
           <a
-            href="/work"
-            onClick={(e) => handleNav(e, '/work')}
-            aria-current={isWorkActive ? 'page' : undefined}
-            className={`min-h-[44px] inline-flex items-center whitespace-nowrap shrink-0 border-b-2 transition-colors ${
-              isWorkActive
-                ? 'border-[#934825] font-semibold text-[#192D32]'
-                : 'border-transparent text-[#192D32] hover:border-[#934825]/60'
-            }`}
+            href="/"
+            onClick={(e) => handleNav(e, '/')}
+            className="inline-flex items-center gap-3 text-base sm:text-lg font-bold tracking-tight text-[#0F172A] hover:text-[#1D4ED8] transition-colors whitespace-nowrap shrink-0"
           >
-            Work
-          </a>
-          <a
-            href="/book"
-            onClick={(e) => handleNav(e, '/book')}
-            aria-current={isBookActive ? 'page' : undefined}
-            className={`min-h-[44px] inline-flex items-center whitespace-nowrap shrink-0 border-b-2 transition-colors ${
-              isBookActive
-                ? 'border-[#934825] font-semibold text-[#192D32]'
-                : 'border-transparent text-[#192D32] hover:border-[#934825]/60'
-            }`}
-          >
-            Book
-          </a>
-          <a
-            href="/cv"
-            onClick={(e) => handleNav(e, '/cv')}
-            aria-current={isCvActive ? 'page' : undefined}
-            className={`min-h-[44px] inline-flex items-center whitespace-nowrap shrink-0 border-b-2 transition-colors ${
-              isCvActive
-                ? 'border-[#934825] font-semibold text-[#192D32]'
-                : 'border-transparent text-[#192D32] hover:border-[#934825]/60'
-            }`}
-          >
-            CVs
-          </a>
-          <a
-            href="/hire"
-            onClick={(e) => handleNav(e, '/hire')}
-            aria-current={isHireActive ? 'page' : undefined}
-            className={`min-h-[44px] inline-flex items-center whitespace-nowrap shrink-0 border-b-2 transition-colors ${
-              isHireActive
-                ? 'border-[#934825] font-semibold text-[#192D32]'
-                : 'border-transparent text-[#192D32] hover:border-[#934825]/60'
-            }`}
-          >
-            Hire
-          </a>
-        </nav>
-
-        {/* Zone 3: Single Primary Action on Desktop + Mobile Menu Button on Phone */}
-        <div className="flex items-center gap-2 shrink-0">
-          <a
-            href="/hire"
-            onClick={(e) => handleNav(e, '/hire')}
-            className="hidden sm:inline-flex btn-primary text-sm py-2 px-4 whitespace-nowrap shrink-0"
-          >
-            Invite to interview
+            <RpMonogram size={30} />
+            <span>Raihan Patel</span>
           </a>
 
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen((prev) => !prev)}
-            aria-expanded={mobileMenuOpen}
-            aria-controls="mobile-primary-menu"
-            className="md:hidden inline-flex items-center justify-center min-h-[44px] px-3.5 py-2 rounded-[6px] border border-[#192D32] text-[#192D32] font-sans-ui font-semibold text-sm whitespace-nowrap"
+          {/* Zone 2: 5 concise single-line text navigation links */}
+          <nav
+            aria-label="Primary navigation"
+            className="hidden md:flex items-center gap-8 text-sm font-medium"
           >
-            {mobileMenuOpen ? 'Close menu' : 'Menu'}
-          </button>
+            {primaryDesktopLinks.map((item) => (
+              <a
+                key={item.path}
+                href={item.path}
+                onClick={(e) => handleNav(e, item.path)}
+                aria-current={item.active ? 'page' : undefined}
+                className={`py-5 border-b-2 transition-colors whitespace-nowrap shrink-0 ${
+                  item.active
+                    ? 'text-[#0F172A] font-semibold border-[#1D4ED8]'
+                    : 'text-[#475569] border-transparent hover:text-[#0F172A]'
+                }`}
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+
+          {/* Zone 3: 1 Primary Action on Desktop (+ Mobile Directory Toggle on small screens) */}
+          <div className="flex items-center gap-3 shrink-0">
+            <a
+              href="/contact"
+              onClick={(e) => handleNav(e, '/contact')}
+              className="btn-primary text-xs sm:text-sm px-4 py-2 min-h-[40px]"
+            >
+              Get in Touch
+            </a>
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-directory-drawer"
+              className="md:hidden btn-secondary text-xs px-3 py-2 min-h-[40px]"
+            >
+              {mobileMenuOpen ? 'Close' : 'Menu'}
+            </button>
+          </div>
         </div>
-      </div>
 
-      {/* Accessible Mobile Navigation Panel */}
-      {mobileMenuOpen && (
-        <nav
-          id="mobile-primary-menu"
-          aria-label="Mobile primary navigation"
-          className="md:hidden border-t border-[#192D32]/20 bg-[#EFE9D8] px-4 py-3"
-        >
-          <ul className="flex flex-col gap-1">
-            <li>
-              <a
-                href="/work"
-                onClick={(e) => handleNav(e, '/work')}
-                aria-current={isWorkActive ? 'page' : undefined}
-                className={`flex items-center justify-between min-h-[44px] px-3 py-2 font-semibold ${
-                  isWorkActive ? 'bg-[#192D32] text-[#F7F3E8]' : 'text-[#192D32]'
-                }`}
-              >
-                <span>Work &amp; Case Studies</span>
-                <span aria-hidden="true">→</span>
-              </a>
-            </li>
-            <li>
-              <a
-                href="/book"
-                onClick={(e) => handleNav(e, '/book')}
-                aria-current={isBookActive ? 'page' : undefined}
-                className={`flex items-center justify-between min-h-[44px] px-3 py-2 font-semibold ${
-                  isBookActive ? 'bg-[#192D32] text-[#F7F3E8]' : 'text-[#192D32]'
-                }`}
-              >
-                <span>Book: The Foundations of Modern AI</span>
-                <span aria-hidden="true">→</span>
-              </a>
-            </li>
-            <li>
-              <a
-                href="/cv"
-                onClick={(e) => handleNav(e, '/cv')}
-                aria-current={isCvActive ? 'page' : undefined}
-                className={`flex items-center justify-between min-h-[44px] px-3 py-2 font-semibold ${
-                  isCvActive ? 'bg-[#192D32] text-[#F7F3E8]' : 'text-[#192D32]'
-                }`}
-              >
-                <span>CV Centre</span>
-                <span aria-hidden="true">→</span>
-              </a>
-            </li>
-            <li>
-              <a
-                href="/hire"
-                onClick={(e) => handleNav(e, '/hire')}
-                aria-current={isHireActive ? 'page' : undefined}
-                className={`flex items-center justify-between min-h-[44px] px-3 py-2 font-semibold ${
-                  isHireActive ? 'bg-[#14545A] text-white' : 'text-[#14545A]'
-                }`}
-              >
-                <span>Hire / Invite to interview</span>
-                <span aria-hidden="true">→</span>
-              </a>
-            </li>
-          </ul>
-        </nav>
-      )}
+        {/* Mobile Navigation Drawer */}
+        {mobileMenuOpen && (
+          <nav
+            id="mobile-directory-drawer"
+            aria-label="Complete platform directory"
+            className="md:hidden border-t border-[#E2E8F0] py-4 bg-white"
+          >
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {allArchitectureRoutes.map((route) => (
+                <a
+                  key={route.path}
+                  href={route.path}
+                  onClick={(e) => handleNav(e, route.path)}
+                  className={`px-3.5 py-2.5 text-sm font-medium rounded-lg border transition-colors whitespace-nowrap truncate ${
+                    route.active
+                      ? 'bg-[#0F172A] text-white border-[#0F172A]'
+                      : 'bg-[#F8FAFC] text-[#0F172A] border-[#E2E8F0] hover:border-[#0F172A]'
+                  }`}
+                >
+                  {route.label}
+                </a>
+              ))}
+            </div>
+          </nav>
+        )}
+      </div>
     </header>
   );
 };
