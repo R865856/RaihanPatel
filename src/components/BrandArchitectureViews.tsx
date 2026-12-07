@@ -15,7 +15,7 @@ interface NavProps {
 }
 
 /**
- * 02 · ABOUT & MY JOURNEY VIEW (/about, /journey) — High-Craft Light Mode
+ * ABOUT DESTINATION (/about, /journey) — Concise Professional Story & Visual Identity System
  */
 export const AboutJourneyView: React.FC<NavProps> = ({ onNavigate }) => {
   const handleLink = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
@@ -24,108 +24,119 @@ export const AboutJourneyView: React.FC<NavProps> = ({ onNavigate }) => {
   };
 
   return (
-    <div className="bg-[#F8FAFC] text-[#0F172A]">
-      <section className="bg-[#F8FAFC] text-[#0F172A] border-b border-[#E2E8F0]">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-          <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#475569]">
-            02 · Company Origin &amp; Founder Journey
-          </p>
-          <h1 className="mt-2 font-serif text-3xl sm:text-5xl font-semibold text-[#0F172A]">
-            {profile.conversationalGreeting} {profile.brandPhilosophy}
-          </h1>
-          <p className="mt-4 max-w-3xl text-base sm:text-lg text-[#475569] leading-relaxed">
-            {profile.aboutIntro[0]}
-          </p>
+    <div className="bg-white text-[#0F172A]">
+      {/* Editorial Split Hero */}
+      <section className="border-b border-[#E2E8F0] bg-[#F8FAFC]">
+        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            <div className="lg:col-span-6 space-y-5">
+              <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[#1D4ED8]">
+                About · Professional Story &amp; Direction
+              </p>
+              <h1 className="font-display text-3xl sm:text-5xl font-bold text-[#0F172A] leading-tight">
+                {profile.conversationalGreeting} {profile.brandPhilosophy}
+              </h1>
+              <div className="space-y-4 text-base sm:text-lg text-[#334155] leading-relaxed">
+                {profile.aboutIntro.map((paragraph, idx) => (
+                  <p key={idx}>{paragraph}</p>
+                ))}
+              </div>
+              <div className="pt-2 flex flex-wrap items-center gap-3">
+                <a
+                  href="/work"
+                  onClick={(e) => handleLink(e, '/work')}
+                  className="btn-primary"
+                >
+                  Explore Selected Work
+                </a>
+                <a
+                  href="/experience"
+                  onClick={(e) => handleLink(e, '/experience')}
+                  className="btn-secondary"
+                >
+                  View Experience Timeline
+                </a>
+              </div>
+            </div>
+
+            <div className="lg:col-span-6">
+              <div className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-xs">
+                <div className="aspect-[16/9] w-full overflow-hidden">
+                  <img
+                    src={brandVisualAssets.identityGraphicSystem}
+                    alt="Overhead flat-lay of precision Swiss geometric instruments, golden-ratio calipers, optical glass blocks, and cobalt glass lenses on an architectural grid"
+                    referrerPolicy="no-referrer"
+                    className="h-full w-full object-cover object-center"
+                  />
+                </div>
+                <div className="px-5 py-3.5 border-t border-[#E2E8F0] flex items-center justify-between text-xs text-[#475569]">
+                  <span className="font-serif italic">
+                    Fig. 01 — Visual Identity System: Precision Geometry, Optical Refraction &amp; The Checking Margin
+                  </span>
+                  <span className="font-mono font-semibold text-[#1D4ED8] shrink-0 ml-2">
+                    MANCHESTER, UK
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 space-y-14">
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <div className="lg:col-span-7 bg-white border border-[#E2E8F0] p-6 sm:p-8 space-y-4 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
-            <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-[#0F172A]">
-              From Moving to the UK in 2023 to Cybersecurity, Systems Building &amp; Authorship
-            </h2>
-            {profile.aboutIntro.map((paragraph, idx) => (
-              <p key={idx} className="text-base text-[#334155] leading-relaxed">
-                {paragraph}
+      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 space-y-20">
+        {/* Five Concise Chapters — Hairline Editorial Table (No Repetitive Box Clutter) */}
+        <section aria-labelledby="journey-chapters-heading">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-8 border-b border-[#E2E8F0]">
+            <div>
+              <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[#1D4ED8]">
+                Chronological Progression · 2023–2026
               </p>
-            ))}
+              <h2
+                id="journey-chapters-heading"
+                className="mt-1 font-display text-2xl sm:text-4xl font-bold text-[#0F172A]"
+              >
+                Five Turning Points
+              </h2>
+            </div>
+            <p className="text-sm text-[#475569] max-w-md">
+              From relocating from India to Manchester in 2023 to undergraduate cybersecurity studies, software founding, and technical authorship.
+            </p>
           </div>
 
-          <aside className="lg:col-span-5 bg-white text-[#0F172A] border border-[#E2E8F0] rounded-xl p-6 sm:p-8 shadow-2xs">
-            <h2 className="font-mono text-xs font-semibold uppercase tracking-[0.15em] text-[#1D4ED8]">
-              Three Operating Principles
-            </h2>
-            <ol className="mt-5 space-y-5 text-sm">
-              <li className="border-t border-[#E2E8F0] pt-4 first:border-t-0 first:pt-0">
-                <strong className="font-serif text-lg text-[#0F172A] block">
-                  1. Learning with Purpose
-                </strong>
-                <span className="mt-1 block text-[#475569] leading-relaxed">
-                  Every module I study in my FdSc Cyber Security degree at UCEN Manchester and every BTEC Digital Development project is anchored in real diagnostic habits.
-                </span>
-              </li>
-              <li className="border-t border-[#E2E8F0] pt-4">
-                <strong className="font-serif text-lg text-[#0F172A] block">
-                  2. Building with Intelligence
-                </strong>
-                <span className="mt-1 block text-[#475569] leading-relaxed">
-                  Whether founding PostForge AI or shipping EcoGlow and MealMind during my EY Smart Futures internship, I use modern tools to ship working software with human approval controls.
-                </span>
-              </li>
-              <li className="border-t border-[#E2E8F0] pt-4">
-                <strong className="font-serif text-lg text-[#0F172A] block">
-                  3. Verifying with Evidence
-                </strong>
-                <span className="mt-1 block text-[#475569] leading-relaxed">
-                  A claim on a portfolio or an AI summary is only as trustworthy as the line number, log output, or Python script you can check against it.
-                </span>
-              </li>
-            </ol>
-          </aside>
-        </section>
-
-        <section aria-labelledby="journey-chapters-heading">
-          <p className="font-mono text-xs font-semibold uppercase tracking-[0.15em] text-[#475569]">
-            Chronological Progression
-          </p>
-          <h2
-            id="journey-chapters-heading"
-            className="mt-1 font-serif text-2xl sm:text-3xl font-semibold text-[#0F172A]"
-          >
-            Five Chapters of My Journey (2023–2026)
-          </h2>
-
-          <div className="mt-6 space-y-5">
+          <div className="divide-y divide-[#E2E8F0]">
             {profile.journeyChapters.map((chapter, index) => (
               <article
                 key={chapter.id}
-                className="bg-white border border-[#E2E8F0] p-6 sm:p-7 shadow-[0_1px_3px_rgba(15,23,42,0.03)]"
+                className="py-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#1D4ED8]">
-                    Chapter 0{index + 1} · {chapter.period}
+                <div className="lg:col-span-3 font-mono text-xs space-y-1">
+                  <span className="text-[#1D4ED8] font-semibold block">
+                    0{index + 1} · {chapter.period}
                   </span>
-                  <span className="font-mono text-xs px-2.5 py-0.5 bg-[#F8FAFC] border border-[#E2E8F0] text-[#475569]">
-                    {chapter.location}
-                  </span>
+                  <span className="text-[#64748B] block">{chapter.location}</span>
                 </div>
-                <h3 className="mt-2 font-serif text-xl sm:text-2xl font-semibold text-[#0F172A]">
-                  {chapter.title}
-                </h3>
-                <p className="mt-2 text-base text-[#475569] leading-relaxed">
-                  {chapter.narrative}
-                </p>
-                <div className="mt-4 pt-3 border-t border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-                  <span className="font-mono font-medium text-[#1D4ED8]">
-                    Verified Evidence: {chapter.evidenceLabel}
-                  </span>
+
+                <div className="lg:col-span-6 space-y-2">
+                  <h3 className="font-display text-xl font-bold text-[#0F172A]">
+                    {chapter.title}
+                  </h3>
+                  <p className="text-base text-[#475569] leading-relaxed">
+                    {chapter.narrative}
+                  </p>
+                </div>
+
+                <div className="lg:col-span-3 lg:text-right space-y-2">
+                  <p className="text-xs font-mono text-[#0F172A]">
+                    {chapter.evidenceLabel}
+                  </p>
                   {chapter.evidenceHref && (
-                    <CheckingEndpointLink
-                      href={chapter.evidenceHref}
-                      label="Inspect related evidence"
-                      onNavigate={onNavigate}
-                    />
+                    <div>
+                      <CheckingEndpointLink
+                        href={chapter.evidenceHref}
+                        label="Inspect evidence"
+                        onNavigate={onNavigate}
+                      />
+                    </div>
                   )}
                 </div>
               </article>
@@ -133,56 +144,39 @@ export const AboutJourneyView: React.FC<NavProps> = ({ onNavigate }) => {
           </div>
         </section>
 
-        <section aria-labelledby="ten-year-horizon-heading">
-          <p className="font-mono text-xs font-semibold uppercase tracking-[0.15em] text-[#475569]">
-            Built to Evolve Through 2036
-          </p>
-          <h2
-            id="ten-year-horizon-heading"
-            className="mt-1 font-serif text-2xl sm:text-3xl font-semibold text-[#0F172A]"
-          >
-            Ten-Year Personal Brand &amp; Technical Direction
-          </h2>
-
-          <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-6">
-            {profile.tenYearHorizon.map((item) => (
-              <div
-                key={item.horizon}
-                className="bg-white border border-[#E2E8F0] p-6 flex flex-col justify-between shadow-[0_1px_3px_rgba(15,23,42,0.03)]"
-              >
-                <div>
-                  <div className="flex items-center justify-between font-mono text-xs">
-                    <span className="text-[#1D4ED8] font-semibold">{item.horizon}</span>
-                    <span className="px-2 py-0.5 bg-[#F8FAFC] border border-[#E2E8F0] text-[#475569]">
-                      {item.status}
-                    </span>
-                  </div>
-                  <h3 className="mt-3 font-serif text-xl font-semibold text-[#0F172A]">
-                    {item.focus}
-                  </h3>
-                  <p className="mt-2 text-sm text-[#475569] leading-relaxed">
-                    {item.details}
-                  </p>
-                </div>
-              </div>
-            ))}
+        {/* Ten-Year Horizon (2026–2036) */}
+        <section
+          aria-labelledby="ten-year-horizon-heading"
+          className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-6 sm:p-10"
+        >
+          <div className="max-w-2xl">
+            <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[#1D4ED8]">
+              Long-Term Direction · 2026–2036
+            </p>
+            <h2
+              id="ten-year-horizon-heading"
+              className="mt-1 font-display text-2xl sm:text-3xl font-bold text-[#0F172A]"
+            >
+              Three-Phase Technical Roadmap
+            </h2>
           </div>
 
-          <div className="mt-8 flex flex-wrap gap-4">
-            <a
-              href="/projects"
-              onClick={(e) => handleLink(e, '/projects')}
-              className="btn-primary text-sm"
-            >
-              Explore My Engineering Projects
-            </a>
-            <a
-              href="/cybersecurity-lab"
-              onClick={(e) => handleLink(e, '/cybersecurity-lab')}
-              className="btn-secondary text-sm"
-            >
-              Inspect the Cybersecurity Lab
-            </a>
+          <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-8 pt-6 border-t border-[#E2E8F0]">
+            {profile.tenYearHorizon.map((item) => (
+              <div key={item.horizon} className="space-y-2">
+                <div className="flex items-center gap-2 font-mono text-xs">
+                  <span className="text-[#1D4ED8] font-semibold">{item.horizon}</span>
+                  <span aria-hidden="true">·</span>
+                  <span className="text-[#64748B]">{item.status}</span>
+                </div>
+                <h3 className="font-display text-lg font-bold text-[#0F172A]">
+                  {item.focus}
+                </h3>
+                <p className="text-sm text-[#475569] leading-relaxed">
+                  {item.details}
+                </p>
+              </div>
+            ))}
           </div>
         </section>
       </div>
@@ -191,7 +185,7 @@ export const AboutJourneyView: React.FC<NavProps> = ({ onNavigate }) => {
 };
 
 /**
- * 04 · CYBERSECURITY LAB VIEW (/cybersecurity-lab, /labs) — High-Craft Light Mode
+ * CYBERSECURITY LAB VIEW (/cybersecurity-lab, /labs) — Interactive Verification Workbench
  */
 export const CybersecurityLabView: React.FC<NavProps> = ({ onNavigate }) => {
   const [selectedDomain, setSelectedDomain] = useState<string>('All');
@@ -214,15 +208,15 @@ export const CybersecurityLabView: React.FC<NavProps> = ({ onNavigate }) => {
     cyberLabExercises.find((l) => l.id === activeLabId) || filteredLabs[0] || cyberLabExercises[0];
 
   return (
-    <div className="bg-[#F8FAFC] text-[#0F172A]">
+    <div className="bg-white text-[#0F172A]">
       <section className="relative bg-[#F8FAFC] text-[#0F172A] border-b border-[#E2E8F0] overflow-hidden">
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-7">
-              <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#475569]">
-                04 · Cybersecurity &amp; Systems Verification Lab
+              <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[#1D4ED8]">
+                Cybersecurity &amp; Systems Verification Lab
               </p>
-              <h1 className="mt-2 font-serif text-3xl sm:text-5xl font-semibold text-[#0F172A]">
+              <h1 className="mt-2 font-display text-3xl sm:text-5xl font-bold text-[#0F172A]">
                 Defensive Threat Detection, Cisco Networking &amp; Fault Isolation
               </h1>
               <p className="mt-3 max-w-2xl text-base sm:text-lg text-[#475569] leading-relaxed">
@@ -230,13 +224,14 @@ export const CybersecurityLabView: React.FC<NavProps> = ({ onNavigate }) => {
               </p>
             </div>
             <div className="lg:col-span-5">
-              <div className="relative h-48 sm:h-56 overflow-hidden border border-[#E2E8F0] bg-white shadow-sm">
+              <div className="relative aspect-[16/9] overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white">
                 <img
-                  src={brandVisualAssets.cyberNetwork}
-                  alt="Daylight studio photograph of enterprise network switch ports and teal fiber-optic patch cables"
+                  src={brandVisualAssets.cyberAiSculpture}
+                  alt="Macro studio photograph of an architectural cryptographic lattice sculpture with brushed steel nodes and sapphire-blue optical glass fibers"
+                  referrerPolicy="no-referrer"
                   className="w-full h-full object-cover object-center"
                 />
-                <div className="absolute bottom-3 left-3 right-3 bg-white/95 backdrop-blur-sm border border-[#E2E8F0] px-3 py-1.5 flex items-center justify-between font-mono text-[11px] text-[#0F172A]">
+                <div className="absolute bottom-3 left-3 right-3 rounded-lg bg-white/95 backdrop-blur-sm border border-[#E2E8F0] px-3 py-1.5 flex items-center justify-between font-mono text-[11px] text-[#0F172A]">
                   <span className="font-semibold text-[#1D4ED8]">UCEN MANCHESTER · CISCO NETACAD</span>
                   <span className="text-[#475569]">4 VERIFIED LABS</span>
                 </div>
@@ -246,7 +241,7 @@ export const CybersecurityLabView: React.FC<NavProps> = ({ onNavigate }) => {
         </div>
       </section>
 
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 space-y-10">
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 space-y-10">
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#475569] mr-2">
             Filter Lab Domain:
@@ -256,10 +251,10 @@ export const CybersecurityLabView: React.FC<NavProps> = ({ onNavigate }) => {
               key={dom}
               type="button"
               onClick={() => setSelectedDomain(dom)}
-              className={`px-3 py-1.5 text-xs font-mono border rounded-[3px] transition-colors ${
+              className={`px-3.5 py-1.5 text-xs font-mono border rounded-lg transition-colors cursor-pointer ${
                 selectedDomain === dom
-                  ? 'bg-[#1D4ED8] text-white border-[#1D4ED8] font-semibold'
-                  : 'bg-white text-[#0F172A] border-[#CBD5E1] hover:border-[#1D4ED8]'
+                  ? 'bg-[#0F172A] text-white border-[#0F172A] font-semibold'
+                  : 'bg-white text-[#0F172A] border-[#CBD5E1] hover:border-[#0F172A]'
               }`}
             >
               {dom}
@@ -276,9 +271,9 @@ export const CybersecurityLabView: React.FC<NavProps> = ({ onNavigate }) => {
                   key={lab.id}
                   type="button"
                   onClick={() => setActiveLabId(lab.id)}
-                  className={`w-full text-left p-5 border transition-colors ${
+                  className={`w-full text-left p-5 rounded-xl border transition-colors cursor-pointer ${
                     isSelected
-                      ? 'bg-white text-[#0F172A] border-[#1D4ED8] ring-1 ring-[#1D4ED8] shadow-sm'
+                      ? 'bg-[#F8FAFC] text-[#0F172A] border-[#1D4ED8] ring-1 ring-[#1D4ED8]'
                       : 'bg-white text-[#475569] border-[#E2E8F0] hover:border-[#94A3B8] hover:text-[#0F172A]'
                   }`}
                 >
@@ -288,7 +283,7 @@ export const CybersecurityLabView: React.FC<NavProps> = ({ onNavigate }) => {
                     </span>
                     <span className="text-[#64748B]">{lab.status}</span>
                   </div>
-                  <h2 className="mt-2 font-serif text-lg font-semibold text-[#0F172A]">
+                  <h2 className="mt-2 font-display text-lg font-bold text-[#0F172A]">
                     {lab.title}
                   </h2>
                   <p className="mt-1 text-xs text-[#64748B]">
@@ -299,17 +294,15 @@ export const CybersecurityLabView: React.FC<NavProps> = ({ onNavigate }) => {
             })}
           </div>
 
-          <div className="lg:col-span-7 bg-white text-[#0F172A] border border-[#E2E8F0] rounded-xl p-6 sm:p-8 shadow-2xs">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] pb-4">
-              <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#1D4ED8]">
+          <div className="lg:col-span-7 bg-white text-[#0F172A] border border-[#E2E8F0] rounded-2xl p-6 sm:p-8">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] pb-4 font-mono text-xs">
+              <span className="font-semibold text-[#1D4ED8]">
                 {selectedLab.code} · {selectedLab.environment}
               </span>
-              <span className="font-mono text-xs px-2.5 py-0.5 bg-[#F8FAFC] text-[#475569] border border-[#E2E8F0]">
-                {selectedLab.status}
-              </span>
+              <span className="text-[#475569]">{selectedLab.status}</span>
             </div>
 
-            <h2 className="mt-4 font-serif text-2xl sm:text-3xl font-semibold text-[#0F172A]">
+            <h2 className="mt-4 font-display text-2xl sm:text-3xl font-bold text-[#0F172A]">
               {selectedLab.title}
             </h2>
 
@@ -340,12 +333,12 @@ export const CybersecurityLabView: React.FC<NavProps> = ({ onNavigate }) => {
                 {selectedLab.commandsAndChecks.map((check) => (
                   <div
                     key={check.step}
-                    className="border border-[#E2E8F0] bg-[#F8FAFC] p-4"
+                    className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4"
                   >
                     <p className="font-semibold text-sm text-[#0F172A]">
                       {check.step}
                     </p>
-                    <p className="mt-1.5 font-mono text-xs text-[#1D4ED8] bg-white px-3 py-2 border border-[#E2E8F0]">
+                    <p className="mt-1.5 font-mono text-xs text-[#1D4ED8] bg-white px-3 py-2 rounded-lg border border-[#E2E8F0]">
                       $ {check.commandOrAction}
                     </p>
                     <p className="mt-2 text-xs text-[#475569]">
@@ -357,7 +350,7 @@ export const CybersecurityLabView: React.FC<NavProps> = ({ onNavigate }) => {
               </div>
             </div>
 
-            <div className="mt-6 border border-[#1D4ED8]/30 bg-[#F8FAFC] p-4">
+            <div className="mt-6 rounded-xl border border-[#1D4ED8]/30 bg-[#F8FAFC] p-4">
               <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[#1D4ED8]">
                 Defensive Takeaway
               </p>
@@ -381,99 +374,130 @@ export const CybersecurityLabView: React.FC<NavProps> = ({ onNavigate }) => {
 };
 
 /**
- * 06 · PROFESSIONAL EXPERIENCE VIEW (/experience) — High-Craft Light Mode
+ * EXPERIENCE DESTINATION (/experience) — Visual Timeline of Selected Professional, Educational & International Experiences
  */
 export const ExperienceView: React.FC<NavProps> = ({ onNavigate }) => {
   const publicTimeline = getPublicExperienceTimeline();
 
+  const handleLink = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
+    e.preventDefault();
+    onNavigate(path);
+  };
+
   return (
-    <div className="bg-[#F8FAFC] text-[#0F172A]">
+    <div className="bg-white text-[#0F172A]">
       <section className="bg-[#F8FAFC] text-[#0F172A] border-b border-[#E2E8F0]">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-          <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#475569]">
-            06 · Experience &amp; Evidence Matrix
-          </p>
-          <h1 className="mt-2 font-serif text-3xl sm:text-5xl font-semibold text-[#0F172A]">
-            Professional Experience, Internships &amp; Education
-          </h1>
-          <p className="mt-3 max-w-3xl text-base sm:text-lg text-[#475569] leading-relaxed">
-            Every entry below is classified by verification level: Direct Public Evidence (live repository or deployed prototype), Documented Academic Record, Verified CV Record, or Awaiting Public-Safe Certificate. Unconfirmed draft roles remain hidden until owner sign-off.
-          </p>
+        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div>
+              <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[#1D4ED8]">
+                Experience · Professional, Academic &amp; International Timeline
+              </p>
+              <h1 className="mt-2 font-display text-3xl sm:text-5xl font-bold text-[#0F172A]">
+                Selected Experience &amp; Milestones
+              </h1>
+              <p className="mt-3 max-w-2xl text-base sm:text-lg text-[#475569] leading-relaxed">
+                A verified chronological record of my engineering leadership, commercial internships, international Turing Scheme fellowship in Bali, and higher education in Manchester.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <a
+                href="/certifications"
+                onClick={(e) => handleLink(e, '/certifications')}
+                className="btn-secondary text-xs sm:text-sm"
+              >
+                Qualifications &amp; Credentials
+              </a>
+              <a
+                href="/career"
+                onClick={(e) => handleLink(e, '/career')}
+                className="btn-secondary text-xs sm:text-sm"
+              >
+                Role-Specific CV Studio
+              </a>
+            </div>
+          </div>
         </div>
       </section>
 
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 space-y-6">
-        {publicTimeline.map((item) => (
-          <article
-            key={item.id}
-            className="bg-white border border-[#E2E8F0] p-6 sm:p-8 shadow-[0_1px_3px_rgba(15,23,42,0.03)]"
-          >
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-              <div className="lg:col-span-8">
-                <div className="flex flex-wrap items-center gap-2 text-xs font-mono font-semibold uppercase tracking-wider text-[#1D4ED8]">
-                  <span>{item.category}</span>
-                  <span>·</span>
-                  <span>{item.period}</span>
-                  <span>·</span>
-                  <span className="text-[#475569]">{item.location}</span>
+      {/* Architectural Vertical Timeline Rail */}
+      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        <div className="relative border-l border-[#CBD5E1] ml-3 sm:ml-6 pl-6 sm:pl-10 space-y-14">
+          {publicTimeline.map((item, idx) => (
+            <article key={item.id} className="relative group">
+              {/* Architectural Square Node on the Timeline Rail */}
+              <span
+                aria-hidden="true"
+                className="absolute -left-[31px] sm:-left-[47px] top-1.5 h-3.5 w-3.5 rounded-xs bg-white border-2 border-[#1D4ED8]"
+              />
+
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start pb-12 border-b border-[#E2E8F0]">
+                {/* Left Metadata Column (4 cols) */}
+                <div className="lg:col-span-4 space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-[#1D4ED8] font-semibold">
+                    <span>0{idx + 1}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{item.period}</span>
+                  </div>
+                  <p className="font-display text-lg font-bold text-[#0F172A]">
+                    {item.organisation}
+                  </p>
+                  <p className="text-xs font-mono text-[#64748B]">
+                    {item.location} · {item.category}
+                  </p>
                 </div>
 
-                <h2 className="mt-2 font-serif text-2xl font-semibold text-[#0F172A]">
-                  {item.title} — {item.organisation}
-                </h2>
-
-                <p className="mt-2 text-base text-[#334155] leading-relaxed">
-                  {item.summary}
-                </p>
-
-                <ul className="mt-4 list-disc pl-5 space-y-1.5 text-sm text-[#475569]">
-                  {item.details.map((d, i) => (
-                    <li key={i}>{d}</li>
-                  ))}
-                </ul>
-              </div>
-
-              <aside className="lg:col-span-4 border-t lg:border-t-0 lg:border-l border-[#E2E8F0] pt-4 lg:pt-0 lg:pl-6 flex flex-col justify-between">
-                <div>
-                  <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[#475569]">
-                    Evidence Classification
+                {/* Center Narrative Column (5 cols) */}
+                <div className="lg:col-span-5 space-y-3">
+                  <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0F172A]">
+                    {item.title}
+                  </h2>
+                  <p className="text-base text-[#334155] leading-relaxed">
+                    {item.summary}
                   </p>
-                  <p className="mt-1.5 font-mono text-xs font-semibold px-2.5 py-1 bg-[#F8FAFC] border border-[#1D4ED8]/30 text-[#1D4ED8] inline-block">
-                    {item.evidenceClassification || 'Verified Record'}
+                  <ul className="space-y-1.5 text-sm text-[#475569]">
+                    {item.details.map((d, i) => (
+                      <li key={i} className="flex items-start gap-2">
+                        <span className="font-mono text-xs text-[#1D4ED8] mt-0.5">—</span>
+                        <span>{d}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {/* Right Verification Column (3 cols) */}
+                <div className="lg:col-span-3 space-y-2 lg:text-right">
+                  <p className="font-mono text-xs font-semibold text-[#0F172A]">
+                    {item.verificationBadge || item.evidenceClassification}
                   </p>
-                  {item.verificationBadge && (
-                    <p className="mt-2 text-xs font-semibold text-[#0F172A]">
-                      {item.verificationBadge}
-                    </p>
-                  )}
                   {item.checkingMarginNote && (
-                    <p className="mt-2 text-xs text-[#475569] leading-relaxed">
+                    <p className="text-xs text-[#64748B] leading-relaxed">
                       {item.checkingMarginNote}
                     </p>
                   )}
+                  <div className="pt-1">
+                    {item.evidenceLink && (
+                      <CheckingEndpointLink
+                        href={item.evidenceLink.url}
+                        label={item.evidenceLink.label}
+                        external={item.evidenceLink.external}
+                        onNavigate={onNavigate}
+                      />
+                    )}
+                    {item.caseStudySlug && !item.evidenceLink && (
+                      <CheckingEndpointLink
+                        href={`/projects/${item.caseStudySlug}`}
+                        label="Inspect case study"
+                        onNavigate={onNavigate}
+                      />
+                    )}
+                  </div>
                 </div>
-
-                <div className="mt-4 pt-3 border-t border-[#E2E8F0] space-y-2">
-                  {item.evidenceLink && (
-                    <CheckingEndpointLink
-                      href={item.evidenceLink.url}
-                      label={item.evidenceLink.label}
-                      external={item.evidenceLink.external}
-                      onNavigate={onNavigate}
-                    />
-                  )}
-                  {item.caseStudySlug && !item.evidenceLink && (
-                    <CheckingEndpointLink
-                      href={`/projects/${item.caseStudySlug}`}
-                      label="Inspect full case study"
-                      onNavigate={onNavigate}
-                    />
-                  )}
-                </div>
-              </aside>
-            </div>
-          </article>
-        ))}
+              </div>
+            </article>
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -903,7 +927,7 @@ export const CertificationsAchievementsView: React.FC<NavProps> = ({ onNavigate 
 };
 
 /**
- * 08 · TECHNICAL INSIGHTS VIEW (/insights, /insights/:slug) — High-Craft Light Mode
+ * WRITING / IDEAS DESTINATION (/writing, /insights, /writing/:slug, /insights/:slug)
  */
 export const InsightsView: React.FC<{
   articleSlug?: string;
@@ -949,7 +973,7 @@ export const InsightsView: React.FC<{
       summary: summary.trim(),
       keyTakeaway: keyTakeaway.trim() || summary.trim(),
       relatedEvidenceLabel: 'Inspect PostForge AI & Engineering Evidence',
-      relatedEvidenceUrl: '/projects',
+      relatedEvidenceUrl: '/work',
       sections: [
         {
           heading: sectionHeading.trim() || 'Engineering Observation & Verification',
@@ -966,25 +990,25 @@ export const InsightsView: React.FC<{
     setSectionHeading('');
     setSectionBody('');
     setShowPublishModal(false);
-    onNavigate(`/insights/${slug}`);
+    onNavigate(`/writing/${slug}`);
   };
 
   if (activeArticle) {
     return (
-      <div className="bg-[#F8FAFC] text-[#0F172A]">
+      <div className="bg-white text-[#0F172A]">
         <section className="bg-[#F8FAFC] text-[#0F172A] border-b border-[#E2E8F0]">
           <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
             <a
-              href="/insights"
-              onClick={(e) => handleLink(e, '/insights')}
+              href="/writing"
+              onClick={(e) => handleLink(e, '/writing')}
               className="font-mono text-xs font-semibold uppercase tracking-wider text-[#1D4ED8] hover:underline"
             >
-              ← All Technical Insights
+              ← Back to Writing &amp; Ideas
             </a>
             <p className="mt-3 font-mono text-xs uppercase tracking-wider text-[#475569]">
               {activeArticle.kicker} · {activeArticle.publishedDate} · {activeArticle.readingTime}
             </p>
-            <h1 className="mt-2 font-serif text-3xl sm:text-4xl font-semibold text-[#0F172A] leading-tight">
+            <h1 className="mt-2 font-display text-3xl sm:text-5xl font-bold text-[#0F172A] leading-tight">
               {activeArticle.title}
             </h1>
             <p className="mt-4 text-base sm:text-lg text-[#475569] leading-relaxed">
@@ -993,24 +1017,24 @@ export const InsightsView: React.FC<{
           </div>
         </section>
 
-        <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
-          <article className="bg-white border border-[#E2E8F0] p-6 sm:p-10 shadow-sm">
-            <div className="border border-[#1D4ED8]/30 bg-[#F8FAFC] p-5 mb-8">
+        <div className="mx-auto max-w-4xl px-4 py-14 sm:px-6 lg:px-8">
+          <article className="space-y-10">
+            <div className="rounded-2xl border border-[#1D4ED8]/30 bg-[#F8FAFC] p-6">
               <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[#1D4ED8]">
                 Core Engineering Takeaway
               </p>
-              <p className="mt-1.5 text-sm sm:text-base font-medium text-[#0F172A]">
-                {activeArticle.keyTakeaway}
+              <p className="mt-1.5 text-base sm:text-lg font-serif italic text-[#0F172A]">
+                “{activeArticle.keyTakeaway}”
               </p>
             </div>
 
             <div className="space-y-8 book-measure">
               {activeArticle.sections.map((sec, idx) => (
                 <section key={idx}>
-                  <h2 className="font-serif text-2xl font-semibold text-[#0F172A]">
+                  <h2 className="font-display text-2xl font-bold text-[#0F172A]">
                     {sec.heading}
                   </h2>
-                  <div className="mt-3 space-y-4 text-base text-[#334155] leading-relaxed">
+                  <div className="mt-3 space-y-4 text-base sm:text-lg text-[#334155] leading-relaxed">
                     {sec.paragraphs.map((p, pIdx) => (
                       <p key={pIdx}>{p}</p>
                     ))}
@@ -1019,18 +1043,18 @@ export const InsightsView: React.FC<{
               ))}
             </div>
 
-            <div className="mt-10 pt-6 border-t border-[#E2E8F0] flex flex-wrap items-center justify-between gap-4">
+            <div className="pt-8 border-t border-[#E2E8F0] flex flex-wrap items-center justify-between gap-4">
               <CheckingEndpointLink
                 href={activeArticle.relatedEvidenceUrl}
                 label={activeArticle.relatedEvidenceLabel}
                 onNavigate={onNavigate}
               />
               <a
-                href="/insights"
-                onClick={(e) => handleLink(e, '/insights')}
+                href="/writing"
+                onClick={(e) => handleLink(e, '/writing')}
                 className="btn-secondary text-xs"
               >
-                Back to All Insights
+                All Writing &amp; Ideas
               </a>
             </div>
           </article>
@@ -1040,19 +1064,19 @@ export const InsightsView: React.FC<{
   }
 
   return (
-    <div className="bg-[#F8FAFC] text-[#0F172A]">
+    <div className="bg-white text-[#0F172A]">
       <section className="bg-[#F8FAFC] text-[#0F172A] border-b border-[#E2E8F0]">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div>
-              <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#475569]">
-                08 · Technical Insights &amp; Engineering Notes
+              <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[#1D4ED8]">
+                Writing &amp; Ideas · Books, Technical Essays &amp; Verification Notes
               </p>
-              <h1 className="mt-2 font-serif text-3xl sm:text-5xl font-semibold text-[#0F172A]">
-                Writing on AI Verification, Cybersecurity Labs &amp; Systems Reliability
+              <h1 className="mt-2 font-display text-3xl sm:text-5xl font-bold text-[#0F172A]">
+                Authorship, Essays &amp; Technical Learning
               </h1>
               <p className="mt-3 max-w-3xl text-base sm:text-lg text-[#475569] leading-relaxed">
-                Short, evidence-backed articles drawn directly from building PostForge AI, completing Cisco Packet Tracer and Docker diagnostic labs, and authoring The Foundations of Modern AI.
+                Featuring my 157-page book <em>The Foundations of Modern AI</em> alongside technical essays on automated workflow verification, AI source checking, and network fault isolation.
               </p>
             </div>
             <button
@@ -1060,17 +1084,73 @@ export const InsightsView: React.FC<{
               onClick={() => setShowPublishModal((prev) => !prev)}
               className="btn-primary text-xs px-4 py-2.5 self-start lg:self-auto shrink-0"
             >
-              {showPublishModal ? 'Close Article Studio' : '+ Publish Technical Insight'}
+              {showPublishModal ? 'Close Article Studio' : '+ Publish Technical Essay'}
             </button>
           </div>
         </div>
       </section>
 
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 space-y-10">
+      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 space-y-16">
+        {/* Flagship Book Monograph Spread */}
+        <section className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] overflow-hidden">
+          <div className="grid grid-cols-1 lg:grid-cols-12 items-center">
+            <div className="lg:col-span-6 p-6 sm:p-10 space-y-5">
+              <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-[#1D4ED8] font-semibold">
+                <span>Flagship Publication</span>
+                <span aria-hidden="true">·</span>
+                <span>157 Pages</span>
+                <span aria-hidden="true">·</span>
+                <span>December 2026 Edition</span>
+              </div>
+
+              <h2 className="font-display text-2xl sm:text-4xl font-bold text-[#0F172A]">
+                The Foundations of Modern AI
+              </h2>
+
+              <p className="font-serif italic text-lg text-[#1E293B]">
+                “Use AI with judgement. Understand the ideas behind it.”
+              </p>
+
+              <p className="text-base text-[#475569] leading-relaxed">
+                Read ten complete verbatim chapters online in the interactive web reader, run all six dependency-free Python 3.12.8 verification labs in your browser, or download the complete 157-page PDF monograph.
+              </p>
+
+              <div className="pt-2 flex flex-wrap items-center gap-3">
+                <a
+                  href="/ai-library"
+                  onClick={(e) => handleLink(e, '/ai-library')}
+                  className="btn-primary"
+                >
+                  Open Interactive Book Reader &amp; Labs
+                </a>
+                <a
+                  href="/assets/books/the-foundations-of-modern-ai-dec-2026.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-secondary"
+                >
+                  Download 157p PDF ↗
+                </a>
+              </div>
+            </div>
+
+            <div className="lg:col-span-6 border-t lg:border-t-0 lg:border-l border-[#E2E8F0] bg-white">
+              <div className="aspect-[16/9] w-full overflow-hidden">
+                <img
+                  src={brandVisualAssets.bookMonograph}
+                  alt="The Foundations of Modern AI deep-navy linen-bound technical monograph open beside a machined aluminum geometric polyhedron"
+                  referrerPolicy="no-referrer"
+                  className="h-full w-full object-cover object-center"
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+
         {showPublishModal && (
-          <section className="bg-white border border-[#1D4ED8] p-6 sm:p-8 shadow-sm">
-            <h2 className="font-serif text-2xl font-semibold text-[#0F172A]">
-              Publish New Technical Insight (Live Browser Studio)
+          <section className="rounded-2xl bg-white border border-[#1D4ED8] p-6 sm:p-8">
+            <h2 className="font-display text-2xl font-bold text-[#0F172A]">
+              Publish New Technical Essay (Live Browser Studio)
             </h2>
             <form onSubmit={handlePublishArticle} className="mt-4 space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1084,7 +1164,7 @@ export const InsightsView: React.FC<{
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     placeholder="e.g. Isolating SSH VTY Access with Extended ACLs"
-                    className="w-full bg-[#F8FAFC] border border-[#CBD5E1] px-3 py-2 text-sm text-[#0F172A]"
+                    className="w-full rounded-lg bg-[#F8FAFC] border border-[#CBD5E1] px-3 py-2 text-sm text-[#0F172A]"
                   />
                 </div>
                 <div>
@@ -1102,7 +1182,7 @@ export const InsightsView: React.FC<{
                           | 'Learning & Authorship'
                       )
                     }
-                    className="w-full bg-[#F8FAFC] border border-[#CBD5E1] px-3 py-2 text-sm text-[#0F172A]"
+                    className="w-full rounded-lg bg-[#F8FAFC] border border-[#CBD5E1] px-3 py-2 text-sm text-[#0F172A]"
                   >
                     <option value="AI Verification">AI Verification</option>
                     <option value="Cybersecurity & Systems">Cybersecurity &amp; Systems</option>
@@ -1121,7 +1201,7 @@ export const InsightsView: React.FC<{
                   value={summary}
                   onChange={(e) => setSummary(e.target.value)}
                   placeholder="One-sentence summary of the problem and verification method..."
-                  className="w-full bg-[#F8FAFC] border border-[#CBD5E1] px-3 py-2 text-sm text-[#0F172A]"
+                  className="w-full rounded-lg bg-[#F8FAFC] border border-[#CBD5E1] px-3 py-2 text-sm text-[#0F172A]"
                 />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1134,7 +1214,7 @@ export const InsightsView: React.FC<{
                     value={keyTakeaway}
                     onChange={(e) => setKeyTakeaway(e.target.value)}
                     placeholder="Core rule or lesson..."
-                    className="w-full bg-[#F8FAFC] border border-[#CBD5E1] px-3 py-2 text-sm text-[#0F172A]"
+                    className="w-full rounded-lg bg-[#F8FAFC] border border-[#CBD5E1] px-3 py-2 text-sm text-[#0F172A]"
                   />
                 </div>
                 <div>
@@ -1146,7 +1226,7 @@ export const InsightsView: React.FC<{
                     value={sectionHeading}
                     onChange={(e) => setSectionHeading(e.target.value)}
                     placeholder="e.g. Diagnostic Procedure"
-                    className="w-full bg-[#F8FAFC] border border-[#CBD5E1] px-3 py-2 text-sm text-[#0F172A]"
+                    className="w-full rounded-lg bg-[#F8FAFC] border border-[#CBD5E1] px-3 py-2 text-sm text-[#0F172A]"
                   />
                 </div>
               </div>
@@ -1160,7 +1240,7 @@ export const InsightsView: React.FC<{
                   value={sectionBody}
                   onChange={(e) => setSectionBody(e.target.value)}
                   placeholder="Write your technical findings..."
-                  className="w-full bg-[#F8FAFC] border border-[#CBD5E1] p-3 text-sm text-[#0F172A]"
+                  className="w-full rounded-lg bg-[#F8FAFC] border border-[#CBD5E1] p-3 text-sm text-[#0F172A]"
                 />
               </div>
               <div className="flex items-center gap-3">
@@ -1179,52 +1259,71 @@ export const InsightsView: React.FC<{
           </section>
         )}
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {insights.map((article) => (
-            <article
-              key={article.slug}
-              className="bg-white border border-[#E2E8F0] p-6 sm:p-8 flex flex-col justify-between hover:border-[#1D4ED8] transition-colors shadow-[0_1px_3px_rgba(15,23,42,0.03)]"
+        {/* Editorial Essay Index */}
+        <section aria-labelledby="essays-heading">
+          <div className="pb-6 border-b border-[#E2E8F0]">
+            <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[#1D4ED8]">
+              Technical Essays &amp; Field Notes ({insights.length})
+            </p>
+            <h2
+              id="essays-heading"
+              className="mt-1 font-display text-2xl sm:text-3xl font-bold text-[#0F172A]"
             >
-              <div>
-                <div className="flex items-center justify-between font-mono text-xs font-semibold text-[#1D4ED8]">
-                  <span>{article.category}</span>
-                  <span className="text-[#475569]">{article.publishedDate} · {article.readingTime}</span>
-                </div>
-                <h2 className="mt-2 font-serif text-2xl font-semibold text-[#0F172A]">
-                  <a
-                    href={`/insights/${article.slug}`}
-                    onClick={(e) => handleLink(e, `/insights/${article.slug}`)}
-                    className="hover:text-[#1D4ED8] transition-colors"
-                  >
-                    {article.title}
-                  </a>
-                </h2>
-                <p className="mt-3 text-sm text-[#475569] leading-relaxed">
-                  {article.summary}
-                </p>
-                <div className="mt-4 border-t border-[#E2E8F0] pt-3 text-xs text-[#334155]">
-                  <strong className="text-[#475569] font-mono uppercase">Takeaway:</strong>{' '}
-                  {article.keyTakeaway}
-                </div>
-              </div>
+              Articles on Verification, Security &amp; Systems
+            </h2>
+          </div>
 
-              <div className="mt-6 pt-4 border-t border-[#E2E8F0] flex flex-wrap items-center justify-between gap-3">
-                <a
-                  href={`/insights/${article.slug}`}
-                  onClick={(e) => handleLink(e, `/insights/${article.slug}`)}
-                  className="btn-primary text-xs px-3.5 py-2"
-                >
-                  Read Article
-                </a>
-                <CheckingEndpointLink
-                  href={article.relatedEvidenceUrl}
-                  label={article.relatedEvidenceLabel}
-                  onNavigate={onNavigate}
-                />
-              </div>
-            </article>
-          ))}
-        </div>
+          <div className="divide-y divide-[#E2E8F0]">
+            {insights.map((article, idx) => (
+              <article
+                key={article.slug}
+                className="py-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
+              >
+                <div className="lg:col-span-3 font-mono text-xs space-y-1">
+                  <span className="text-[#1D4ED8] font-semibold block">
+                    Essay 0{idx + 1} · {article.category}
+                  </span>
+                  <span className="text-[#64748B] block">
+                    {article.publishedDate} · {article.readingTime}
+                  </span>
+                </div>
+
+                <div className="lg:col-span-6 space-y-2.5">
+                  <h3 className="font-serif text-2xl font-semibold text-[#0F172A]">
+                    <a
+                      href={`/writing/${article.slug}`}
+                      onClick={(e) => handleLink(e, `/writing/${article.slug}`)}
+                      className="hover:text-[#1D4ED8] transition-colors"
+                    >
+                      {article.title}
+                    </a>
+                  </h3>
+                  <p className="text-base text-[#475569] leading-relaxed">
+                    {article.summary}
+                  </p>
+                  <p className="text-xs font-serif italic text-[#0F172A]">
+                    Takeaway: “{article.keyTakeaway}”
+                  </p>
+                </div>
+
+                <div className="lg:col-span-3 lg:text-right flex flex-col lg:items-end justify-between gap-3">
+                  <a
+                    href={`/writing/${article.slug}`}
+                    onClick={(e) => handleLink(e, `/writing/${article.slug}`)}
+                    className="btn-secondary text-xs px-4 py-2"
+                  >
+                    Read Essay →
+                  </a>
+                  <CheckingEndpointLink
+                    href={article.relatedEvidenceUrl}
+                    label={article.relatedEvidenceLabel}
+                    onNavigate={onNavigate}
+                  />
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
       </div>
     </div>
   );

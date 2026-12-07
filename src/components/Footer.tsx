@@ -12,47 +12,48 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
     onNavigate(path);
   };
 
-  const primaryArchitecture = [
-    { label: '01. Overview', path: '/' },
-    { label: '02. Company & Journey', path: '/about' },
-    { label: '03. Products & PostForge AI', path: '/projects' },
-    { label: '04. Security & Network Lab', path: '/cybersecurity-lab' },
-    { label: '05. AI Library & Book Reader', path: '/ai-library' },
-    { label: '06. Professional Experience', path: '/experience' },
-    { label: '07. Credentials & Awards', path: '/certifications' },
-    { label: '08. Research & Insights', path: '/insights' },
-    { label: '09. Career & CV Studio', path: '/career' },
-    { label: '10. Direct Contact', path: '/contact' }
+  const mainDestinations = [
+    { label: 'Home', path: '/' },
+    { label: 'About', path: '/about' },
+    { label: 'Work', path: '/work' },
+    { label: 'Experience', path: '/experience' },
+    { label: 'Writing & Ideas', path: '/writing' },
+    { label: 'Contact', path: '/contact' }
+  ];
+
+  const deepArtifacts = [
+    { label: 'PostForge AI Case Study', path: '/projects/postforge-ai' },
+    { label: 'The Foundations of Modern AI (157p Book)', path: '/ai-library' },
+    { label: 'Cybersecurity & Cisco Lab', path: '/cybersecurity-lab' },
+    { label: 'Credentials & Qualifications', path: '/certifications' },
+    { label: 'Role-Specific CV Archive (/cv)', path: '/cv' }
   ];
 
   return (
-    <footer className="no-print border-t border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] mt-20">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
-          {/* Column 1: Master Brand Identity */}
-          <div className="lg:col-span-5">
+    <footer className="no-print border-t border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A]">
+      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
+          {/* Column 1: Editorial Identity */}
+          <div className="lg:col-span-6 space-y-4">
             <div className="flex items-center gap-3.5">
-              <RpMonogram size={36} />
+              <RpMonogram size={34} />
               <div>
                 <p className="font-display text-lg font-bold tracking-tight text-[#0F172A]">
                   Raihan Patel
                 </p>
                 <p className="text-xs font-medium text-[#475569]">
-                  {profile.brandDirection} · {profile.location}
+                  {profile.location} · Systems, Defensive Security &amp; Technical Authorship
                 </p>
               </div>
             </div>
 
-            <p className="mt-4 text-sm font-semibold text-[#0F172A]">
-              {profile.heroSubtitle}
-            </p>
-            <p className="mt-2 text-sm text-[#475569] max-w-md leading-relaxed">
-              “{profile.brandPhilosophy}” — Engineered to represent my long-term work in defensive cybersecurity, AI-assisted software systems, and technical authorship from December 2026 through 2036.
+            <p className="font-serif italic text-lg text-[#0F172A] max-w-lg">
+              “{profile.brandPhilosophy}”
             </p>
 
-            <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2">
+            <div className="pt-2 flex flex-wrap gap-x-6 gap-y-2">
               <CheckingEndpointLink
-                href={profile.githubUrl}
+                href="https://github.com/SalamCircle/postforge-ai"
                 label="GitHub (SalamCircle)"
                 external
               />
@@ -69,13 +70,33 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             </div>
           </div>
 
-          {/* Column 2: Complete 10-Section Brand Architecture */}
-          <div className="lg:col-span-4">
-            <h2 className="font-display text-xs font-bold tracking-wide text-[#0F172A]">
-              Platform Directory
+          {/* Column 2: 6 Main Destinations */}
+          <div className="lg:col-span-3">
+            <h2 className="font-mono text-xs font-semibold uppercase tracking-widest text-[#475569]">
+              Destinations
             </h2>
-            <ul className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 text-sm">
-              {primaryArchitecture.map((item) => (
+            <ul className="mt-4 space-y-2.5 text-sm font-medium">
+              {mainDestinations.map((item) => (
+                <li key={item.path}>
+                  <a
+                    href={item.path}
+                    onClick={(e) => handleInternalClick(e, item.path)}
+                    className="text-[#0F172A] hover:text-[#1D4ED8] transition-colors"
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Column 3: Primary Artifacts & Archives */}
+          <div className="lg:col-span-3">
+            <h2 className="font-mono text-xs font-semibold uppercase tracking-widest text-[#475569]">
+              Inspectable Archives
+            </h2>
+            <ul className="mt-4 space-y-2.5 text-sm">
+              {deepArtifacts.map((item) => (
                 <li key={item.path}>
                   <a
                     href={item.path}
@@ -86,51 +107,6 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                   </a>
                 </li>
               ))}
-            </ul>
-          </div>
-
-          {/* Column 3: Direct Recruitment & Verification Shortcuts */}
-          <div className="lg:col-span-3">
-            <h2 className="font-display text-xs font-bold tracking-wide text-[#0F172A]">
-              Verification &amp; Partner Routes
-            </h2>
-            <ul className="mt-3 space-y-2 text-sm">
-              <li>
-                <a
-                  href="/for/cybersecurity"
-                  onClick={(e) => handleInternalClick(e, '/for/cybersecurity')}
-                  className="text-[#475569] hover:text-[#1D4ED8] transition-colors"
-                >
-                  For Cybersecurity &amp; SOC Teams
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/for/it-support"
-                  onClick={(e) => handleInternalClick(e, '/for/it-support')}
-                  className="text-[#475569] hover:text-[#1D4ED8] transition-colors"
-                >
-                  For IT Support &amp; Operations Teams
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/for/ai"
-                  onClick={(e) => handleInternalClick(e, '/for/ai')}
-                  className="text-[#475569] hover:text-[#1D4ED8] transition-colors"
-                >
-                  For AI &amp; Software Teams
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/cv"
-                  onClick={(e) => handleInternalClick(e, '/cv')}
-                  className="text-[#475569] hover:text-[#1D4ED8] transition-colors"
-                >
-                  Interactive CV Studio (/cv)
-                </a>
-              </li>
               <li>
                 <a
                   href="/assets/books/the-foundations-of-modern-ai-dec-2026.pdf"
@@ -138,19 +114,19 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                   rel="noopener noreferrer"
                   className="font-semibold text-[#1D4ED8] hover:text-[#0F172A] transition-colors"
                 >
-                  Direct Book PDF (157p / 14.3 MB) ↗
+                  Download Book PDF (157p) ↗
                 </a>
               </li>
             </ul>
           </div>
         </div>
 
-        <div className="mt-10 border-t border-[#E2E8F0] pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#64748B]">
+        <div className="mt-12 border-t border-[#E2E8F0] pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#64748B]">
           <p>
-            © {new Date().getFullYear()} Raihan Patel · Content &amp; external links verified {profile.lastVerifiedDate}.
+            © {new Date().getFullYear()} Raihan Patel · Manchester, United Kingdom
           </p>
           <p>
-            Zero analytics cookies or third-party trackers · Direct contact via {profile.email}.
+            Verified primary evidence · Direct contact via {profile.email}
           </p>
         </div>
       </div>

@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   caseStudies,
   getCaseStudyBySlug,
   WorkCategory,
   postForgeShowcaseData,
-  brandVisualAssets
+  brandVisualAssets,
+  projectVisualMap
 } from '../content/work';
 import { useGitHubRepoTelemetry } from '../utils/liveTelemetry';
 import { CheckingEndpointLink } from './BrandMark';
@@ -15,7 +16,6 @@ interface WorkIndexViewProps {
 
 /**
  * Flagship Product Showcase & Live GitHub API Inspector for PostForge AI
- * in High-Craft Light Mode (Anthropic / Stripe Press Style).
  */
 const PostForgeLiveShowcase: React.FC = () => {
   const { telemetry, loading, refreshTelemetry } = useGitHubRepoTelemetry(
@@ -23,40 +23,40 @@ const PostForgeLiveShowcase: React.FC = () => {
   );
 
   return (
-    <div className="rounded-[8px] bg-white text-[#0F172A] border border-[#E2E8F0] overflow-hidden my-8 shadow-xs">
+    <div className="rounded-2xl bg-white text-[#0F172A] border border-[#E2E8F0] overflow-hidden my-10">
       <div className="grid grid-cols-1 lg:grid-cols-12">
-        <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between">
+        <div className="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-between">
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#475569]">
               <span className="font-mono font-semibold uppercase tracking-wider text-[#475569]">
-                Flagship Product Architecture · Founder &amp; Lead Engineer
+                Flagship System Architecture · Founder &amp; Lead Engineer
               </span>
               <span className="font-mono font-semibold text-[#1D4ED8]">
                 {telemetry.liveStatus === 'live-github-api'
-                  ? '● Live GitHub REST API Connected'
-                  : '● GitHub Repository Metadata'}
+                  ? 'Live GitHub REST API Connected'
+                  : 'GitHub Repository Metadata'}
               </span>
             </div>
 
-            <h2 className="mt-2 font-serif text-2xl sm:text-4xl font-semibold text-[#0F172A]">
+            <h2 className="mt-2 font-display text-2xl sm:text-4xl font-bold text-[#0F172A]">
               PostForge AI — Automated Publishing Engine
             </h2>
-            <p className="mt-2 text-sm sm:text-base text-[#334155] leading-relaxed">
+            <p className="mt-3 text-base text-[#334155] leading-relaxed">
               {telemetry.description}
             </p>
 
             {/* 3 Architecture Stage Nodes */}
-            <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
               {postForgeShowcaseData.architectureNodes.map((node) => (
                 <div
                   key={node.stage}
-                  className="rounded-[6px] border border-[#E2E8F0] bg-[#F8FAFC] p-4 flex flex-col justify-between"
+                  className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 flex flex-col justify-between"
                 >
                   <div>
                     <p className="font-mono text-xs font-semibold text-[#1D4ED8]">
                       {node.stage}
                     </p>
-                    <h3 className="mt-1.5 font-serif text-base font-semibold text-[#0F172A]">
+                    <h3 className="mt-1.5 font-display text-base font-bold text-[#0F172A]">
                       {node.title}
                     </h3>
                     <p className="mt-1.5 text-xs text-[#475569] leading-relaxed">
@@ -71,7 +71,7 @@ const PostForgeLiveShowcase: React.FC = () => {
             </div>
           </div>
 
-          <div className="mt-6 pt-5 border-t border-[#E2E8F0] flex flex-wrap items-center justify-between gap-4">
+          <div className="mt-8 pt-5 border-t border-[#E2E8F0] flex flex-wrap items-center justify-between gap-4">
             <CheckingEndpointLink
               href={telemetry.htmlUrl}
               label={`Inspect ${telemetry.fullName} on GitHub`}
@@ -81,22 +81,23 @@ const PostForgeLiveShowcase: React.FC = () => {
               type="button"
               onClick={refreshTelemetry}
               disabled={loading}
-              className="px-3.5 py-1.5 text-xs font-mono font-semibold text-[#0F172A] bg-[#F8FAFC] border border-[#CBD5E1] hover:border-[#1D4ED8] rounded-[6px] transition-colors cursor-pointer"
+              className="btn-secondary text-xs px-4 py-2 min-h-[38px]"
             >
               {loading ? 'Refreshing GitHub API…' : 'Refresh Live GitHub Data'}
             </button>
           </div>
         </div>
 
-        {/* Right Column: Daylight Studio Product Photography + Live GitHub Commit Feed */}
+        {/* Right Column: Bespoke Three-Stage Hardware Sculpture + Live Commit Feed */}
         <div className="lg:col-span-5 bg-[#F8FAFC] border-t lg:border-t-0 lg:border-l border-[#E2E8F0] flex flex-col justify-between">
-          <div className="h-52 w-full overflow-hidden relative border-b border-[#E2E8F0]">
+          <div className="aspect-[16/9] w-full overflow-hidden relative border-b border-[#E2E8F0]">
             <img
-              src={brandVisualAssets.postforgeSystem}
-              alt="Daylight studio photograph of precision desktop workflow controller and mechanical switch module"
+              src={brandVisualAssets.postforgeComposition}
+              alt="Industrial design sculpture representing PostForge AI three-stage verification pipeline with cobalt fiber-optic conduits"
+              referrerPolicy="no-referrer"
               className="h-full w-full object-cover"
             />
-            <div className="absolute bottom-2.5 left-4 right-4 flex items-center justify-between rounded-[4px] bg-white/95 border border-[#E2E8F0] px-3 py-1.5 text-xs font-mono text-[#0F172A] shadow-2xs">
+            <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between rounded-lg bg-white/95 border border-[#E2E8F0] px-3 py-1.5 text-xs font-mono text-[#0F172A]">
               <span className="font-semibold">{telemetry.fullName}</span>
               <span className="text-[#1D4ED8]">{telemetry.language} · {telemetry.defaultBranch}</span>
             </div>
@@ -106,14 +107,14 @@ const PostForgeLiveShowcase: React.FC = () => {
             <div>
               <div className="flex items-center justify-between text-xs font-mono font-semibold text-[#475569]">
                 <span>Real Repository Commit Feed</span>
-                <span className="text-[#475569]">Last push: {telemetry.pushedAt}</span>
+                <span>Last push: {telemetry.pushedAt}</span>
               </div>
 
               <ul className="mt-3 space-y-2.5">
                 {telemetry.latestCommits.map((commit, idx) => (
                   <li
                     key={`${commit.sha}-${idx}`}
-                    className="rounded-[6px] bg-white border border-[#E2E8F0] p-3 text-xs shadow-2xs"
+                    className="rounded-lg bg-white border border-[#E2E8F0] p-3 text-xs"
                   >
                     <div className="flex items-center justify-between font-mono text-[#1D4ED8]">
                       <a
@@ -153,6 +154,22 @@ const PostForgeLiveShowcase: React.FC = () => {
 export const WorkIndexView: React.FC<WorkIndexViewProps> = ({ onNavigate }) => {
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [selectedRoute, setSelectedRoute] = useState<string>('All');
+  const [lightboxProject, setLightboxProject] = useState<{
+    title: string;
+    image: string;
+    caption: string;
+    medium: string;
+  } | null>(null);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setLightboxProject(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   const categories: ('All' | WorkCategory)[] = [
     'All',
@@ -177,40 +194,54 @@ export const WorkIndexView: React.FC<WorkIndexViewProps> = ({ onNavigate }) => {
   };
 
   return (
-    <div className="bg-[#F8FAFC] text-[#0F172A]">
+    <div className="bg-white text-[#0F172A]">
+      {/* Editorial Exhibition Header */}
       <section className="border-b border-[#E2E8F0] bg-[#F8FAFC]">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-          <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#475569]">
-            03 · Products, Projects &amp; Systems Architecture
-          </p>
-          <h1 className="mt-2 font-serif text-3xl sm:text-5xl font-semibold text-[#0F172A]">
-            Engineering Projects &amp; Live Systems
-          </h1>
-          <p className="mt-3 max-w-3xl text-base sm:text-lg text-[#475569] leading-relaxed">
-            Each system documents the engineering problem, what I built, how the result was verified, and direct links to live repositories or deployed prototypes.
-          </p>
+        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div>
+              <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[#1D4ED8]">
+                Work · Selected Systems &amp; Case Studies
+              </p>
+              <h1 className="mt-2 font-display text-4xl sm:text-5xl font-bold text-[#0F172A]">
+                Curated Engineering &amp; Technical Work
+              </h1>
+              <p className="mt-3 max-w-2xl text-base sm:text-lg text-[#475569] leading-relaxed">
+                Each project documents the real engineering problem, my personal contribution, how the result was verified, and direct links to live repositories or deployed prototypes.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <a
+                href="/cybersecurity-lab"
+                onClick={(e) => handleLink(e, '/cybersecurity-lab')}
+                className="btn-secondary text-xs sm:text-sm"
+              >
+                Open Interactive Cybersecurity Lab →
+              </a>
+            </div>
+          </div>
         </div>
       </section>
 
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         {/* Flagship PostForge AI Live GitHub Showcase */}
         <PostForgeLiveShowcase />
 
         {/* Interactive Filter Controls */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E2E8F0] pb-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-y border-[#E2E8F0] py-5">
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-mono text-xs font-semibold text-[#475569] mr-1">
-              Category:
+              Type:
             </span>
             {categories.map((cat) => (
               <button
                 key={cat}
                 type="button"
                 onClick={() => setSelectedCategory(cat)}
-                className={`px-3 py-1.5 text-xs font-medium rounded-[6px] border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`px-3.5 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   selectedCategory === cat
-                    ? 'bg-[#1D4ED8] text-white border-[#1D4ED8] font-semibold'
-                    : 'bg-white text-[#0F172A] border-[#E2E8F0] hover:border-[#1D4ED8]'
+                    ? 'bg-[#0F172A] text-white border-[#0F172A] font-semibold'
+                    : 'bg-white text-[#475569] border-[#E2E8F0] hover:border-[#0F172A] hover:text-[#0F172A]'
                 }`}
               >
                 {cat}
@@ -224,18 +255,18 @@ export const WorkIndexView: React.FC<WorkIndexViewProps> = ({ onNavigate }) => {
             </span>
             {[
               { id: 'All', label: 'All Disciplines' },
+              { id: 'ai', label: 'AI & Software' },
               { id: 'cybersecurity', label: 'Cybersecurity' },
-              { id: 'it-support', label: 'Systems & Support' },
-              { id: 'ai', label: 'AI & Software' }
+              { id: 'it-support', label: 'Systems & Support' }
             ].map((rt) => (
               <button
                 key={rt.id}
                 type="button"
                 onClick={() => setSelectedRoute(rt.id)}
-                className={`px-3 py-1.5 text-xs font-medium rounded-[6px] border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`px-3.5 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   selectedRoute === rt.id
                     ? 'bg-[#1D4ED8] text-white border-[#1D4ED8] font-semibold'
-                    : 'bg-white text-[#0F172A] border-[#E2E8F0] hover:border-[#1D4ED8]'
+                    : 'bg-white text-[#475569] border-[#E2E8F0] hover:border-[#1D4ED8] hover:text-[#0F172A]'
                 }`}
               >
                 {rt.label}
@@ -244,24 +275,63 @@ export const WorkIndexView: React.FC<WorkIndexViewProps> = ({ onNavigate }) => {
           </div>
         </div>
 
-        {/* Case Studies Grid */}
-        <div className="mt-8 space-y-6">
-          {filteredStudies.map((study) => (
-            <article
-              key={study.slug}
-              className="rounded-[8px] bg-white border border-[#E2E8F0] p-6 sm:p-8 shadow-2xs"
-            >
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-                <div className="lg:col-span-8">
+        {/* Curated Editorial Case Studies — Large-Format Visual Spreads */}
+        <div className="divide-y divide-[#E2E8F0]">
+          {filteredStudies.map((study, index) => {
+            const visual = projectVisualMap[study.slug] || {
+              image: brandVisualAssets.postforgeComposition,
+              caption: `Fig. 0${index + 1} — Verified Technical Architecture`,
+              medium: study.environmentType
+            };
+
+            return (
+              <article
+                key={study.slug}
+                className="group py-14 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center"
+              >
+                {/* Visual Artwork Frame (6 cols) */}
+                <div className="lg:col-span-6 space-y-2.5">
+                  <div className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] relative">
+                    <div className="aspect-[16/9] w-full overflow-hidden">
+                      <img
+                        src={visual.image}
+                        alt={`${study.title} visual architecture composition`}
+                        referrerPolicy="no-referrer"
+                        className="editorial-image-zoom h-full w-full object-cover object-center"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setLightboxProject({
+                          title: study.title,
+                          image: visual.image,
+                          caption: visual.caption,
+                          medium: visual.medium
+                        })
+                      }
+                      className="absolute bottom-3 right-3 rounded-lg bg-white/95 backdrop-blur-sm border border-[#E2E8F0] px-3 py-1.5 font-mono text-xs font-semibold text-[#0F172A] hover:border-[#1D4ED8] hover:text-[#1D4ED8] transition-colors cursor-pointer"
+                    >
+                      Expand Artwork ⤢
+                    </button>
+                  </div>
+                  <div className="flex items-center justify-between text-xs text-[#64748B] px-1">
+                    <span className="font-serif italic">{visual.caption}</span>
+                    <span className="font-mono text-[11px] shrink-0 ml-2">{visual.medium}</span>
+                  </div>
+                </div>
+
+                {/* Editorial Case Study Summary (6 cols) */}
+                <div className="lg:col-span-6 space-y-4">
                   <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-[#475569]">
-                    <span className="font-semibold">{study.category}</span>
+                    <span className="font-semibold text-[#1D4ED8]">0{index + 1}</span>
                     <span aria-hidden="true">·</span>
-                    <span className="text-[#475569]">{study.organisation}</span>
+                    <span>{study.category}</span>
                     <span aria-hidden="true">·</span>
-                    <span className="text-[#475569]">{study.period}</span>
+                    <span>{study.period}</span>
                   </div>
 
-                  <h2 className="mt-2 font-serif text-2xl sm:text-3xl font-semibold text-[#0F172A]">
+                  <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0F172A]">
                     <a
                       href={`/projects/${study.slug}`}
                       onClick={(e) => handleLink(e, `/projects/${study.slug}`)}
@@ -272,22 +342,27 @@ export const WorkIndexView: React.FC<WorkIndexViewProps> = ({ onNavigate }) => {
                   </h2>
 
                   {study.openingQuestion && (
-                    <p className="mt-2 font-serif italic text-base text-[#1D4ED8]">
+                    <p className="font-serif italic text-lg text-[#1E293B]">
                       “{study.openingQuestion}”
                     </p>
                   )}
 
-                  <p className="mt-3 text-base text-[#334155] leading-relaxed">
+                  <p className="text-base text-[#475569] leading-relaxed">
                     {study.summary}
                   </p>
 
-                  <div className="mt-6 flex flex-wrap items-center gap-4">
+                  <div className="pt-2 border-t border-[#E2E8F0] text-xs text-[#475569]">
+                    <strong className="font-mono text-[#0F172A]">Verification Note:</strong>{' '}
+                    {study.checkingMarginNote}
+                  </div>
+
+                  <div className="pt-3 flex flex-wrap items-center gap-4">
                     <a
                       href={`/projects/${study.slug}`}
                       onClick={(e) => handleLink(e, `/projects/${study.slug}`)}
-                      className="btn-primary text-xs px-4 py-2"
+                      className="btn-primary text-xs sm:text-sm"
                     >
-                      Inspect Full Case Study
+                      Read Case Study
                     </a>
                     {study.evidenceLinks.map((ev) => (
                       <CheckingEndpointLink
@@ -300,32 +375,56 @@ export const WorkIndexView: React.FC<WorkIndexViewProps> = ({ onNavigate }) => {
                     ))}
                   </div>
                 </div>
-
-                <aside className="lg:col-span-4 rounded-[6px] bg-[#F8FAFC] border border-[#E2E8F0] p-5 flex flex-col justify-between">
-                  <div>
-                    <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[#475569]">
-                      Environment &amp; Verification
-                    </p>
-                    <p className="mt-1.5 text-sm font-semibold text-[#0F172A]">
-                      {study.statusLabel}
-                    </p>
-                    <p className="mt-2.5 text-xs text-[#475569] leading-relaxed">
-                      {study.checkingMarginNote}
-                    </p>
-                  </div>
-
-                  <div className="mt-4 pt-3 border-t border-[#E2E8F0] text-xs text-[#475569]">
-                    <span>Relevant domains: </span>
-                    <span className="text-[#1D4ED8] font-mono font-semibold">
-                      {study.relevantRoutes.join(' · ')}
-                    </span>
-                  </div>
-                </aside>
-              </div>
-            </article>
-          ))}
+              </article>
+            );
+          })}
         </div>
       </div>
+
+      {/* Fullscreen High-Resolution Artwork Lightbox Modal */}
+      {lightboxProject && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${lightboxProject.title} visual inspection`}
+          className="fixed inset-0 z-50 bg-[#0F172A]/85 backdrop-blur-md flex items-center justify-center p-4 sm:p-8"
+          onClick={() => setLightboxProject(null)}
+        >
+          <div
+            className="max-w-5xl w-full rounded-2xl bg-white border border-[#E2E8F0] overflow-hidden shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-6 py-4 border-b border-[#E2E8F0] flex items-center justify-between gap-4">
+              <div>
+                <p className="font-mono text-xs font-semibold text-[#1D4ED8]">
+                  {lightboxProject.medium}
+                </p>
+                <h3 className="font-display text-lg font-bold text-[#0F172A]">
+                  {lightboxProject.title}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setLightboxProject(null)}
+                className="btn-secondary text-xs px-3.5 py-1.5 min-h-[36px]"
+              >
+                Close ✕
+              </button>
+            </div>
+            <div className="aspect-[16/9] w-full bg-[#F8FAFC] overflow-hidden">
+              <img
+                src={lightboxProject.image}
+                alt={lightboxProject.title}
+                referrerPolicy="no-referrer"
+                className="h-full w-full object-cover"
+              />
+            </div>
+            <div className="px-6 py-4 bg-white border-t border-[#E2E8F0] text-xs font-serif italic text-[#475569]">
+              {lightboxProject.caption}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
@@ -349,18 +448,18 @@ export const CaseStudyDetailView: React.FC<CaseStudyDetailViewProps> = ({
   if (!study) {
     return (
       <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6">
-        <div className="rounded-[8px] bg-white border border-[#E2E8F0] p-8 shadow-xs">
+        <div className="rounded-2xl bg-white border border-[#E2E8F0] p-8">
           <p className="font-mono text-xs font-semibold text-[#475569]">Case Study Not Found</p>
-          <h1 className="mt-2 font-serif text-3xl font-semibold text-[#0F172A]">
+          <h1 className="mt-2 font-display text-3xl font-bold text-[#0F172A]">
             We could not find a project matching “{slug}”
           </h1>
           <div className="mt-6">
             <a
-              href="/projects"
-              onClick={(e) => handleLink(e, '/projects')}
+              href="/work"
+              onClick={(e) => handleLink(e, '/work')}
               className="btn-primary text-sm"
             >
-              Return to Projects Index
+              Return to Work Index
             </a>
           </div>
         </div>
@@ -368,17 +467,23 @@ export const CaseStudyDetailView: React.FC<CaseStudyDetailViewProps> = ({
     );
   }
 
+  const visual = projectVisualMap[study.slug] || {
+    image: brandVisualAssets.postforgeComposition,
+    caption: 'Fig. 01 — Technical System Composition',
+    medium: study.environmentType
+  };
+
   return (
-    <div className="bg-[#F8FAFC] text-[#0F172A]">
+    <div className="bg-white text-[#0F172A]">
       <section className="border-b border-[#E2E8F0] bg-[#F8FAFC]">
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-[#1D4ED8]">
             <a
-              href="/projects"
-              onClick={(e) => handleLink(e, '/projects')}
+              href="/work"
+              onClick={(e) => handleLink(e, '/work')}
               className="font-semibold hover:underline"
             >
-              ← All Projects
+              ← Back to Selected Work
             </a>
             <span aria-hidden="true">·</span>
             <span className="text-[#475569] font-semibold">{study.category}</span>
@@ -386,97 +491,138 @@ export const CaseStudyDetailView: React.FC<CaseStudyDetailViewProps> = ({
             <span className="text-[#475569]">{study.period}</span>
           </div>
 
-          <h1 className="mt-3 font-serif text-3xl sm:text-5xl font-semibold text-[#0F172A]">
-            {study.title}
-          </h1>
-          <p className="mt-2 text-base sm:text-lg text-[#1D4ED8] font-semibold">
-            {study.role} · {study.organisation}
-          </p>
-          <p className="mt-4 max-w-3xl text-base sm:text-lg text-[#334155] leading-relaxed">
-            {study.summary}
-          </p>
+          <div className="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <div className="lg:col-span-6 space-y-4">
+              <h1 className="font-display text-3xl sm:text-5xl font-bold text-[#0F172A] leading-tight">
+                {study.title}
+              </h1>
+              <p className="text-base sm:text-lg text-[#1D4ED8] font-semibold">
+                {study.role} · {study.organisation}
+              </p>
+              <p className="text-base sm:text-lg text-[#334155] leading-relaxed">
+                {study.summary}
+              </p>
 
-          {study.evidenceLinks.length > 0 && (
-            <div className="mt-6 flex flex-wrap gap-4">
-              {study.evidenceLinks.map((ev) => (
-                <CheckingEndpointLink
-                  key={ev.url}
-                  href={ev.url}
-                  label={ev.label}
-                  external={ev.external}
-                  onNavigate={onNavigate}
-                />
-              ))}
+              {study.evidenceLinks.length > 0 && (
+                <div className="pt-2 flex flex-wrap gap-4">
+                  {study.evidenceLinks.map((ev) => (
+                    <CheckingEndpointLink
+                      key={ev.url}
+                      href={ev.url}
+                      label={ev.label}
+                      external={ev.external}
+                      onNavigate={onNavigate}
+                    />
+                  ))}
+                </div>
+              )}
             </div>
-          )}
+
+            <div className="lg:col-span-6">
+              <div className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white">
+                <div className="aspect-[16/9] w-full overflow-hidden">
+                  <img
+                    src={visual.image}
+                    alt={study.title}
+                    referrerPolicy="no-referrer"
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                <div className="px-4 py-3 border-t border-[#E2E8F0] flex items-center justify-between text-xs text-[#64748B]">
+                  <span className="font-serif italic">{visual.caption}</span>
+                  <span className="font-mono text-[11px] shrink-0 ml-2">{visual.medium}</span>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         {study.slug === 'postforge-ai' && <PostForgeLiveShowcase />}
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <div className="lg:col-span-8 space-y-6">
-            <section className="rounded-[8px] bg-white border border-[#E2E8F0] p-6 sm:p-8 shadow-2xs">
-              <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-[#475569]">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+          <div className="lg:col-span-8 divide-y divide-[#E2E8F0]">
+            <section className="pb-10">
+              <h2 className="font-mono text-xs font-semibold uppercase tracking-widest text-[#1D4ED8]">
                 01. The Engineering Problem &amp; Context
               </h2>
-              <div className="mt-3 space-y-3 text-base text-[#1E293B] leading-relaxed">
+              <div className="mt-4 space-y-4 text-base sm:text-lg text-[#1E293B] leading-relaxed">
                 {study.editorialSections.problem.map((p, idx) => (
                   <p key={idx}>{p}</p>
                 ))}
               </div>
             </section>
 
-            <section className="rounded-[8px] bg-white border border-[#E2E8F0] p-6 sm:p-8 shadow-2xs">
-              <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-[#475569]">
-                02. What I Personally Built &amp; Contributed
+            <section className="py-10">
+              <h2 className="font-mono text-xs font-semibold uppercase tracking-widest text-[#1D4ED8]">
+                02. My Personal Contribution
               </h2>
-              <ul className="mt-3 list-disc pl-5 space-y-2.5 text-base text-[#1E293B] leading-relaxed">
+              <ul className="mt-4 space-y-3 text-base text-[#1E293B] leading-relaxed">
                 {study.editorialSections.personalContribution.map((item, idx) => (
-                  <li key={idx}>{item}</li>
+                  <li key={idx} className="flex items-start gap-3">
+                    <span className="font-mono text-xs font-bold text-[#1D4ED8] mt-1">
+                      0{idx + 1}
+                    </span>
+                    <span>{item}</span>
+                  </li>
                 ))}
               </ul>
             </section>
 
-            <section className="rounded-[8px] bg-white border border-[#E2E8F0] p-6 sm:p-8 shadow-2xs">
-              <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-[#475569]">
-                03. How the Result Was Checked &amp; Verified
+            <section className="py-10">
+              <h2 className="font-mono text-xs font-semibold uppercase tracking-widest text-[#1D4ED8]">
+                03. Verification &amp; Outcomes
               </h2>
-              <ul className="mt-3 list-disc pl-5 space-y-2.5 text-base text-[#1E293B] leading-relaxed">
+              <ul className="mt-4 space-y-3 text-base text-[#1E293B] leading-relaxed">
                 {study.editorialSections.howChecked.map((item, idx) => (
-                  <li key={idx}>{item}</li>
+                  <li key={idx} className="flex items-start gap-3">
+                    <span className="font-mono text-xs font-bold text-[#1D4ED8] mt-1">
+                      0{idx + 1}
+                    </span>
+                    <span>{item}</span>
+                  </li>
                 ))}
               </ul>
             </section>
 
-            <section className="rounded-[8px] bg-white border border-[#E2E8F0] p-6 sm:p-8 shadow-2xs">
-              <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-[#475569]">
+            <section className="py-10">
+              <h2 className="font-mono text-xs font-semibold uppercase tracking-widest text-[#1D4ED8]">
                 04. Inspectable Primary Evidence
               </h2>
-              <ul className="mt-3 list-disc pl-5 space-y-2.5 text-base text-[#1E293B] leading-relaxed">
+              <ul className="mt-4 space-y-3 text-base text-[#1E293B] leading-relaxed">
                 {study.editorialSections.inspectableEvidence.map((item, idx) => (
-                  <li key={idx}>{item}</li>
+                  <li key={idx} className="flex items-start gap-3">
+                    <span className="font-mono text-xs font-bold text-[#1D4ED8] mt-1">
+                      0{idx + 1}
+                    </span>
+                    <span>{item}</span>
+                  </li>
                 ))}
               </ul>
             </section>
 
-            <section className="rounded-[8px] bg-white border border-[#E2E8F0] p-6 sm:p-8 shadow-2xs">
-              <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-[#475569]">
+            <section className="pt-10">
+              <h2 className="font-mono text-xs font-semibold uppercase tracking-widest text-[#1D4ED8]">
                 05. Next Engineering Iterations
               </h2>
-              <ul className="mt-3 list-disc pl-5 space-y-2.5 text-base text-[#1E293B] leading-relaxed">
+              <ul className="mt-4 space-y-3 text-base text-[#1E293B] leading-relaxed">
                 {study.editorialSections.whatToImprove.map((item, idx) => (
-                  <li key={idx}>{item}</li>
+                  <li key={idx} className="flex items-start gap-3">
+                    <span className="font-mono text-xs font-bold text-[#1D4ED8] mt-1">
+                      0{idx + 1}
+                    </span>
+                    <span>{item}</span>
+                  </li>
                 ))}
               </ul>
             </section>
           </div>
 
           <aside className="lg:col-span-4 space-y-6">
-            <div className="rounded-[8px] bg-white border border-[#E2E8F0] p-6 shadow-2xs">
+            <div className="rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] p-6">
               <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-[#1D4ED8]">
-                Verification Summary
+                Verification Margin Note
               </h2>
               <p className="mt-2 text-sm font-semibold text-[#0F172A]">
                 {study.environmentType}
@@ -502,9 +648,9 @@ export const CaseStudyDetailView: React.FC<CaseStudyDetailViewProps> = ({
             </div>
 
             {study.aiTransparencyNote && (
-              <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-6">
+              <div className="rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] p-6">
                 <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-[#475569]">
-                  Engineering &amp; Tooling Transparency
+                  Tooling &amp; Verification Transparency
                 </h2>
                 <div className="mt-3 space-y-3 text-xs leading-relaxed">
                   <div>

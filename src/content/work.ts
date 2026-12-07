@@ -872,11 +872,53 @@ export const insightsArticles: InsightArticle[] = [
 ];
 
 export const brandVisualAssets = {
-  heroArchitecture: '/assets/images/flagship_hero_enterprise_architecture_1796665353243.jpg',
-  postforgeSystem: '/assets/images/postforge_automation_system_render_1796665355445.jpg',
+  // 1. Distinctive hero artwork for personal brand
+  heroSculpture: '/assets/images/hero_personal_brand_sculpture_1796676183299.jpg',
+  // 2. Original visual identity and supporting graphic system
+  identityGraphicSystem: '/assets/images/visual_identity_graphic_system_1796676186762.jpg',
+  // 3. High-quality visual composition for selected projects (PostForge AI)
+  postforgeComposition: '/assets/images/project_postforge_visual_composition_1796676186297.jpg',
+  // 4. Custom technology-inspired editorial illustration
+  editorialTechIllustration: '/assets/images/editorial_tech_illustration_systems_1796676187614.jpg',
+  // 5. Original visual element for cybersecurity and AI sections
+  cyberAiSculpture: '/assets/images/cybersecurity_ai_sculpture_visual_1796676189296.jpg',
+  // 6. Background artwork and architectural relief texture
+  architecturalTexture: '/assets/images/background_architectural_texture_art_1796676190555.jpg',
+  // Preserved keys & project-specific high-res visual compositions
+  heroArchitecture: '/assets/images/hero_personal_brand_sculpture_1796676183299.jpg',
+  postforgeSystem: '/assets/images/project_postforge_visual_composition_1796676186297.jpg',
   bookMonograph: '/assets/images/foundations_modern_ai_monograph_1796665356502.jpg',
-  cyberNetwork: '/assets/images/cybersecurity_defensive_soc_hardware_1796665356029.jpg',
-  cloudFullstack: '/assets/images/rapid_fullstack_cloud_architecture_1796665356944.jpg'
+  cyberNetwork: '/assets/images/cybersecurity_ai_sculpture_visual_1796676189296.jpg',
+  cloudFullstack: '/assets/images/rapid_fullstack_cloud_architecture_1796665356944.jpg',
+  cyberRackHardware: '/assets/images/cybersecurity_defensive_soc_hardware_1796665356029.jpg'
+};
+
+export const projectVisualMap: Record<string, { image: string; caption: string; medium: string }> = {
+  'postforge-ai': {
+    image: '/assets/images/project_postforge_visual_composition_1796676186297.jpg',
+    caption: 'Fig. 01 — Three-Stage Verification Pipeline (Queue State → Workflow Log → Rendered Feed)',
+    medium: 'Python · GitHub Actions · LinkedIn REST API'
+  },
+  'ey-smart-futures': {
+    image: '/assets/images/rapid_fullstack_cloud_architecture_1796665356944.jpg',
+    caption: 'Fig. 02 — Rapid Commercial Prototyping under 1-Day (EcoGlow) & 4-Hour (MealMind) Sprints',
+    medium: 'Web Architecture · Netlify Production Deployment'
+  },
+  'ucen-cyber-labs': {
+    image: '/assets/images/cybersecurity_ai_sculpture_visual_1796676189296.jpg',
+    caption: 'Fig. 03 — Cryptographic Transport Hardening (SSHv2 VTY Restriction & Subnet Fault Isolation)',
+    medium: 'Cisco Packet Tracer · Defensive Threat Detection'
+  },
+  'connectmuslim': {
+    image: '/assets/images/editorial_tech_illustration_systems_1796676187614.jpg',
+    caption: 'Fig. 04 — Containerised Relational Database Diagnostics & Schema Verification',
+    medium: 'PostgreSQL · Prisma ORM · Docker'
+  },
+  'zoventrix': {
+    image: '/assets/images/visual_identity_graphic_system_1796676186762.jpg',
+    caption: 'Fig. 05 — Structured Wholesale Catalogue, Carton Pricing & Draft Quotation Architecture',
+    medium: 'TypeScript · React · No-Regression Arithmetic'
+  }
 };
 
 export const postForgeShowcaseData = {

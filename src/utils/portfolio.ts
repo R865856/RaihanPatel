@@ -125,9 +125,16 @@ export function parsePortfolioRoute(pathname: string, search: string = ''): Rout
     return { page: 'certifications' };
   }
 
-  if (cleanPath === '/insights' || cleanPath.startsWith('/insights/')) {
-    if (cleanPath.startsWith('/insights/')) {
-      const slug = cleanPath.replace('/insights/', '').trim();
+  if (
+    cleanPath === '/insights' ||
+    cleanPath === '/writing' ||
+    cleanPath === '/ideas' ||
+    cleanPath.startsWith('/insights/') ||
+    cleanPath.startsWith('/writing/')
+  ) {
+    if (cleanPath.startsWith('/insights/') || cleanPath.startsWith('/writing/')) {
+      const prefix = cleanPath.startsWith('/writing/') ? '/writing/' : '/insights/';
+      const slug = cleanPath.replace(prefix, '').trim();
       const article = getInsightBySlug(slug);
       if (!article) {
         return { page: 'not-found', attemptedPath: cleanPath };

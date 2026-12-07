@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { profile } from '../content/profile';
 import { bookEditions } from '../content/book';
-import { brandVisualAssets } from '../content/work';
+import { brandVisualAssets, insightsArticles } from '../content/work';
 import { useGitHubRepoTelemetry } from '../utils/liveTelemetry';
 import { CheckingEndpointLink } from './BrandMark';
 
@@ -10,16 +10,56 @@ interface HomeViewProps {
   onJumpToBookChapter?: (chapterId: string) => void;
 }
 
-/**
- * World-Class Enterprise Flagship Homepage for Raihan Patel.
- * Engineered with strict 60-30-10 Cool Slate & Pure White architecture,
- * cognitive clarity (1 primary CTA + 1 secondary CTA per decision block),
- * zero clipped/hidden CTAs, and 5 bespoke 8K architectural/hardware visuals.
- */
+interface HeroSculptureLens {
+  id: string;
+  index: string;
+  label: string;
+  title: string;
+  caption: string;
+  image: string;
+  alt: string;
+  defaultTilt: { rx: number; ry: number };
+}
+
+const HERO_LENSES: HeroSculptureLens[] = [
+  {
+    id: 'brand-sculpture',
+    index: '01',
+    label: 'Identity',
+    title: 'Obsidian, Titanium & Klein Blue Refraction',
+    caption: 'Fig. I — Personal Brand Artwork: Learning with purpose, building with intelligence, verifying with evidence.',
+    image: brandVisualAssets.heroSculpture,
+    alt: 'Museum-grade 3D architectural sculpture on a white gallery plinth with interlocking obsidian planes, brushed titanium fins, and an International Klein Blue optical glass prism',
+    defaultTilt: { rx: 2.5, ry: -4.5 }
+  },
+  {
+    id: 'verification-gate',
+    index: '02',
+    label: 'PostForge',
+    title: 'Three-Stage Verification Architecture',
+    caption: 'Fig. II — PostForge AI: Separating queue approval, workflow execution logs, and rendered publication.',
+    image: brandVisualAssets.postforgeComposition,
+    alt: 'Industrial design sculpture of three sequential machined dark-slate aluminum modules connected by luminous cobalt-blue fiber-optic glass rods',
+    defaultTilt: { rx: 2, ry: 4.5 }
+  },
+  {
+    id: 'crypto-lattice',
+    index: '03',
+    label: 'Security',
+    title: 'Cryptographic Transport & Neural Verification',
+    caption: 'Fig. III — Defensive threat detection, SSHv2 network hardening, and standard-library Python 3.12 verification.',
+    image: brandVisualAssets.cyberAiSculpture,
+    alt: 'Macro architectural study of a cryptographic lattice sculpture with brushed steel nodes and sapphire-blue optical fibers intersecting a faceted crystal polyhedron',
+    defaultTilt: { rx: -2.5, ry: -3.5 }
+  }
+];
+
 export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
-  const [selectedStageIndex, setSelectedStageIndex] = useState<number>(1);
-  const activeStage =
-    profile.evidenceLineStages[selectedStageIndex] || profile.evidenceLineStages[0];
+  const [activeLensIndex, setActiveLensIndex] = useState<number>(0);
+  const [pointerTilt, setPointerTilt] = useState<{ rx: number; ry: number } | null>(null);
+  const [activePrinciple, setActivePrinciple] = useState<number>(0);
+
+  const currentLens = HERO_LENSES[activeLensIndex] || HERO_LENSES[0];
   const currentBook = bookEditions[0];
   const { telemetry } = useGitHubRepoTelemetry('SalamCircle/postforge-ai');
 
@@ -28,250 +68,305 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
     onNavigate(path);
   };
 
+  const handleStageMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    setPointerTilt({
+      rx: Number((-y * 6).toFixed(2)),
+      ry: Number((x * 8).toFixed(2))
+    });
+  };
+
+  const handleStageMouseLeave = () => {
+    setPointerTilt(null);
+  };
+
+  const activeTilt = pointerTilt || currentLens.defaultTilt;
+
+  const principles = [
+    {
+      number: '01',
+      title: 'Learning with Purpose',
+      discipline: 'FdSc Cyber Security · BTEC Triple Distinction (DDD)',
+      body: 'Studying defensive threat detection and Cisco network security at UCEN Manchester (awarded by Manchester Metropolitan University), grounded in 27 foundational AI research papers examined for my book.',
+      linkLabel: 'Read my concise story',
+      linkHref: '/about'
+    },
+    {
+      number: '02',
+      title: 'Building with Intelligence',
+      discipline: 'PostForge AI · EY Smart Futures Prototypes',
+      body: 'Designing human-in-the-loop automation systems where explicit approval gates, idempotency locks, and environment secret hygiene come before speed.',
+      linkLabel: 'Explore selected work',
+      linkHref: '/work'
+    },
+    {
+      number: '03',
+      title: 'Verifying with Evidence',
+      discipline: '157-Page Monograph · 6 Python 3.12 Labs',
+      body: 'Never mistaking a 200 OK script log or a fluent AI paragraph for verified truth. Every claim is paired with inspectable code, line-numbered source checks, or reproducible Python scripts.',
+      linkLabel: 'Explore writing & labs',
+      linkHref: '/writing'
+    }
+  ];
+
   return (
     <div className="bg-white text-[#0F172A]">
-      {/* 1. EXECUTIVE ENTERPRISE HERO — COGNITIVE CLARITY & ARCHITECTURAL PRESENCE */}
-      <section className="border-b border-[#E2E8F0] bg-gradient-to-b from-[#F8FAFC] to-white">
-        <div className="mx-auto max-w-7xl px-4 pt-10 pb-14 sm:px-6 lg:px-8 lg:pt-16 lg:pb-20">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
-            {/* Left Column (6 cols): Clear Proposition & Disciplined CTA Hierarchy */}
-            <div className="lg:col-span-6 flex flex-col justify-between space-y-6">
-              <div className="space-y-4">
-                <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[#475569]">
-                  <span className="font-semibold text-[#1D4ED8]">{profile.brandDirection}</span>
+      {/* ACT I: SCULPTURAL MONOGRAPH HERO WITH INTERACTIVE 3D ARTWORK STAGE */}
+      <section className="relative border-b border-[#E2E8F0] overflow-hidden">
+        <div className="mx-auto max-w-7xl px-4 pt-12 pb-16 sm:px-6 lg:px-8 lg:pt-20 lg:pb-24">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-stretch">
+            {/* Left Column (6 cols): Editorial Typography & Intentional Composition */}
+            <div className="lg:col-span-6 flex flex-col justify-between space-y-8">
+              <div className="space-y-6">
+                <div className="flex flex-wrap items-center gap-2 text-xs font-mono tracking-wider uppercase text-[#475569]">
+                  <span className="font-semibold text-[#1D4ED8]">Manchester, UK</span>
                   <span aria-hidden="true">·</span>
-                  <span>{profile.location}</span>
-                  <span aria-hidden="true">·</span>
-                  <span>Systems, Security &amp; Publishing</span>
+                  <span>Systems, Security &amp; Authorship</span>
                 </div>
 
-                <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.5rem] font-bold tracking-tight text-[#0F172A] leading-[1.08]">
-                  {profile.publicBrandName}
+                <h1 className="font-display text-4xl sm:text-6xl lg:text-[4rem] font-bold tracking-tight text-[#0F172A] leading-[1.04]">
+                  Raihan Patel
                 </h1>
 
-                <p className="text-lg sm:text-xl font-semibold text-[#1E293B] leading-snug">
-                  {profile.heroSubtitle}
+                <p className="font-serif text-2xl sm:text-3xl text-[#0F172A] leading-snug font-normal">
+                  Building <span className="italic text-[#1D4ED8]">verifiable AI systems</span>, studying defensive cybersecurity, and writing technical monographs.
                 </p>
 
-                <p className="text-base text-[#475569] leading-relaxed">
-                  {profile.heroLead} Every system I build and every technical claim I publish is backed by inspectable source code, reproducible Python 3.12 verification scripts, and primary evidence.
+                <p className="text-base sm:text-lg text-[#475569] leading-relaxed max-w-xl">
+                  Founder of <strong className="font-semibold text-[#0F172A]">PostForge AI</strong>, author of the 157-page book <strong className="font-semibold text-[#0F172A]">The Foundations of Modern AI</strong>, and undergraduate studying <strong className="font-semibold text-[#0F172A]">FdSc Cyber Security</strong> at UCEN Manchester.
                 </p>
               </div>
 
-              {/* Strict CTA Discipline: 1 Primary CTA + 1 Secondary CTA + Clean Quick-Links */}
-              <div className="pt-2 space-y-5">
-                <div className="flex flex-wrap items-center gap-3">
+              <div className="space-y-6 pt-2">
+                <div className="flex flex-wrap items-center gap-3.5">
                   <a
-                    href="/projects"
-                    onClick={(e) => handleLink(e, '/projects')}
+                    href="/work"
+                    onClick={(e) => handleLink(e, '/work')}
                     className="btn-primary"
                   >
-                    Explore Products &amp; Systems
+                    Explore Selected Work
                   </a>
                   <a
-                    href="/ai-library"
-                    onClick={(e) => handleLink(e, '/ai-library')}
+                    href="/writing"
+                    onClick={(e) => handleLink(e, '/writing')}
                     className="btn-secondary"
                   >
-                    Read 157-Page AI Book
+                    Writing &amp; 157p Book
                   </a>
                 </div>
 
-                <div className="pt-4 border-t border-[#E2E8F0] flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm text-[#475569]">
+                <div className="pt-4 border-t border-[#E2E8F0] flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-mono text-[#475569]">
                   <a
                     href="/about"
                     onClick={(e) => handleLink(e, '/about')}
-                    className="font-semibold text-[#0F172A] hover:text-[#1D4ED8] transition-colors"
+                    className="hover:text-[#1D4ED8] transition-colors"
                   >
-                    Explore My Journey →
+                    01 / About →
                   </a>
-                  <span aria-hidden="true" className="text-[#CBD5E1]">|</span>
                   <a
-                    href="/cybersecurity-lab"
-                    onClick={(e) => handleLink(e, '/cybersecurity-lab')}
-                    className="font-semibold text-[#0F172A] hover:text-[#1D4ED8] transition-colors"
+                    href="/experience"
+                    onClick={(e) => handleLink(e, '/experience')}
+                    className="hover:text-[#1D4ED8] transition-colors"
                   >
-                    Cybersecurity Lab →
+                    02 / Experience Timeline →
                   </a>
-                  <span aria-hidden="true" className="text-[#CBD5E1]">|</span>
                   <a
-                    href="/career"
-                    onClick={(e) => handleLink(e, '/career')}
-                    className="font-semibold text-[#1D4ED8] hover:text-[#0F172A] transition-colors"
+                    href="/contact"
+                    onClick={(e) => handleLink(e, '/contact')}
+                    className="text-[#1D4ED8] font-semibold hover:text-[#0F172A] transition-colors"
                   >
-                    Professional Opportunities &amp; CV Studio →
+                    03 / Direct Contact →
                   </a>
                 </div>
               </div>
             </div>
 
-            {/* Right Column (6 cols): 8K Architectural Studio Visual Showcase */}
-            <div className="lg:col-span-6 flex flex-col">
-              <div className="rounded-xl border border-[#E2E8F0] bg-white overflow-hidden flex flex-col justify-between h-full shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
-                <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#F8FAFC] border-b border-[#E2E8F0]">
+            {/* Right Column (6 cols): Interactive 3D Sculptural Artwork Stage */}
+            <div className="lg:col-span-6 flex flex-col justify-between">
+              <div
+                onMouseMove={handleStageMouseMove}
+                onMouseLeave={handleStageMouseLeave}
+                className="perspective-stage flex-1 flex flex-col justify-between rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] p-4 sm:p-6"
+              >
+                {/* 3D Tilt Frame */}
+                <div
+                  style={{
+                    transform: `rotateX(${activeTilt.rx}deg) rotateY(${activeTilt.ry}deg)`
+                  }}
+                  className="sculpture-3d-card relative aspect-[16/9] w-full overflow-hidden rounded-xl bg-white border border-[#E2E8F0] shadow-[0_18px_40px_-15px_rgba(15,23,42,0.12)]"
+                >
                   <img
-                    src={brandVisualAssets.heroArchitecture}
-                    alt="Modern glass architectural technology studio with precision optical glass prism and engineering scale on a slate table"
+                    src={currentLens.image}
+                    alt={currentLens.alt}
                     referrerPolicy="no-referrer"
                     className="h-full w-full object-cover object-center"
                   />
+                  <div className="absolute bottom-3 left-3 right-3 rounded-lg bg-white/95 backdrop-blur-md border border-[#E2E8F0] px-3.5 py-2 flex items-center justify-between gap-2 text-xs">
+                    <span className="font-mono font-semibold text-[#1D4ED8]">
+                      {currentLens.index} · {currentLens.title}
+                    </span>
+                    <span className="font-mono text-[11px] text-[#64748B] hidden sm:inline">
+                      Interactive 3D Stage
+                    </span>
+                  </div>
                 </div>
 
-                <div className="p-6 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div>
-                    <p className="text-xs font-medium text-[#64748B]">
-                      Core Operating Charter · {profile.brandPhilosophy}
-                    </p>
-                    <p className="mt-1 font-display text-base font-bold text-[#0F172A]">
-                      Verifiable Engineering Across AI, Cybersecurity &amp; Authorship
-                    </p>
-                  </div>
-                  <a
-                    href="/projects/postforge-ai"
-                    onClick={(e) => handleLink(e, '/projects/postforge-ai')}
-                    className="btn-secondary text-xs px-4 py-2 min-h-[40px]"
+                {/* Interactive 3D Artwork Lens Selector */}
+                <div className="mt-5 space-y-3">
+                  <div
+                    role="tablist"
+                    aria-label="3D Artwork Perspective Lenses"
+                    className="grid grid-cols-3 gap-2"
                   >
-                    Inspect PostForge AI
-                  </a>
+                    {HERO_LENSES.map((lens, idx) => {
+                      const isSelected = idx === activeLensIndex;
+                      return (
+                        <button
+                          key={lens.id}
+                          type="button"
+                          role="tab"
+                          aria-selected={isSelected}
+                          onClick={() => setActiveLensIndex(idx)}
+                          className={`px-3 py-2 text-left rounded-lg border text-xs transition-colors cursor-pointer ${
+                            isSelected
+                              ? 'bg-[#0F172A] text-white border-[#0F172A]'
+                              : 'bg-white text-[#475569] border-[#E2E8F0] hover:border-[#0F172A] hover:text-[#0F172A]'
+                          }`}
+                        >
+                          <span className="font-mono font-semibold block whitespace-nowrap truncate">
+                            {lens.index} · {lens.label}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p className="font-serif italic text-xs text-[#475569]">
+                    {currentLens.caption}
+                  </p>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Full-Width 4-Pillar Institutional Benchmark Strip */}
-          <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-8 border-t border-[#E2E8F0]">
-            <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
-              <p className="text-xs font-medium text-[#64748B]">
-                Undergraduate Degree · 2026–2028
+          {/* Full-Width Unboxed 3-Discipline Architectural Hairline Bar */}
+          <div className="mt-16 pt-10 border-t border-[#E2E8F0] grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12">
+            <div>
+              <p className="font-mono text-xs font-semibold text-[#1D4ED8]">
+                01 / AI &amp; Software Engineering
               </p>
-              <p className="mt-1.5 font-display text-lg font-bold text-[#0F172A]">
-                FdSc Cyber Security
+              <p className="mt-2 font-display text-lg font-bold text-[#0F172A]">
+                PostForge AI &amp; Rapid Prototypes
               </p>
-              <p className="mt-1 text-xs text-[#475569] leading-relaxed">
-                Defensive Threat Detection at UCEN Manchester (Awarded by Manchester Metropolitan University).
-              </p>
-            </div>
-
-            <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
-              <p className="text-xs font-medium text-[#64748B]">
-                Founder &amp; Lead Engineer · Live Repo
-              </p>
-              <p className="mt-1.5 font-display text-lg font-bold text-[#0F172A]">
-                PostForge AI
-              </p>
-              <p className="mt-1 text-xs text-[#475569] leading-relaxed">
-                Open-source LinkedIn publishing engine with human approval gates &amp; GitHub Actions.
+              <p className="mt-1 text-sm text-[#475569] leading-relaxed">
+                Human-in-the-loop LinkedIn publishing engine with GitHub Actions &amp; three-stage verification, plus live sprint prototypes built at EY Smart Futures.
               </p>
             </div>
 
-            <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
-              <p className="text-xs font-medium text-[#64748B]">
-                Published Technical Book · 157 Pages
+            <div className="md:border-l md:border-[#E2E8F0] md:pl-8">
+              <p className="font-mono text-xs font-semibold text-[#1D4ED8]">
+                02 / Defensive Cybersecurity
               </p>
-              <p className="mt-1.5 font-display text-lg font-bold text-[#0F172A]">
+              <p className="mt-2 font-display text-lg font-bold text-[#0F172A]">
+                UCEN Manchester (FdSc Cyber Security)
+              </p>
+              <p className="mt-1 text-sm text-[#475569] leading-relaxed">
+                Studying Defensive Threat Detection (awarded by Manchester Metropolitan University) following a BTEC Triple Distinction (DDD) at The Manchester College.
+              </p>
+            </div>
+
+            <div className="md:border-l md:border-[#E2E8F0] md:pl-8">
+              <p className="font-mono text-xs font-semibold text-[#1D4ED8]">
+                03 / Technical Authorship
+              </p>
+              <p className="mt-2 font-display text-lg font-bold text-[#0F172A]">
                 The Foundations of Modern AI
               </p>
-              <p className="mt-1 text-xs text-[#475569] leading-relaxed">
-                Complete December 2026 PDF monograph, 27 research works &amp; 6 Python 3.12.8 verification labs.
-              </p>
-            </div>
-
-            <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
-              <p className="text-xs font-medium text-[#64748B]">
-                Academic &amp; International Distinction
-              </p>
-              <p className="mt-1.5 font-display text-lg font-bold text-[#0F172A]">
-                Triple Distinction (DDD)
-              </p>
-              <p className="mt-1 text-xs text-[#475569] leading-relaxed">
-                BTEC National Extended Diploma in Computing · UK Turing Scheme Scholar (Bali, 1 of 50).
+              <p className="mt-1 text-sm text-[#475569] leading-relaxed">
+                157-page December 2026 edition synthesizing 27 research works and 6 dependency-free Python 3.12.8 verification labs.
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 2. FLAGSHIP PRODUCTS, PUBLICATIONS & LABS — UNCLIPPED HIGH-CRAFT SHOWCASE */}
+      {/* ACT II: CURATED SELECTED WORKS — EDITORIAL SPREADS (NOT REPETITIVE CARD GRIDS) */}
       <section
-        aria-labelledby="flagship-showcase-heading"
-        className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8"
+        aria-labelledby="selected-works-heading"
+        className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8"
       >
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-8 border-b border-[#E2E8F0]">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-10 border-b border-[#E2E8F0]">
           <div>
-            <p className="text-xs font-semibold text-[#1D4ED8]">
-              01. Flagship Products, Publications &amp; Research Labs
+            <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[#1D4ED8]">
+              Selected Works · 2025–2026
             </p>
             <h2
-              id="flagship-showcase-heading"
-              className="mt-1 font-display text-3xl sm:text-4xl font-bold text-[#0F172A]"
+              id="selected-works-heading"
+              className="mt-2 font-display text-3xl sm:text-5xl font-bold text-[#0F172A]"
             >
-              Engineered, Tested, and Published with Primary Evidence
+              Curated Engineering &amp; Authorship
             </h2>
           </div>
           <a
-            href="/projects"
-            onClick={(e) => handleLink(e, '/projects')}
-            className="btn-secondary text-xs sm:text-sm"
+            href="/work"
+            onClick={(e) => handleLink(e, '/work')}
+            className="btn-secondary"
           >
-            View All 5 Case Studies
+            View Complete Work Index (5)
           </a>
         </div>
 
-        {/* 12-Column Enterprise Showcase Grid — Every Card Has Full 16:9 Top Visual & Unclipped Bottom CTAs */}
-        <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-          {/* Card 1 (7 cols): PostForge AI — Flagship Product + Live GitHub Telemetry */}
-          <article className="lg:col-span-7 rounded-xl border border-[#E2E8F0] bg-white overflow-hidden flex flex-col justify-between">
-            <div>
-              <div className="aspect-[16/9] w-full overflow-hidden bg-[#F8FAFC] border-b border-[#E2E8F0]">
-                <img
-                  src={brandVisualAssets.postforgeSystem}
-                  alt="Isometric hardware and optical fiber orchestration render representing PostForge AI workflow nodes"
-                  referrerPolicy="no-referrer"
-                  className="h-full w-full object-cover object-center"
-                />
-              </div>
+        {/* Spread 01: PostForge AI */}
+        <article className="group py-14 border-b border-[#E2E8F0] grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          <div className="lg:col-span-7 overflow-hidden rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC]">
+            <a
+              href="/projects/postforge-ai"
+              onClick={(e) => handleLink(e, '/projects/postforge-ai')}
+              className="block aspect-[16/9] w-full overflow-hidden"
+            >
+              <img
+                src={brandVisualAssets.postforgeComposition}
+                alt="PostForge AI three-stage verification hardware sculpture with cobalt fiber-optic conduits"
+                referrerPolicy="no-referrer"
+                className="editorial-image-zoom h-full w-full object-cover object-center"
+              />
+            </a>
+          </div>
 
-              <div className="p-6 sm:p-8">
-                <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[#475569]">
-                  <span className="font-semibold text-[#1D4ED8]">Flagship Product</span>
-                  <span aria-hidden="true">·</span>
-                  <span>Founder &amp; Lead Developer</span>
-                  <span aria-hidden="true">·</span>
-                  <span className="font-mono">{telemetry.language}</span>
-                </div>
-
-                <h3 className="mt-2 font-display text-2xl sm:text-3xl font-bold text-[#0F172A]">
-                  PostForge AI — Automated Publishing Engine
-                </h3>
-
-                <p className="mt-3 text-base text-[#475569] leading-relaxed">
-                  An open-source AI publishing engine built around human-in-the-loop approval gates, duplicate-post protection, scheduled GitHub Actions runners, and three-stage publication verification.
-                </p>
-
-                {/* Live GitHub REST API Telemetry Box */}
-                <div className="mt-5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4 text-xs font-mono">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-[#0F172A]">
-                    <span className="font-semibold">Repository: {telemetry.fullName}</span>
-                    <span className="text-[#1D4ED8] font-semibold">
-                      Branch: {telemetry.defaultBranch} · Updated {telemetry.pushedAt}
-                    </span>
-                  </div>
-                  {telemetry.latestCommits[0] && (
-                    <p className="mt-1.5 text-[#475569] truncate">
-                      Latest commit ({telemetry.latestCommits[0].sha}): {telemetry.latestCommits[0].message}
-                    </p>
-                  )}
-                </div>
-              </div>
+          <div className="lg:col-span-5 space-y-5">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-[#475569]">
+              <span className="font-semibold text-[#1D4ED8]">01 / Flagship System</span>
+              <span aria-hidden="true">·</span>
+              <span>Founder &amp; Developer</span>
+              <span aria-hidden="true">·</span>
+              <span>{telemetry.language}</span>
             </div>
 
-            <div className="px-6 pb-6 sm:px-8 sm:pb-8 pt-2 flex flex-wrap items-center gap-3">
+            <h3 className="font-display text-2xl sm:text-4xl font-bold text-[#0F172A]">
+              PostForge AI
+            </h3>
+
+            <p className="font-serif italic text-lg text-[#1E293B]">
+              “The scheduled time passed. Did the post actually publish?”
+            </p>
+
+            <p className="text-base text-[#475569] leading-relaxed">
+              An AI-assisted LinkedIn publishing engine built around human approval gates, duplicate-post protection, and scheduled GitHub Actions runners—separating queue state, HTTP response logs, and live rendered output into three distinct verification checkpoints.
+            </p>
+
+            <div className="pt-2 border-t border-[#E2E8F0] text-xs font-mono text-[#475569] flex flex-wrap items-center justify-between gap-2">
+              <span>Repo: {telemetry.fullName}</span>
+              <span className="text-[#1D4ED8]">Updated {telemetry.pushedAt}</span>
+            </div>
+
+            <div className="pt-2 flex flex-wrap items-center gap-3">
               <a
                 href="/projects/postforge-ai"
                 onClick={(e) => handleLink(e, '/projects/postforge-ai')}
                 className="btn-primary"
               >
-                Inspect Product Architecture
+                Explore Case Study
               </a>
               <a
                 href="https://github.com/SalamCircle/postforge-ai"
@@ -279,49 +374,42 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
                 rel="noopener noreferrer"
                 className="btn-secondary"
               >
-                Open GitHub Repository ↗
+                GitHub Source ↗
               </a>
             </div>
-          </article>
+          </div>
+        </article>
 
-          {/* Card 2 (5 cols): The Foundations of Modern AI (157-Page Book & Interactive Python Runner) */}
-          <article className="lg:col-span-5 rounded-xl border border-[#E2E8F0] bg-white overflow-hidden flex flex-col justify-between">
-            <div>
-              <div className="aspect-[16/9] w-full overflow-hidden bg-[#F8FAFC] border-b border-[#E2E8F0]">
-                <img
-                  src={brandVisualAssets.bookMonograph}
-                  alt="Deep-navy linen-bound technical monograph open beside a machined aluminum geometric polyhedron"
-                  referrerPolicy="no-referrer"
-                  className="h-full w-full object-cover object-center"
-                />
-              </div>
-
-              <div className="p-6 sm:p-8">
-                <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[#475569]">
-                  <span className="font-semibold text-[#1D4ED8]">Flagship Publication</span>
-                  <span aria-hidden="true">·</span>
-                  <span>157 Pages</span>
-                  <span aria-hidden="true">·</span>
-                  <span>6 Python 3.12 Labs</span>
-                </div>
-
-                <h3 className="mt-2 font-display text-2xl font-bold text-[#0F172A]">
-                  {currentBook.title}
-                </h3>
-
-                <p className="mt-3 text-base text-[#475569] leading-relaxed">
-                  {currentBook.subtitle} Read ten verbatim chapters online, execute all six dependency-free Python 3.12.8 verification scripts live in your browser, or download the complete 157-page December 2026 PDF.
-                </p>
-              </div>
+        {/* Spread 02: The Foundations of Modern AI (Reversed Editorial Layout) */}
+        <article className="group py-14 border-b border-[#E2E8F0] grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          <div className="lg:col-span-5 order-2 lg:order-1 space-y-5">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-[#475569]">
+              <span className="font-semibold text-[#1D4ED8]">02 / Technical Monograph</span>
+              <span aria-hidden="true">·</span>
+              <span>157 Pages</span>
+              <span aria-hidden="true">·</span>
+              <span>December 2026 Edition</span>
             </div>
 
-            <div className="px-6 pb-6 sm:px-8 sm:pb-8 pt-2 flex flex-wrap items-center gap-3">
+            <h3 className="font-display text-2xl sm:text-4xl font-bold text-[#0F172A]">
+              {currentBook.title}
+            </h3>
+
+            <p className="font-serif italic text-lg text-[#1E293B]">
+              “{currentBook.subtitle}”
+            </p>
+
+            <p className="text-base text-[#475569] leading-relaxed">
+              An original 157-page guide structured along three reader routes: first-time users needing safe verification habits in ten minutes, everyday workers checking documents line by line (L1–L7), and technical readers exploring 27 research works and six dependency-free Python 3.12.8 labs.
+            </p>
+
+            <div className="pt-2 flex flex-wrap items-center gap-3">
               <a
                 href="/ai-library"
                 onClick={(e) => handleLink(e, '/ai-library')}
                 className="btn-primary"
               >
-                Open AI Library
+                Open Interactive Book &amp; Labs
               </a>
               <a
                 href={currentBook.pdfUrl}
@@ -332,368 +420,262 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate }) => {
                 Download 157p PDF ↗
               </a>
             </div>
-          </article>
+          </div>
 
-          {/* Card 3 (5 cols): Cybersecurity & Defensive Threat Detection Lab */}
-          <article className="lg:col-span-5 rounded-xl border border-[#E2E8F0] bg-white overflow-hidden flex flex-col justify-between">
-            <div>
-              <div className="aspect-[16/9] w-full overflow-hidden bg-[#F8FAFC] border-b border-[#E2E8F0]">
-                <img
-                  src={brandVisualAssets.cyberNetwork}
-                  alt="Enterprise network switch with organized cobalt-blue fiber-optic patch cables in a bright glass cleanroom"
-                  referrerPolicy="no-referrer"
-                  className="h-full w-full object-cover object-center"
-                />
-              </div>
+          <div className="lg:col-span-7 order-1 lg:order-2 overflow-hidden rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC]">
+            <a
+              href="/ai-library"
+              onClick={(e) => handleLink(e, '/ai-library')}
+              className="block aspect-[16/9] w-full overflow-hidden"
+            >
+              <img
+                src={brandVisualAssets.bookMonograph}
+                alt="The Foundations of Modern AI linen-bound monograph open to geometric network diagrams beside a machined aluminum polyhedron"
+                referrerPolicy="no-referrer"
+                className="editorial-image-zoom h-full w-full object-cover object-center"
+              />
+            </a>
+          </div>
+        </article>
 
-              <div className="p-6 sm:p-8">
-                <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[#475569]">
-                  <span className="font-semibold text-[#1D4ED8]">Security &amp; Network Lab</span>
-                  <span aria-hidden="true">·</span>
-                  <span>UCEN Manchester</span>
-                  <span aria-hidden="true">·</span>
-                  <span>Cisco NetAcad</span>
-                </div>
+        {/* Spread 03: Defensive Cybersecurity & Rapid Commercial Prototyping */}
+        <article className="group pt-14 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          <div className="lg:col-span-7 overflow-hidden rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC]">
+            <a
+              href="/cybersecurity-lab"
+              onClick={(e) => handleLink(e, '/cybersecurity-lab')}
+              className="block aspect-[16/9] w-full overflow-hidden"
+            >
+              <img
+                src={brandVisualAssets.cyberAiSculpture}
+                alt="Macro cryptographic lattice sculpture of brushed steel nodes and sapphire-blue optical glass fibers"
+                referrerPolicy="no-referrer"
+                className="editorial-image-zoom h-full w-full object-cover object-center"
+              />
+            </a>
+          </div>
 
-                <h3 className="mt-2 font-display text-2xl font-bold text-[#0F172A]">
-                  Defensive Threat Detection &amp; Network Hardening
-                </h3>
-
-                <p className="mt-3 text-base text-[#475569] leading-relaxed">
-                  Documented academic labs covering SSHv2 VTY line hardening, multi-subnet IP routing fault isolation, three-stage workflow verification, and containerised database diagnostics.
-                </p>
-              </div>
+          <div className="lg:col-span-5 space-y-5">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-[#475569]">
+              <span className="font-semibold text-[#1D4ED8]">03 / Security &amp; Sprints</span>
+              <span aria-hidden="true">·</span>
+              <span>UCEN Manchester &amp; EY Smart Futures</span>
             </div>
 
-            <div className="px-6 pb-6 sm:px-8 sm:pb-8 pt-2 flex flex-wrap items-center gap-3">
+            <h3 className="font-display text-2xl sm:text-4xl font-bold text-[#0F172A]">
+              Defensive Security Labs &amp; Live Sprint Prototypes
+            </h3>
+
+            <p className="text-base text-[#475569] leading-relaxed">
+              From configuring SSHv2 remote management and isolating multi-subnet routing faults in Cisco Packet Tracer at UCEN Manchester, to shipping two live web prototypes under 1-day (<strong className="text-[#0F172A]">EcoGlow</strong>) and 4-hour (<strong className="text-[#0F172A]">MealMind AI</strong>) deadlines during my paid internship with EY Smart Futures.
+            </p>
+
+            <div className="pt-2 flex flex-wrap items-center gap-3">
               <a
                 href="/cybersecurity-lab"
                 onClick={(e) => handleLink(e, '/cybersecurity-lab')}
                 className="btn-primary"
               >
-                Enter Security Lab
+                Inspect Security Lab
               </a>
-              <a
-                href="/for/cybersecurity"
-                onClick={(e) => handleLink(e, '/for/cybersecurity')}
-                className="btn-secondary"
-              >
-                SOC &amp; Cyber Evidence
-              </a>
-            </div>
-          </article>
-
-          {/* Card 4 (7 cols): Commercial Rapid Engineering & Full-Stack Architecture */}
-          <article className="lg:col-span-7 rounded-xl border border-[#E2E8F0] bg-white overflow-hidden flex flex-col justify-between">
-            <div>
-              <div className="aspect-[16/9] w-full overflow-hidden bg-[#F8FAFC] border-b border-[#E2E8F0]">
-                <img
-                  src={brandVisualAssets.cloudFullstack}
-                  alt="Isometric architectural model of layered optical glass and anodized aluminum modular server and database infrastructure"
-                  referrerPolicy="no-referrer"
-                  className="h-full w-full object-cover object-center"
-                />
-              </div>
-
-              <div className="p-6 sm:p-8">
-                <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[#475569]">
-                  <span className="font-semibold text-[#1D4ED8]">Commercial &amp; Full-Stack Systems</span>
-                  <span aria-hidden="true">·</span>
-                  <span>EY Smart Futures Paid Internship</span>
-                  <span aria-hidden="true">·</span>
-                  <span>PostgreSQL &amp; Docker</span>
-                </div>
-
-                <h3 className="mt-2 font-display text-2xl sm:text-3xl font-bold text-[#0F172A]">
-                  Rapid Production Prototypes &amp; Local Stack Diagnostics
-                </h3>
-
-                <p className="mt-3 text-base text-[#475569] leading-relaxed">
-                  Shipped two live web platforms under strict team deadlines during my paid internship with EY Smart Futures in Manchester—EcoGlow (1-day sprint) and MealMind AI (4-hour sprint)—alongside full-stack PostgreSQL, Prisma ORM, and Docker systems.
-                </p>
-              </div>
-            </div>
-
-            <div className="px-6 pb-6 sm:px-8 sm:pb-8 pt-2 flex flex-wrap items-center gap-3">
               <a
                 href="/projects/ey-smart-futures"
                 onClick={(e) => handleLink(e, '/projects/ey-smart-futures')}
-                className="btn-primary"
-              >
-                Read EY Case Study
-              </a>
-              <a
-                href="https://ecoglow1.netlify.app/"
-                target="_blank"
-                rel="noopener noreferrer"
                 className="btn-secondary"
               >
-                EcoGlow Live ↗
-              </a>
-              <a
-                href="https://mealmind1.netlify.app/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-secondary"
-              >
-                MealMind Live ↗
+                EY Internship Case Study
               </a>
             </div>
-          </article>
-        </div>
+          </div>
+        </article>
       </section>
 
-      {/* 3. ENGINEERING GOVERNANCE & VERIFICATION POLICY CHARTER ("THE EVIDENCE LINE") */}
+      {/* ACT III: CREATIVE DIRECTION & VISUAL PHILOSOPHY ("THE EVIDENCE LINE") */}
       <section
-        aria-labelledby="evidence-line-heading"
+        aria-labelledby="visual-philosophy-heading"
         className="border-y border-[#E2E8F0] bg-[#F8FAFC]"
       >
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-8 border-b border-[#E2E8F0]">
-            <div>
-              <p className="text-xs font-semibold text-[#1D4ED8]">
-                02. Engineering Governance &amp; Verification Policy
-              </p>
-              <h2
-                id="evidence-line-heading"
-                className="mt-1 font-display text-3xl sm:text-4xl font-bold text-[#0F172A]"
-              >
-                The Evidence Line — 5-Stage Verification Standard
-              </h2>
-            </div>
-            <p className="text-sm text-[#475569] max-w-md">
-              Our institutional policy: no technical claim, AI output, or CV statement is published without an inspectable verification trail.
-            </p>
-          </div>
-
-          {/* 5-Stage Segmented Control Bar */}
-          <div
-            role="tablist"
-            aria-label="Stages of The Evidence Line"
-            className="mt-8 grid grid-cols-1 sm:grid-cols-5 gap-3"
-          >
-            {profile.evidenceLineStages.map((stage, index) => {
-              const isSelected = index === selectedStageIndex;
-              return (
-                <button
-                  key={stage.stage}
-                  type="button"
-                  role="tab"
-                  aria-selected={isSelected}
-                  onClick={() => setSelectedStageIndex(index)}
-                  className={`text-left p-4 rounded-xl border transition-all cursor-pointer ${
-                    isSelected
-                      ? 'bg-[#0F172A] text-white border-[#0F172A] shadow-sm'
-                      : 'bg-white text-[#0F172A] border-[#E2E8F0] hover:border-[#0F172A]'
-                  }`}
-                >
-                  <div className="flex items-center justify-between text-xs font-mono">
-                    <span className={isSelected ? 'text-[#60A5FA] font-semibold' : 'text-[#1D4ED8] font-semibold'}>
-                      {stage.stepNumber}. {stage.stage}
-                    </span>
-                    <span
-                      className={`h-2 w-2 rounded-xs ${
-                        isSelected ? 'bg-[#60A5FA]' : 'bg-[#CBD5E1]'
-                      }`}
-                    />
-                  </div>
-                  <p
-                    className={`mt-2 text-xs font-medium leading-snug ${
-                      isSelected ? 'text-white/90' : 'text-[#475569]'
-                    }`}
-                  >
-                    {stage.headline}
-                  </p>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Selected Stage Policy & Evidence Workbench */}
-          <div
-            role="tabpanel"
-            className="mt-6 rounded-xl border border-[#E2E8F0] bg-white p-6 sm:p-8"
-          >
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-              <div className="lg:col-span-7 space-y-4">
-                <div className="flex items-center gap-2 text-xs font-mono font-semibold text-[#1D4ED8]">
-                  <span>Policy Stage {activeStage.stepNumber}</span>
-                  <span>·</span>
-                  <span>{activeStage.stage} Standard</span>
+        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            {/* Left Column: Custom Technology-Inspired Editorial Illustration */}
+            <div className="lg:col-span-6 space-y-4">
+              <div className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-xs">
+                <div className="aspect-[16/9] w-full overflow-hidden">
+                  <img
+                    src={brandVisualAssets.editorialTechIllustration}
+                    alt="Swiss modernist architectural relief artwork of frosted optical glass sheets, fine steel wireframe vectors, and deep cobalt geometric solids"
+                    referrerPolicy="no-referrer"
+                    className="h-full w-full object-cover object-center"
+                  />
                 </div>
-                <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#0F172A]">
-                  {activeStage.headline}
-                </h3>
-                <p className="text-base text-[#475569] leading-relaxed">
-                  {activeStage.summary}
-                </p>
-                <div className="pt-2 flex flex-wrap items-center gap-3">
-                  <a
-                    href={activeStage.ctaHref}
-                    onClick={(e) => handleLink(e, activeStage.ctaHref)}
-                    className="btn-primary"
-                  >
-                    {activeStage.ctaLabel}
-                  </a>
-                  <a
-                    href={activeStage.secondaryRouteHref}
-                    onClick={(e) => handleLink(e, activeStage.secondaryRouteHref)}
-                    className="btn-secondary"
-                  >
-                    {activeStage.secondaryRouteLabel}
-                  </a>
+                <div className="p-5 bg-white border-t border-[#E2E8F0] flex items-center justify-between text-xs">
+                  <span className="font-serif italic text-[#475569]">
+                    Fig. IV — Architectural Relief Study: Equilibrium Between Automation &amp; Human Proof
+                  </span>
+                  <span className="font-mono font-semibold text-[#1D4ED8] shrink-0 ml-2">
+                    THE EVIDENCE LINE
+                  </span>
                 </div>
               </div>
+            </div>
 
-              <div className="lg:col-span-5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-6">
-                <p className="font-display text-xs font-bold tracking-wide text-[#0F172A]">
-                  Verified Primary Artefacts at This Stage
+            {/* Right Column: Interactive 3-Pillar Philosophy */}
+            <div className="lg:col-span-6 space-y-6">
+              <div>
+                <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[#1D4ED8]">
+                  Operating Philosophy
                 </p>
-                <ul className="mt-4 space-y-3 text-sm text-[#334155]">
-                  {activeStage.proofItems.map((item, i) => (
-                    <li
-                      key={i}
-                      className="border-b border-[#E2E8F0] pb-3 last:border-b-0 last:pb-0 leading-relaxed flex items-start gap-2.5"
+                <h2
+                  id="visual-philosophy-heading"
+                  className="mt-2 font-display text-3xl sm:text-4xl font-bold text-[#0F172A]"
+                >
+                  Why Verification Shapes Everything I Build
+                </h2>
+              </div>
+
+              <div className="space-y-3">
+                {principles.map((item, idx) => {
+                  const isOpen = idx === activePrinciple;
+                  return (
+                    <div
+                      key={item.number}
+                      className={`rounded-xl border transition-colors ${
+                        isOpen
+                          ? 'bg-white border-[#0F172A]'
+                          : 'bg-white/70 border-[#E2E8F0] hover:border-[#94A3B8]'
+                      }`}
                     >
-                      <span className="font-mono text-xs font-bold text-[#1D4ED8] mt-0.5">
-                        0{i + 1}
-                      </span>
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
+                      <button
+                        type="button"
+                        onClick={() => setActivePrinciple(idx)}
+                        aria-expanded={isOpen}
+                        className="w-full text-left px-6 py-4 flex items-center justify-between gap-4 cursor-pointer"
+                      >
+                        <div>
+                          <span className="font-mono text-xs font-semibold text-[#1D4ED8]">
+                            {item.number} · {item.discipline}
+                          </span>
+                          <h3 className="mt-0.5 font-display text-lg font-bold text-[#0F172A]">
+                            {item.title}
+                          </h3>
+                        </div>
+                        <span className="font-mono text-xs text-[#475569]">
+                          {isOpen ? 'Active' : 'Inspect'}
+                        </span>
+                      </button>
+
+                      {isOpen && (
+                        <div className="px-6 pb-5 pt-1 border-t border-[#E2E8F0] space-y-3">
+                          <p className="text-sm sm:text-base text-[#475569] leading-relaxed">
+                            {item.body}
+                          </p>
+                          <CheckingEndpointLink
+                            href={item.linkHref}
+                            label={item.linkLabel}
+                            onNavigate={onNavigate}
+                          />
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 4. COMPLETE PLATFORM DIRECTORY — CONSISTENT ENTERPRISE CARDS & BUTTONS */}
-      <section
-        aria-labelledby="ecosystem-directory-heading"
-        className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8"
-      >
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-8 border-b border-[#E2E8F0]">
-          <div>
-            <p className="text-xs font-semibold text-[#1D4ED8]">
-              03. Institutional Directory
-            </p>
-            <h2
-              id="ecosystem-directory-heading"
-              className="mt-1 font-display text-2xl sm:text-3xl font-bold text-[#0F172A]"
-            >
-              Complete Brand, Research &amp; Career Ecosystem
-            </h2>
-          </div>
-          <p className="text-sm text-[#475569]">
-            Direct access to my 2023–2036 journey, verified credentials, engineering notes, and interactive CV Studio.
-          </p>
-        </div>
+      {/* ACT IV: WRITING / IDEAS PREVIEW & SERENE CONTACT INVITATION */}
+      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-stretch">
+          {/* Left Column (7 cols): Writing / Ideas Selection */}
+          <div className="lg:col-span-7 flex flex-col justify-between space-y-8">
+            <div className="flex items-end justify-between border-b border-[#E2E8F0] pb-5">
+              <div>
+                <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[#1D4ED8]">
+                  Writing &amp; Ideas
+                </p>
+                <h2 className="mt-1 font-display text-2xl sm:text-3xl font-bold text-[#0F172A]">
+                  Selected Technical Essays
+                </h2>
+              </div>
+              <a
+                href="/writing"
+                onClick={(e) => handleLink(e, '/writing')}
+                className="text-xs font-mono font-semibold text-[#1D4ED8] hover:text-[#0F172A] transition-colors"
+              >
+                All Writing &amp; Ideas →
+              </a>
+            </div>
 
-        <div className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
-          <div className="rounded-xl border border-[#E2E8F0] bg-white p-6 flex flex-col justify-between">
-            <div>
-              <p className="text-xs font-semibold text-[#1D4ED8]">
-                02 · Company &amp; Journey
-              </p>
-              <h3 className="mt-2 font-display text-xl font-bold text-[#0F172A]">
-                From India to Manchester &amp; 2036 Roadmap
-              </h3>
-              <p className="mt-2 text-sm text-[#475569] leading-relaxed">
-                Five chronological chapters from relocating to the UK in 2023 and earning a BTEC Triple Distinction (DDD) to studying cybersecurity at UCEN Manchester.
-              </p>
-            </div>
-            <div className="mt-6 pt-4 border-t border-[#E2E8F0]">
-              <a
-                href="/about"
-                onClick={(e) => handleLink(e, '/about')}
-                className="btn-secondary w-full text-xs"
-              >
-                Explore Company &amp; Journey
-              </a>
-            </div>
-          </div>
-
-          <div className="rounded-xl border border-[#E2E8F0] bg-white p-6 flex flex-col justify-between">
-            <div>
-              <p className="text-xs font-semibold text-[#1D4ED8]">
-                06 &amp; 07 · Experience &amp; Credentials
-              </p>
-              <h3 className="mt-2 font-display text-xl font-bold text-[#0F172A]">
-                Internships, Turing Scheme &amp; Awards
-              </h3>
-              <p className="mt-2 text-sm text-[#475569] leading-relaxed">
-                EY Smart Futures paid internship, Accenture work experience, Think Pacific Turing Scheme in Bali (1 of 50 selected), and academic records.
-              </p>
-            </div>
-            <div className="mt-6 pt-4 border-t border-[#E2E8F0] flex flex-col gap-2">
-              <a
-                href="/experience"
-                onClick={(e) => handleLink(e, '/experience')}
-                className="btn-secondary w-full text-xs"
-              >
-                Open Experience Matrix
-              </a>
-              <a
-                href="/certifications"
-                onClick={(e) => handleLink(e, '/certifications')}
-                className="btn-secondary w-full text-xs"
-              >
-                Inspect Credentials Studio
-              </a>
+            <div className="divide-y divide-[#E2E8F0]">
+              {insightsArticles.slice(0, 3).map((article, idx) => (
+                <article key={article.slug} className="py-5 first:pt-0 last:pb-0">
+                  <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-[#64748B]">
+                    <span className="text-[#1D4ED8] font-semibold">0{idx + 1}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{article.category}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{article.readingTime}</span>
+                  </div>
+                  <h3 className="mt-1.5 font-serif text-xl font-semibold text-[#0F172A]">
+                    <a
+                      href={`/writing/${article.slug}`}
+                      onClick={(e) => handleLink(e, `/writing/${article.slug}`)}
+                      className="hover:text-[#1D4ED8] transition-colors"
+                    >
+                      {article.title}
+                    </a>
+                  </h3>
+                  <p className="mt-1.5 text-sm text-[#475569] leading-relaxed">
+                    {article.summary}
+                  </p>
+                </article>
+              ))}
             </div>
           </div>
 
-          <div className="rounded-xl border border-[#E2E8F0] bg-white p-6 flex flex-col justify-between">
-            <div>
-              <p className="text-xs font-semibold text-[#1D4ED8]">
-                08 · Research &amp; Engineering Notes
-              </p>
-              <h3 className="mt-2 font-display text-xl font-bold text-[#0F172A]">
-                Verification Policies &amp; Technical Essays
-              </h3>
-              <p className="mt-2 text-sm text-[#475569] leading-relaxed">
-                Engineering notes on three-signal workflow verification, line-numbered AI source checking, and layered network fault isolation.
-              </p>
+          {/* Right Column (5 cols): Architectural Texture & Direct Contact Invitation */}
+          <div className="lg:col-span-5 flex flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] overflow-hidden">
+            <div className="aspect-[16/9] w-full overflow-hidden border-b border-[#E2E8F0]">
+              <img
+                src={brandVisualAssets.architecturalTexture}
+                alt="Minimalist architectural surface study of micro-fluted white plaster and ribbed optical glass light caustics"
+                referrerPolicy="no-referrer"
+                className="h-full w-full object-cover object-center"
+              />
             </div>
-            <div className="mt-6 pt-4 border-t border-[#E2E8F0]">
-              <a
-                href="/insights"
-                onClick={(e) => handleLink(e, '/insights')}
-                className="btn-secondary w-full text-xs"
-              >
-                Read Technical Insights
-              </a>
-            </div>
-          </div>
 
-          <div className="rounded-xl border border-[#E2E8F0] bg-white p-6 flex flex-col justify-between">
-            <div>
-              <p className="text-xs font-semibold text-[#1D4ED8]">
-                09 &amp; 10 · Career &amp; Direct Contact
-              </p>
-              <h3 className="mt-2 font-display text-xl font-bold text-[#0F172A]">
-                Interactive CV Studio &amp; Interview Route
-              </h3>
-              <p className="mt-2 text-sm text-[#475569] leading-relaxed">
-                Tailor, edit, print, or export A4 role-specific CVs in real time, or send a direct interview or collaboration invitation without creating an account.
-              </p>
-            </div>
-            <div className="mt-6 pt-4 border-t border-[#E2E8F0] flex flex-col gap-2">
-              <a
-                href="/career"
-                onClick={(e) => handleLink(e, '/career')}
-                className="btn-primary w-full text-xs"
-              >
-                Open Interactive CV Studio
-              </a>
-              <a
-                href="/contact"
-                onClick={(e) => handleLink(e, '/contact')}
-                className="btn-secondary w-full text-xs"
-              >
-                Direct Contact &amp; Hire
-              </a>
+            <div className="p-6 sm:p-8 space-y-5 flex-1 flex flex-col justify-between">
+              <div className="space-y-3">
+                <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[#1D4ED8]">
+                  Direct Contact · Manchester, UK
+                </p>
+                <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0F172A]">
+                  Start a Conversation or Collaboration
+                </h2>
+                <p className="text-sm sm:text-base text-[#475569] leading-relaxed">
+                  Whether you are exploring an engineering project, discussing <em>The Foundations of Modern AI</em>, or inviting me to an interview (available Wednesday–Sunday), you can reach me directly without creating an account.
+                </p>
+              </div>
+
+              <div className="pt-2 space-y-3">
+                <div className="flex flex-wrap items-center gap-3">
+                  <a
+                    href="/contact"
+                    onClick={(e) => handleLink(e, '/contact')}
+                    className="btn-primary"
+                  >
+                    Open Contact Studio
+                  </a>
+                  <a
+                    href={`mailto:${profile.email}`}
+                    className="btn-secondary"
+                  >
+                    {profile.email}
+                  </a>
+                </div>
+              </div>
             </div>
           </div>
         </div>

@@ -52,8 +52,19 @@ test('parsePortfolioRoute resolves all 10 personal brand routes and preserves le
     page: 'insights',
     articleSlug: undefined
   });
+  assert.deepEqual(parsePortfolioRoute('/writing'), {
+    page: 'insights',
+    articleSlug: undefined
+  });
   assert.deepEqual(
     parsePortfolioRoute('/insights/three-signals-in-automated-publishing'),
+    {
+      page: 'insights',
+      articleSlug: 'three-signals-in-automated-publishing'
+    }
+  );
+  assert.deepEqual(
+    parsePortfolioRoute('/writing/three-signals-in-automated-publishing'),
     {
       page: 'insights',
       articleSlug: 'three-signals-in-automated-publishing'
