@@ -8,17 +8,17 @@ interface HeaderProps {
 }
 
 /**
- * Strict 3-Zone Top Bar Contract (frontend-design §2) mapped to the 6 focused destinations:
- * [Zone 1: Raihan Patel (HOME)] — [Zone 2: About, Work, Experience, Writing] — [Zone 3: Contact]
+ * Strict 3-Zone Top Bar Contract (frontend-design §2):
+ * [Zone 1: Raihan Patel (HOME)] — [Zone 2: Book, Work, About, Experience, Writing] — [Zone 3: Contact]
  */
 export const Header: React.FC<HeaderProps> = ({ currentRoute, onNavigate }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const primaryDesktopLinks = [
     {
-      label: 'About',
-      path: '/about',
-      active: currentRoute.page === 'about'
+      label: 'Book',
+      path: '/ai-library',
+      active: currentRoute.page === 'book'
     },
     {
       label: 'Work',
@@ -27,6 +27,11 @@ export const Header: React.FC<HeaderProps> = ({ currentRoute, onNavigate }) => {
         currentRoute.page === 'work-index' ||
         currentRoute.page === 'case-study' ||
         currentRoute.page === 'cybersecurity-lab'
+    },
+    {
+      label: 'About',
+      path: '/about',
+      active: currentRoute.page === 'about'
     },
     {
       label: 'Experience',
@@ -40,42 +45,42 @@ export const Header: React.FC<HeaderProps> = ({ currentRoute, onNavigate }) => {
     {
       label: 'Writing',
       path: '/writing',
-      active: currentRoute.page === 'insights' || currentRoute.page === 'book'
+      active: currentRoute.page === 'insights'
     }
   ];
 
   const mobileDestinations = [
-    { label: '01. Home', path: '/', active: currentRoute.page === 'home' },
-    { label: '02. About', path: '/about', active: currentRoute.page === 'about' },
+    { label: 'Home & Launch Stage', path: '/', active: currentRoute.page === 'home' },
     {
-      label: '03. Work & Case Studies',
-      path: '/work',
-      active: currentRoute.page === 'work-index' || currentRoute.page === 'case-study'
-    },
-    {
-      label: '04. Experience & Timeline',
-      path: '/experience',
-      active: currentRoute.page === 'experience'
-    },
-    {
-      label: '05. Writing & Ideas',
-      path: '/writing',
-      active: currentRoute.page === 'insights'
-    },
-    {
-      label: '06. Contact',
-      path: '/contact',
-      active: currentRoute.page === 'hire'
-    },
-    {
-      label: 'Book & Python 3.12 Labs',
+      label: 'The Foundations of Modern AI (Book)',
       path: '/ai-library',
       active: currentRoute.page === 'book'
+    },
+    {
+      label: 'Work & Flagship Systems',
+      path: '/work',
+      active: currentRoute.page === 'work-index' || currentRoute.page === 'case-study'
     },
     {
       label: 'Cybersecurity Lab',
       path: '/cybersecurity-lab',
       active: currentRoute.page === 'cybersecurity-lab'
+    },
+    { label: 'About Raihan Patel', path: '/about', active: currentRoute.page === 'about' },
+    {
+      label: 'Experience Timeline',
+      path: '/experience',
+      active: currentRoute.page === 'experience'
+    },
+    {
+      label: 'Writing & Technical Essays',
+      path: '/writing',
+      active: currentRoute.page === 'insights'
+    },
+    {
+      label: 'Direct Contact',
+      path: '/contact',
+      active: currentRoute.page === 'hire'
     }
   ];
 
@@ -86,14 +91,14 @@ export const Header: React.FC<HeaderProps> = ({ currentRoute, onNavigate }) => {
   };
 
   return (
-    <header className="no-print sticky top-0 z-40 border-b border-[#E2E8F0] bg-white/95 backdrop-blur-md">
+    <header className="no-print sticky top-0 z-40 border-b border-white/10 bg-[#050914]/95 text-white backdrop-blur-md">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between gap-8">
           {/* Zone 1: Single-line Brand Wordmark (HOME) */}
           <a
             href="/"
             onClick={(e) => handleNav(e, '/')}
-            className="inline-flex items-center gap-3 text-base sm:text-lg font-bold tracking-tight text-[#0F172A] hover:text-[#1D4ED8] transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-3 text-base sm:text-lg font-bold tracking-tight text-white hover:text-[#38BDF8] transition-colors whitespace-nowrap shrink-0"
           >
             <RpMonogram size={30} />
             <span>Raihan Patel</span>
@@ -102,7 +107,7 @@ export const Header: React.FC<HeaderProps> = ({ currentRoute, onNavigate }) => {
           {/* Zone 2: Focused single-line text navigation links */}
           <nav
             aria-label="Primary navigation"
-            className="hidden md:flex items-center gap-10 text-sm font-medium"
+            className="hidden md:flex items-center gap-9 text-sm font-medium"
           >
             {primaryDesktopLinks.map((item) => (
               <a
@@ -112,8 +117,8 @@ export const Header: React.FC<HeaderProps> = ({ currentRoute, onNavigate }) => {
                 aria-current={item.active ? 'page' : undefined}
                 className={`py-5 border-b-2 transition-colors whitespace-nowrap shrink-0 ${
                   item.active
-                    ? 'text-[#0F172A] font-semibold border-[#1D4ED8]'
-                    : 'text-[#475569] border-transparent hover:text-[#0F172A]'
+                    ? 'text-white font-semibold border-[#E5A93C]'
+                    : 'text-slate-300 border-transparent hover:text-white'
                 }`}
               >
                 {item.label}
@@ -126,7 +131,7 @@ export const Header: React.FC<HeaderProps> = ({ currentRoute, onNavigate }) => {
             <a
               href="/contact"
               onClick={(e) => handleNav(e, '/contact')}
-              className="btn-primary text-xs sm:text-sm px-4 py-2 min-h-[40px]"
+              className="inline-flex items-center justify-center min-h-[38px] px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-[#F5C156] border border-[#E5A93C]/80 bg-[#E5A93C]/10 hover:bg-[#E5A93C] hover:text-[#050914] transition-colors whitespace-nowrap shrink-0"
             >
               Contact
             </a>
@@ -135,7 +140,7 @@ export const Header: React.FC<HeaderProps> = ({ currentRoute, onNavigate }) => {
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-directory-drawer"
-              className="md:hidden btn-secondary text-xs px-3 py-2 min-h-[40px]"
+              className="md:hidden inline-flex items-center justify-center min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 border border-white/20 bg-white/5 hover:bg-white/10 transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               {mobileMenuOpen ? 'Close' : 'Menu'}
             </button>
@@ -147,7 +152,7 @@ export const Header: React.FC<HeaderProps> = ({ currentRoute, onNavigate }) => {
           <nav
             id="mobile-directory-drawer"
             aria-label="Site destinations"
-            className="md:hidden border-t border-[#E2E8F0] py-4 bg-white"
+            className="md:hidden border-t border-white/10 py-4 bg-[#050914]"
           >
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {mobileDestinations.map((route) => (
@@ -157,8 +162,8 @@ export const Header: React.FC<HeaderProps> = ({ currentRoute, onNavigate }) => {
                   onClick={(e) => handleNav(e, route.path)}
                   className={`px-3.5 py-2.5 text-sm font-medium rounded-lg border transition-colors whitespace-nowrap truncate ${
                     route.active
-                      ? 'bg-[#0F172A] text-white border-[#0F172A]'
-                      : 'bg-[#F8FAFC] text-[#0F172A] border-[#E2E8F0] hover:border-[#0F172A]'
+                      ? 'bg-[#E5A93C] text-[#050914] font-semibold border-[#E5A93C]'
+                      : 'bg-[#0B1326] text-slate-200 border-white/10 hover:border-[#38BDF8]'
                   }`}
                 >
                   {route.label}

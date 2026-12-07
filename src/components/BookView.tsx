@@ -448,65 +448,66 @@ export const BookView: React.FC<BookViewProps> = ({
 
   return (
     <div className="bg-[#F8FAFC] text-[#0F172A]">
-      {/* 1. AI LIBRARY & BOOK MASTHEAD (Stripe Press Style Light-Mode Header) */}
-      <section className="bg-[#F8FAFC] text-[#0F172A] border-b border-[#E2E8F0]">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            <div className="lg:col-span-7">
-              <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#475569]">
-                05 · Publishing &amp; Interactive AI Library · {edition.editionLine}
+      {/* 1. AI LIBRARY & BOOK MASTHEAD (Cohesive Midnight-Sapphire & Gold Publication Header) */}
+      <section className="bg-[#050914] text-white border-b border-white/10">
+        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <div className="lg:col-span-7 space-y-4">
+              <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[#F5C156]">
+                Featured Publication · {edition.editionLine}
               </p>
 
-              <h1 className="mt-3 font-serif text-3xl sm:text-5xl font-semibold text-[#0F172A] tracking-tight">
-                {edition.title}
+              <h1 className="font-serif text-3xl sm:text-5xl font-bold text-white tracking-tight leading-tight">
+                The Foundations of Modern <span className="text-[#38BDF8]">AI</span>
               </h1>
-              <p className="mt-2 text-lg sm:text-xl text-[#1D4ED8] font-semibold">
+              <p className="font-serif text-lg sm:text-2xl text-slate-100">
                 {edition.subtitle}
               </p>
-              <p className="mt-2 font-mono text-xs text-[#475569]">
+              <p className="font-mono text-xs text-slate-300">
                 Author: {edition.author} · {edition.pageCountLabel} · Verified {edition.checkedDate}
               </p>
 
-              <p className="mt-4 text-sm sm:text-base text-[#334155] leading-relaxed max-w-3xl">
+              <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
                 {edition.availabilityDisclosure}
               </p>
 
               {/* Primary Book & PDF Controls */}
-              <div className="mt-6 flex flex-wrap items-center gap-3">
+              <div className="pt-3 flex flex-wrap items-center gap-3">
                 <a
                   href={edition.pdfUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn-primary text-sm"
+                  className="btn-gold-launch text-sm"
                 >
                   Open Complete Book PDF ({edition.fileSizeLabel}) ↗
                 </a>
                 <a
                   href={edition.pdfUrl}
                   download="The-Foundations-of-Modern-AI-Raihan-Patel-Dec-2026.pdf"
-                  className="btn-secondary text-sm"
+                  className="inline-flex items-center justify-center min-h-[46px] px-4 py-2 rounded-full text-xs sm:text-sm font-semibold text-white border border-white/25 bg-white/5 hover:bg-white/15 transition-colors whitespace-nowrap shrink-0"
                 >
                   Download PDF for Offline Reading
                 </a>
                 <button
                   type="button"
                   onClick={() => setLibraryMode('python-labs')}
-                  className="btn-secondary text-sm"
+                  className="inline-flex items-center justify-center min-h-[46px] px-4 py-2 rounded-full text-xs sm:text-sm font-semibold text-[#38BDF8] border border-[#38BDF8]/40 bg-[#38BDF8]/10 hover:bg-[#38BDF8] hover:text-[#050914] transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 >
                   Run Interactive Python 3.12 Labs
                 </button>
               </div>
             </div>
 
-            {/* Sunlit Book Monograph Photography + Three Reader Routes */}
-            <aside className="lg:col-span-5 rounded-[8px] bg-white border border-[#E2E8F0] p-5 space-y-4 shadow-xs">
-              <div className="relative h-44 overflow-hidden rounded-[6px] border border-[#E2E8F0] bg-[#F8FAFC]">
+            {/* Cover Artwork + Three Reader Routes */}
+            <aside className="lg:col-span-5 rounded-2xl bg-[#0A1224] border border-white/15 p-5 space-y-4 shadow-2xl">
+              <div className="relative h-44 overflow-hidden rounded-xl border border-[#38BDF8]/30 bg-[#050914]">
                 <img
-                  src={brandVisualAssets.bookMonograph}
-                  alt="Sunlit hardcover technical monograph The Foundations of Modern AI resting on a travertine table"
+                  src={brandVisualAssets.bookCoverArt}
+                  alt="The Foundations of Modern AI architectural cover artwork showing an ascending golden and cyan pathway"
+                  referrerPolicy="no-referrer"
                   className="w-full h-full object-cover object-center"
                 />
-                <span className="absolute bottom-2.5 left-3 rounded-[4px] bg-white/95 border border-[#E2E8F0] px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#1D4ED8]">
+                <span className="absolute bottom-2.5 left-3 rounded-md bg-[#050914]/90 border border-[#E5A93C]/50 px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#F5C156]">
                   Three Reader Routes · Page 10
                 </span>
               </div>
@@ -520,12 +521,12 @@ export const BookView: React.FC<BookViewProps> = ({
                       setActiveChapterId(route.recommendedChapters[0]);
                       setLibraryMode('reader');
                     }}
-                    className="w-full text-left p-3 rounded-[6px] border border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#1D4ED8] hover:bg-white transition-colors cursor-pointer"
+                    className="w-full text-left p-3 rounded-xl border border-white/10 bg-[#070D1B] hover:border-[#38BDF8] hover:bg-[#0E1930] transition-colors cursor-pointer"
                   >
-                    <p className="font-serif text-base font-semibold text-[#0F172A]">
+                    <p className="font-serif text-base font-semibold text-white">
                       {route.label}
                     </p>
-                    <p className="mt-0.5 text-xs text-[#475569] line-clamp-2">
+                    <p className="mt-0.5 text-xs text-slate-300 line-clamp-2">
                       {route.subtitle}
                     </p>
                   </button>
