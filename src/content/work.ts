@@ -872,12 +872,22 @@ export const insightsArticles: InsightArticle[] = [
 ];
 
 export const brandVisualAssets = {
+  // Genuine Extracted PDF Book Covers & Interior Spread (Zero HTML overlay defects)
+  genuineBookFrontCover: '/assets/books/genuine-book-cover-page1.jpg',
+  genuineBookRoutesSpread: '/assets/books/genuine-book-page10-routes.jpg',
+  genuineBookBackCover: '/assets/books/genuine-book-back-cover-page170.jpg',
   // Flagship 3D Book Cover & Launch Stage Assets
-  bookCoverArt: '/assets/images/book_cover_foundations_modern_ai_1796677433337.jpg',
+  bookCoverArt: '/assets/books/genuine-book-cover-page1.jpg',
+  bookCoverMonumentArt: '/assets/images/book_cover_foundations_modern_ai_1796677433337.jpg',
   bookLaunchReference: '/assets/aistudio/The_Foundations_of_Modern_AI_513520df.png',
   heroCinematicStage: '/assets/images/hero_cinematic_pedestal_stage_1796677435503.jpg',
   postforgeFlagshipStage: '/assets/images/postforge_flagship_product_stage_1796677436429.jpg',
   cyberDefensiveArchitecture: '/assets/images/cybersecurity_defensive_architecture_1796677437337.jpg',
+  // Bespoke Phase 2 Destination Page & Editorial Essay Visuals
+  aboutBrandMonolith: '/assets/images/about_manchester_brand_monolith_1796679437244.jpg',
+  experienceGlobalJourney: '/assets/images/experience_global_engineering_journey_1796679439577.jpg',
+  writingVerificationLines: '/assets/images/writing_essay_verification_lines_1796679440304.jpg',
+  writingNetworkContainers: '/assets/images/writing_essay_network_containers_1796679441285.jpg',
   // 1. Distinctive hero artwork for personal brand
   heroSculpture: '/assets/images/hero_personal_brand_sculpture_1796676183299.jpg',
   // 2. Original visual identity and supporting graphic system
@@ -897,6 +907,29 @@ export const brandVisualAssets = {
   cyberNetwork: '/assets/images/cybersecurity_defensive_architecture_1796677437337.jpg',
   cloudFullstack: '/assets/images/rapid_fullstack_cloud_architecture_1796665356944.jpg',
   cyberRackHardware: '/assets/images/cybersecurity_defensive_soc_hardware_1796665356029.jpg'
+};
+
+export const insightVisualMap: Record<string, { image: string; caption: string; issueNumber: string }> = {
+  'three-signals-in-automated-publishing': {
+    image: '/assets/images/postforge_flagship_product_stage_1796677436429.jpg',
+    caption: 'Fig. E1 — Queue State, HTTP Response Logs & Rendered Output as Separate Checkpoints',
+    issueNumber: 'Essay No. 01 · Software Engineering'
+  },
+  'checking-notices-line-by-line': {
+    image: '/assets/images/writing_essay_verification_lines_1796679440304.jpg',
+    caption: 'Fig. E2 — Line-Numbered Source Verification (L1–L7) for Catching Omitted Exceptions',
+    issueNumber: 'Essay No. 02 · AI Verification'
+  },
+  'packet-tracer-to-docker-fault-isolation': {
+    image: '/assets/images/writing_essay_network_containers_1796679441285.jpg',
+    caption: 'Fig. E3 — Layered Boundary Isolation from Router VTY Lines to Containerised PostgreSQL',
+    issueNumber: 'Essay No. 03 · Cybersecurity & Systems'
+  },
+  'six-python-labs-without-external-libraries': {
+    image: '/assets/images/foundations_modern_ai_monograph_1796665356502.jpg',
+    caption: 'Fig. E4 — Standard-Library Python 3.12.8 Verification Without Black-Box Dependencies',
+    issueNumber: 'Essay No. 04 · Technical Authorship'
+  }
 };
 
 export const projectVisualMap: Record<string, { image: string; caption: string; medium: string }> = {

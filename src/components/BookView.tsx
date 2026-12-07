@@ -447,32 +447,105 @@ export const BookView: React.FC<BookViewProps> = ({
   );
 
   return (
-    <div className="bg-[#F8FAFC] text-[#0F172A]">
-      {/* 1. AI LIBRARY & BOOK MASTHEAD (Cohesive Midnight-Sapphire & Gold Publication Header) */}
-      <section className="bg-[#050914] text-white border-b border-white/10">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            <div className="lg:col-span-7 space-y-4">
-              <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[#F5C156]">
-                Featured Publication · {edition.editionLine}
-              </p>
+    <div className="bg-[#FAF8F5] text-[#0F172A]">
+      {/* 1. DIGITAL PUBLISHER MONOGRAPH EXHIBITION MASTHEAD */}
+      <section className="relative overflow-hidden bg-[#050914] text-white border-b border-white/10">
+        {/* Subtle studio radial illumination */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 overflow-hidden"
+        >
+          <div className="absolute -top-24 left-1/3 w-[880px] h-[420px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(56,189,248,0.14)_0%,rgba(229,169,60,0.08)_45%,transparent_75%)]" />
+        </div>
 
-              <h1 className="font-serif text-3xl sm:text-5xl font-bold text-white tracking-tight leading-tight">
-                The Foundations of Modern <span className="text-[#38BDF8]">AI</span>
-              </h1>
-              <p className="font-serif text-lg sm:text-2xl text-slate-100">
-                {edition.subtitle}
-              </p>
-              <p className="font-mono text-xs text-slate-300">
-                Author: {edition.author} · {edition.pageCountLabel} · Verified {edition.checkedDate}
-              </p>
+        <div className="relative z-10 mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+          {/* Publisher Imprint & Edition Ribbon */}
+          <div className="mb-8 pb-4 border-b border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs font-mono text-slate-300">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+              <span className="font-semibold text-[#F5C156] uppercase tracking-widest">
+                DIGITAL PUBLISHING EDITION
+              </span>
+              <span aria-hidden="true" className="text-white/25">·</span>
+              <span>{edition.editionLine}</span>
+              <span aria-hidden="true" className="text-white/25">·</span>
+              <span className="text-[#38BDF8]">157 Book Pages (170 PDF Pages)</span>
+            </div>
+            <div className="flex items-center gap-3">
+              <span>Author: <strong className="text-white">{edition.author}</strong></span>
+              <span aria-hidden="true" className="text-white/25">·</span>
+              <span>Manchester, UK</span>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            {/* Left Column (7 cols): Publication Typography, Synopsis & Primary Actions */}
+            <div className="lg:col-span-7 space-y-6">
+              <div className="space-y-3">
+                <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[#F5C156]">
+                  A Practical Guide to Using and Understanding AI
+                </p>
+                <h1 className="font-serif text-4xl sm:text-5xl lg:text-[3.5rem] font-bold text-white tracking-tight leading-[1.06]">
+                  The Foundations of Modern <span className="text-[#38BDF8]">AI</span>
+                </h1>
+                <p className="font-serif text-xl sm:text-2xl text-slate-100 leading-snug">
+                  Use AI with judgement. Understand the ideas behind it.
+                </p>
+              </div>
 
               <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
                 {edition.availabilityDisclosure}
               </p>
 
+              {/* Publication Colophon Specification Grid */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 pb-2 border-y border-white/10 text-left">
+                <div>
+                  <span className="block font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                    Pagination
+                  </span>
+                  <span className="mt-0.5 block font-serif text-base font-bold text-white">
+                    157 Book Pages
+                  </span>
+                  <span className="block font-mono text-[11px] text-[#38BDF8]">
+                    170 Complete PDF Pages
+                  </span>
+                </div>
+                <div>
+                  <span className="block font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                    Literature Base
+                  </span>
+                  <span className="mt-0.5 block font-serif text-base font-bold text-white">
+                    27 Research Works
+                  </span>
+                  <span className="block font-mono text-[11px] text-[#F5C156]">
+                    Plain-English Synthesis
+                  </span>
+                </div>
+                <div>
+                  <span className="block font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                    Executable Labs
+                  </span>
+                  <span className="mt-0.5 block font-serif text-base font-bold text-white">
+                    6 Python 3.12 Labs
+                  </span>
+                  <span className="block font-mono text-[11px] text-[#38BDF8]">
+                    Standard Library Only
+                  </span>
+                </div>
+                <div>
+                  <span className="block font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                    Checking Method
+                  </span>
+                  <span className="mt-0.5 block font-serif text-base font-bold text-white">
+                    Lines L1–L7
+                  </span>
+                  <span className="block font-mono text-[11px] text-[#F5C156]">
+                    12-Week Study Plan
+                  </span>
+                </div>
+              </div>
+
               {/* Primary Book & PDF Controls */}
-              <div className="pt-3 flex flex-wrap items-center gap-3">
+              <div className="pt-2 flex flex-wrap items-center gap-3">
                 <a
                   href={edition.pdfUrl}
                   target="_blank"
@@ -484,55 +557,101 @@ export const BookView: React.FC<BookViewProps> = ({
                 <a
                   href={edition.pdfUrl}
                   download="The-Foundations-of-Modern-AI-Raihan-Patel-Dec-2026.pdf"
-                  className="inline-flex items-center justify-center min-h-[46px] px-4 py-2 rounded-full text-xs sm:text-sm font-semibold text-white border border-white/25 bg-white/5 hover:bg-white/15 transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center justify-center min-h-[48px] px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-white border border-white/25 bg-white/5 hover:bg-white/15 transition-colors whitespace-nowrap shrink-0"
                 >
-                  Download PDF for Offline Reading
+                  Download PDF Edition
                 </a>
                 <button
                   type="button"
                   onClick={() => setLibraryMode('python-labs')}
-                  className="inline-flex items-center justify-center min-h-[46px] px-4 py-2 rounded-full text-xs sm:text-sm font-semibold text-[#38BDF8] border border-[#38BDF8]/40 bg-[#38BDF8]/10 hover:bg-[#38BDF8] hover:text-[#050914] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                  className="inline-flex items-center justify-center min-h-[48px] px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-[#38BDF8] border border-[#38BDF8]/45 bg-[#38BDF8]/10 hover:bg-[#38BDF8] hover:text-[#050914] transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 >
-                  Run Interactive Python 3.12 Labs
+                  Interactive Python 3.12 Labs
                 </button>
               </div>
             </div>
 
-            {/* Cover Artwork + Three Reader Routes */}
-            <aside className="lg:col-span-5 rounded-2xl bg-[#0A1224] border border-white/15 p-5 space-y-4 shadow-2xl">
-              <div className="relative h-44 overflow-hidden rounded-xl border border-[#38BDF8]/30 bg-[#050914]">
-                <img
-                  src={brandVisualAssets.bookCoverArt}
-                  alt="The Foundations of Modern AI architectural cover artwork showing an ascending golden and cyan pathway"
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover object-center"
-                />
-                <span className="absolute bottom-2.5 left-3 rounded-md bg-[#050914]/90 border border-[#E5A93C]/50 px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#F5C156]">
-                  Three Reader Routes · Page 10
+            {/* Right Column (5 cols): Genuine Front Cover (p. 1) & Back Cover (p. 170) Archival Plates */}
+            <aside className="lg:col-span-5 rounded-2xl bg-[#091224]/90 border border-white/15 p-5 sm:p-6 space-y-4 shadow-2xl">
+              <div className="flex items-center justify-between border-b border-white/10 pb-3">
+                <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#F5C156]">
+                  Genuine Edition Covers (PDF p. 1 &amp; p. 170)
+                </span>
+                <span className="font-mono text-[11px] text-[#38BDF8]">
+                  Dec 2026 Print Layout
                 </span>
               </div>
 
-              <div className="space-y-2">
-                {aiLibraryRoutes.map((route) => (
-                  <button
-                    key={route.id}
-                    type="button"
-                    onClick={() => {
-                      setActiveChapterId(route.recommendedChapters[0]);
-                      setLibraryMode('reader');
-                    }}
-                    className="w-full text-left p-3 rounded-xl border border-white/10 bg-[#070D1B] hover:border-[#38BDF8] hover:bg-[#0E1930] transition-colors cursor-pointer"
-                  >
-                    <p className="font-serif text-base font-semibold text-white">
-                      {route.label}
-                    </p>
-                    <p className="mt-0.5 text-xs text-slate-300 line-clamp-2">
-                      {route.subtitle}
-                    </p>
-                  </button>
-                ))}
+              <div className="grid grid-cols-2 gap-4 items-start">
+                <figure className="space-y-2">
+                  <div className="aspect-[1/1.414] w-full rounded-lg overflow-hidden border border-[#38BDF8]/50 bg-[#050914] shadow-lg">
+                    <img
+                      src={brandVisualAssets.genuineBookFrontCover}
+                      alt="Genuine front cover (Page 1) of The Foundations of Modern AI by Raihan Patel"
+                      className="h-full w-full object-cover object-center"
+                    />
+                  </div>
+                  <figcaption className="font-mono text-[11px] text-slate-300 text-center">
+                    Front Cover · Page 1
+                  </figcaption>
+                </figure>
+
+                <figure className="space-y-2">
+                  <div className="aspect-[1/1.414] w-full rounded-lg overflow-hidden border border-[#E5A93C]/50 bg-[#050914] shadow-lg">
+                    <img
+                      src={brandVisualAssets.genuineBookBackCover}
+                      alt="Genuine back cover (Page 170) of The Foundations of Modern AI: Understand, Try, Check, Repeat"
+                      className="h-full w-full object-cover object-center"
+                    />
+                  </div>
+                  <figcaption className="font-mono text-[11px] text-slate-300 text-center">
+                    Back Cover · Page 170
+                  </figcaption>
+                </figure>
               </div>
             </aside>
+          </div>
+
+          {/* Three Progressive Reader Routes Bar (From Page 10 of the Book) */}
+          <div className="mt-10 pt-8 border-t border-white/10">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[#38BDF8]">
+                Choose Your Reading Route (Page 10)
+              </span>
+              <span className="font-mono text-xs text-slate-400">
+                Select any route to open its starting chapter in the digital reader below
+              </span>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {aiLibraryRoutes.map((route, idx) => (
+                <button
+                  key={route.id}
+                  type="button"
+                  onClick={() => {
+                    setActiveChapterId(route.recommendedChapters[0]);
+                    setLibraryMode('reader');
+                  }}
+                  className="group text-left p-4 sm:p-5 rounded-xl border border-white/15 bg-[#091224]/80 hover:border-[#E5A93C] hover:bg-[#0D1A33] transition-colors cursor-pointer flex flex-col justify-between gap-3"
+                >
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between font-mono text-xs">
+                      <span className="text-[#F5C156] font-semibold">
+                        ROUTE 0{idx + 1}
+                      </span>
+                      <span className="text-[#38BDF8] group-hover:translate-x-0.5 transition-transform">
+                        Start Reading →
+                      </span>
+                    </div>
+                    <h2 className="font-serif text-lg font-bold text-white">
+                      {route.label}
+                    </h2>
+                    <p className="text-xs text-slate-300 leading-relaxed">
+                      {route.subtitle}
+                    </p>
+                  </div>
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </section>

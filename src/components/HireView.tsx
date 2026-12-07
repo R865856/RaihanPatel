@@ -63,84 +63,118 @@ export const HireView: React.FC<HireViewProps> = ({ prefillRole, onNavigate }) =
   };
 
   return (
-    <div className="bg-[#F8FAFC] text-[#0F172A]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
-        {/* Page Header */}
-        <section aria-labelledby="hire-heading" className="pb-10 border-b border-[#E2E8F0]">
-          <div className="bg-white text-[#0F172A] border border-[#E2E8F0] p-6 sm:p-8 shadow-sm">
-            <p className="font-mono text-xs font-semibold uppercase tracking-[0.15em] text-[#475569]">
-              10 · Direct Contact, Collaboration &amp; Interview Route · Manchester, UK
-            </p>
-            <h1
-              id="hire-heading"
-              className="mt-2 font-serif font-semibold text-3xl sm:text-5xl text-[#0F172A] tracking-tight"
-            >
-              Contact Raihan or Invite to an Interview
-            </h1>
-            <p className="mt-3 text-base sm:text-lg text-[#475569] max-w-3xl leading-relaxed">
-              Whether you are inviting me to an interview, discussing PostForge AI or The Foundations of Modern AI, or exploring a technical collaboration, you can email me directly or prepare a structured draft below. No account or LinkedIn sign-in is required.
-            </p>
+    <div className="bg-[#FAF8F5] text-[#0F172A]">
+      {/* =====================================================================
+          ACT I: SIMPLE, SOPHISTICATED DIRECT CONTACT MASTHEAD
+          Cohesive Deep Midnight Navy, Warm Gold & Electric Azure Visual System
+         ===================================================================== */}
+      <section
+        aria-labelledby="hire-heading"
+        className="relative overflow-hidden bg-[#050914] text-white border-b border-white/10"
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 overflow-hidden"
+        >
+          <div className="absolute -top-24 left-1/3 w-[820px] h-[400px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(229,169,60,0.12)_0%,rgba(56,189,248,0.10)_45%,transparent_75%)]" />
+        </div>
+
+        <div className="relative z-10 mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+          <div className="mb-8 pb-4 border-b border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs font-mono text-slate-300">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="text-[#F5C156] font-semibold uppercase tracking-widest">
+                DIRECT CONTACT STUDIO · MANCHESTER, UK
+              </span>
+              <span aria-hidden="true" className="text-white/25">·</span>
+              <span>Available {profileData.availability.days}</span>
+            </div>
+            <span className="text-[#38BDF8]">
+              Zero Account Login Required · Direct Email Response
+            </span>
           </div>
 
-          {/* Direct Email Bar: Visible text email + "Copy email" button + "Email Raihan" link */}
-          <div className="mt-7 bg-white border border-[#E2E8F0] rounded-xl p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-5 shadow-2xs">
-            <div>
-              <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[#1D4ED8]">
-                Approved Direct Contact Email
-              </p>
-              <p
-                id="visible-contact-email"
-                className="mt-1 font-mono font-bold text-xl sm:text-2xl text-[#0F172A] select-all"
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <div className="lg:col-span-7 space-y-5">
+              <h1
+                id="hire-heading"
+                className="font-serif text-4xl sm:text-5xl lg:text-[3.5rem] font-bold text-white tracking-tight leading-[1.06]"
               >
-                {profileData.approvedEmail}
-              </p>
-              <p className="mt-1 text-sm text-[#475569]">
-                Based in {profileData.location} · Confirmed availability:{' '}
-                <strong className="text-[#0F172A]">{profileData.availability.days}</strong>
+                Start a Direct <span className="text-[#38BDF8]">Conversation</span>.
+              </h1>
+              <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl">
+                Whether you are inviting me to an interview for a cybersecurity, software, or IT engineering role, discussing <em>PostForge AI</em>, or inquiring about <em>The Foundations of Modern AI</em>, you can reach me directly in one click.
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={handleCopyEmail}
-                className="btn-secondary text-sm py-2.5 px-4"
-              >
-                {emailCopied ? 'Copied patelraihan06@gmail.com' : 'Copy email'}
-              </button>
-              <a
-                href={`mailto:${profileData.approvedEmail}?subject=${encodeURIComponent(
-                  'Interview invitation for Raihan Patel'
-                )}`}
-                className="btn-primary text-sm py-2.5 px-5"
-              >
-                Email Raihan
-              </a>
+            {/* Effortless Direct Email Card */}
+            <div className="lg:col-span-5 rounded-3xl bg-[#091224] border border-white/15 p-6 sm:p-8 space-y-5 shadow-2xl">
+              <div>
+                <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[#F5C156]">
+                  Approved Direct Email
+                </p>
+                <p
+                  id="visible-contact-email"
+                  className="mt-2 font-mono font-bold text-xl sm:text-2xl text-white select-all break-all"
+                >
+                  {profileData.approvedEmail}
+                </p>
+                <p className="mt-2 text-xs font-mono text-slate-300">
+                  Location: {profileData.location} · Confirmed Days:{' '}
+                  <strong className="text-[#38BDF8]">{profileData.availability.days}</strong>
+                </p>
+              </div>
+
+              <div className="pt-2 flex flex-wrap items-center gap-3">
+                <a
+                  href={`mailto:${profileData.approvedEmail}?subject=${encodeURIComponent(
+                    'Interview invitation for Raihan Patel'
+                  )}`}
+                  className="btn-gold-launch text-xs sm:text-sm px-5 py-2.5 min-h-[46px]"
+                >
+                  Email Raihan Directly →
+                </a>
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  className="inline-flex items-center justify-center min-h-[46px] px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-white border border-white/25 bg-white/5 hover:bg-white/15 transition-colors cursor-pointer"
+                >
+                  {emailCopied ? '✓ Copied Email' : 'Copy Email'}
+                </button>
+              </div>
             </div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* Main Two-Column Spread */}
-        <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          {/* Left Column: Optional Interview Draft Prefill Builder */}
+      {/* =====================================================================
+          ACT II: CLEAN TWO-COLUMN INTERVIEW & COLLABORATION WORKSPACE
+         ===================================================================== */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-18">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+          {/* Left Column (7 cols): Optional Structured Interview Draft Builder */}
           <section
             aria-labelledby="prefill-builder-heading"
-            className="lg:col-span-7 bg-white border border-[#E2E8F0] p-6 sm:p-8 shadow-sm"
+            className="lg:col-span-7 rounded-3xl bg-white border border-[#E2E8F0] p-6 sm:p-10 shadow-xs"
           >
-            <div className="flex flex-wrap items-baseline justify-between gap-2 pb-4 border-b border-[#E2E8F0]">
-              <h2
-                id="prefill-builder-heading"
-                className="font-serif font-semibold text-2xl text-[#0F172A]"
-              >
-                Prepare an Interview Email Draft (Optional)
-              </h2>
+            <div className="flex flex-wrap items-baseline justify-between gap-2 pb-5 border-b border-[#E2E8F0]">
+              <div>
+                <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[#1D4ED8]">
+                  Optional Interview &amp; Role Prefill Studio
+                </p>
+                <h2
+                  id="prefill-builder-heading"
+                  className="mt-1 font-serif font-bold text-2xl sm:text-3xl text-[#0F172A]"
+                >
+                  Prepare a Structured Email Draft
+                </h2>
+              </div>
               <span className="font-mono text-xs text-[#475569]">
-                Opens in your mail client or copies to clipboard
+                Opens in your mail app or copies to clipboard
               </span>
             </div>
 
-            <p className="mt-3 text-sm text-[#475569]">
-              Fill in any details you already know. These fields update your email draft below and open your local mail client when you click <strong className="text-[#0F172A]">Open email draft in mail app</strong>.
+            <p className="mt-4 text-sm text-[#475569] leading-relaxed">
+              Fill in any role details you already have—or select one of the preferred roles on the right to prefill. Your email draft updates live below.
             </p>
 
             <form
@@ -155,9 +189,9 @@ export const HireView: React.FC<HireViewProps> = ({ prefillRole, onNavigate }) =
                 <div>
                   <label
                     htmlFor="hire-role-title"
-                    className="block text-sm font-medium text-[#0F172A]"
+                    className="block font-mono text-xs font-semibold uppercase tracking-wider text-[#0F172A]"
                   >
-                    1. Role title
+                    1. Role Title
                   </label>
                   <input
                     id="hire-role-title"
@@ -166,17 +200,17 @@ export const HireView: React.FC<HireViewProps> = ({ prefillRole, onNavigate }) =
                     onChange={(e) =>
                       setFields((prev) => ({ ...prev, roleTitle: e.target.value }))
                     }
-                    placeholder="e.g. IT Support Analyst / Junior SOC Analyst"
-                    className="mt-1.5 w-full min-h-[44px] px-3.5 py-2 bg-[#F8FAFC] border border-[#CBD5E1] text-[#0F172A] text-sm focus:outline-none focus:border-[#1D4ED8]"
+                    placeholder="e.g. Junior SOC Analyst / IT Support Analyst"
+                    className="mt-1.5 w-full min-h-[44px] rounded-xl px-3.5 py-2 bg-[#F8FAFC] border border-[#CBD5E1] text-[#0F172A] text-sm focus:outline-none focus:border-[#1D4ED8]"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="hire-company"
-                    className="block text-sm font-medium text-[#0F172A]"
+                    className="block font-mono text-xs font-semibold uppercase tracking-wider text-[#0F172A]"
                   >
-                    2. Company
+                    2. Organisation / Company
                   </label>
                   <input
                     id="hire-company"
@@ -186,7 +220,7 @@ export const HireView: React.FC<HireViewProps> = ({ prefillRole, onNavigate }) =
                       setFields((prev) => ({ ...prev, company: e.target.value }))
                     }
                     placeholder="e.g. Acme Technology Ltd"
-                    className="mt-1.5 w-full min-h-[44px] px-3.5 py-2 bg-[#F8FAFC] border border-[#CBD5E1] text-[#0F172A] text-sm focus:outline-none focus:border-[#1D4ED8]"
+                    className="mt-1.5 w-full min-h-[44px] rounded-xl px-3.5 py-2 bg-[#F8FAFC] border border-[#CBD5E1] text-[#0F172A] text-sm focus:outline-none focus:border-[#1D4ED8]"
                   />
                 </div>
               </div>
@@ -195,9 +229,9 @@ export const HireView: React.FC<HireViewProps> = ({ prefillRole, onNavigate }) =
                 <div>
                   <label
                     htmlFor="hire-location"
-                    className="block text-sm font-medium text-[#0F172A]"
+                    className="block font-mono text-xs font-semibold uppercase tracking-wider text-[#0F172A]"
                   >
-                    3. Location or remote arrangement
+                    3. Location or Hybrid Arrangement
                   </label>
                   <input
                     id="hire-location"
@@ -210,16 +244,16 @@ export const HireView: React.FC<HireViewProps> = ({ prefillRole, onNavigate }) =
                       }))
                     }
                     placeholder="e.g. Manchester city centre / Hybrid / Remote"
-                    className="mt-1.5 w-full min-h-[44px] px-3.5 py-2 bg-[#F8FAFC] border border-[#CBD5E1] text-[#0F172A] text-sm focus:outline-none focus:border-[#1D4ED8]"
+                    className="mt-1.5 w-full min-h-[44px] rounded-xl px-3.5 py-2 bg-[#F8FAFC] border border-[#CBD5E1] text-[#0F172A] text-sm focus:outline-none focus:border-[#1D4ED8]"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="hire-pattern"
-                    className="block text-sm font-medium text-[#0F172A]"
+                    className="block font-mono text-xs font-semibold uppercase tracking-wider text-[#0F172A]"
                   >
-                    4. Working pattern
+                    4. Working Pattern
                   </label>
                   <input
                     id="hire-pattern"
@@ -231,8 +265,8 @@ export const HireView: React.FC<HireViewProps> = ({ prefillRole, onNavigate }) =
                         workingPattern: e.target.value
                       }))
                     }
-                    placeholder="e.g. Wed–Sun / Full-time / Part-time / Apprenticeship"
-                    className="mt-1.5 w-full min-h-[44px] px-3.5 py-2 bg-[#F8FAFC] border border-[#CBD5E1] text-[#0F172A] text-sm focus:outline-none focus:border-[#1D4ED8]"
+                    placeholder="e.g. Wed–Sun / Full-time / Part-time"
+                    className="mt-1.5 w-full min-h-[44px] rounded-xl px-3.5 py-2 bg-[#F8FAFC] border border-[#CBD5E1] text-[#0F172A] text-sm focus:outline-none focus:border-[#1D4ED8]"
                   />
                 </div>
               </div>
@@ -240,9 +274,9 @@ export const HireView: React.FC<HireViewProps> = ({ prefillRole, onNavigate }) =
               <div>
                 <label
                   htmlFor="hire-times"
-                  className="block text-sm font-medium text-[#0F172A]"
+                  className="block font-mono text-xs font-semibold uppercase tracking-wider text-[#0F172A]"
                 >
-                  5. Suggested interview times
+                  5. Suggested Interview Window
                 </label>
                 <input
                   id="hire-times"
@@ -255,7 +289,7 @@ export const HireView: React.FC<HireViewProps> = ({ prefillRole, onNavigate }) =
                     }))
                   }
                   placeholder="e.g. Thursday or Friday afternoon next week (Microsoft Teams or in person)"
-                  className="mt-1.5 w-full min-h-[44px] px-3.5 py-2 bg-[#F8FAFC] border border-[#CBD5E1] text-[#0F172A] text-sm focus:outline-none focus:border-[#1D4ED8]"
+                  className="mt-1.5 w-full min-h-[44px] rounded-xl px-3.5 py-2 bg-[#F8FAFC] border border-[#CBD5E1] text-[#0F172A] text-sm focus:outline-none focus:border-[#1D4ED8]"
                 />
               </div>
 
@@ -263,14 +297,14 @@ export const HireView: React.FC<HireViewProps> = ({ prefillRole, onNavigate }) =
               <div className="pt-4 border-t border-[#E2E8F0]">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#1D4ED8]">
-                    Email Draft Preview
+                    Live Email Draft Preview
                   </span>
                   <span className="text-xs font-mono text-[#475569]">
                     To: {profileData.approvedEmail}
                   </span>
                 </div>
 
-                <div className="mt-2 p-4 bg-[#F8FAFC] border border-[#E2E8F0] font-mono text-xs sm:text-sm text-[#0F172A] whitespace-pre-wrap leading-relaxed">
+                <div className="mt-2 rounded-2xl p-4 sm:p-5 bg-[#F8FAFC] border border-[#E2E8F0] font-mono text-xs sm:text-sm text-[#0F172A] whitespace-pre-wrap leading-relaxed">
                   <div className="pb-2 mb-2 border-b border-[#E2E8F0] font-semibold text-[#1D4ED8]">
                     Subject: {subjectLine}
                   </div>
@@ -285,91 +319,78 @@ export const HireView: React.FC<HireViewProps> = ({ prefillRole, onNavigate }) =
                   onClick={() => setDraftOpenedNotice(true)}
                   className="btn-primary text-sm"
                 >
-                  Open email draft in mail app
+                  Open Email Draft in Mail App
                 </a>
                 <button
                   type="button"
                   onClick={handleCopyDraft}
                   className="btn-secondary text-sm"
                 >
-                  {draftCopied ? 'Copied full email draft' : 'Copy prepared email text'}
+                  {draftCopied ? '✓ Copied Full Email Draft' : 'Copy Prepared Email Text'}
                 </button>
               </div>
 
               {draftOpenedNotice && (
                 <p
                   role="status"
-                  className="text-xs text-[#475569] bg-[#F8FAFC] p-3 border border-[#475569]/40"
+                  className="rounded-xl text-xs text-[#475569] bg-[#F8FAFC] p-3.5 border border-[#CBD5E1]"
                 >
-                  <strong className="text-[#0F172A]">Note:</strong> Clicking &ldquo;Open email draft&rdquo; prepares a draft in your email application—please review and press send inside your mail client, or copy the text above to send from webmail.
+                  <strong className="text-[#0F172A]">Note:</strong> Clicking &ldquo;Open Email Draft&rdquo; prepares a draft in your default mail client—review and press send there, or copy the text above to paste into webmail.
                 </p>
               )}
             </form>
           </section>
 
-          {/* Right Column: The Checking Margin */}
+          {/* Right Column (5 cols): Availability, Roles & Quick CV Access */}
           <aside
             aria-label="Availability, location and preferred roles"
             className="lg:col-span-5 space-y-6"
           >
-            {/* Availability & Timetable Review Card */}
-            <div className="bg-white border border-[#E2E8F0] p-6 shadow-sm">
-              <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[#1D4ED8]">
-                Location &amp; Confirmed Availability
-              </p>
-              <h2 className="mt-2 font-serif font-semibold text-2xl text-[#0F172A]">
-                {profileData.location}
-              </h2>
+            {/* Availability & Timetable Card */}
+            <div className="rounded-3xl bg-[#050914] text-white border border-[#1E293B] p-6 sm:p-8 shadow-xl space-y-4">
+              <div>
+                <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[#F5C156]">
+                  Location &amp; Confirmed Availability
+                </p>
+                <h2 className="mt-1.5 font-serif font-bold text-2xl text-white">
+                  {profileData.location}
+                </h2>
+              </div>
 
-              <dl className="mt-4 space-y-3 text-sm text-[#0F172A]">
-                <div>
-                  <dt className="font-mono text-xs uppercase tracking-wider text-[#475569]">
+              <dl className="space-y-3.5 text-sm">
+                <div className="pt-3 border-t border-white/10">
+                  <dt className="font-mono text-xs uppercase tracking-wider text-slate-400">
                     Confirmed Available Days
                   </dt>
-                  <dd className="mt-0.5 font-semibold text-lg text-[#0F172A]">
+                  <dd className="mt-1 font-serif font-bold text-xl text-[#38BDF8]">
                     {profileData.availability.days}
                   </dd>
-                  {profileData.availability.hoursPublished ? (
-                    <dd className="text-xs text-[#475569]">
-                      Confirmed hours: {profileData.availability.hours}
-                    </dd>
-                  ) : (
-                    <dd className="text-xs text-[#475569]">
-                      Weekly hours and exact shift patterns are discussed directly at interview to match your team’s rota.
-                    </dd>
-                  )}
-                </div>
-
-                <div className="pt-3 border-t border-[#E2E8F0]">
-                  <dt className="font-mono text-xs uppercase tracking-wider text-[#475569]">
-                    Working Arrangement
-                  </dt>
-                  <dd className="mt-0.5 text-sm text-[#475569]">
+                  <dd className="mt-1 text-xs text-slate-300">
                     {profileData.availability.workingPatternNote}
                   </dd>
                 </div>
 
-                <div className="pt-3 border-t border-[#E2E8F0]">
-                  <dt className="font-mono text-xs uppercase tracking-wider text-[#475569]">
+                <div className="pt-3 border-t border-white/10">
+                  <dt className="font-mono text-xs uppercase tracking-wider text-slate-400">
                     Right to Work
                   </dt>
-                  <dd className="mt-0.5 text-sm text-[#475569]">
+                  <dd className="mt-1 text-xs text-slate-300">
                     {profileData.availability.rightToWorkSummary}
                   </dd>
                 </div>
 
-                <div className="pt-3 border-t border-[#E2E8F0]">
-                  <dt className="font-mono text-xs uppercase tracking-wider text-[#475569]">
-                    Timetable Verification &amp; Review Date
+                <div className="pt-3 border-t border-white/10">
+                  <dt className="font-mono text-xs uppercase tracking-wider text-slate-400">
+                    Timetable Verification
                   </dt>
-                  <dd className="mt-0.5 text-xs text-[#475569]">
-                    Last confirmed: <strong className="text-[#0F172A]">{profileData.availability.lastConfirmedDate}</strong> · Next scheduled review:{' '}
-                    <strong className="font-mono text-[#1D4ED8]">
+                  <dd className="mt-1 text-xs text-slate-300">
+                    Last confirmed: <strong className="text-white">{profileData.availability.lastConfirmedDate}</strong> · Next review:{' '}
+                    <strong className="font-mono text-[#F5C156]">
                       {profileData.availability.reviewByDisplay}
                     </strong>
                     {reviewDue && (
-                      <span className="block mt-1 text-[#475569] font-semibold">
-                        Note: Term-time timetable review date reached—please confirm current weekly days by email.
+                      <span className="block mt-1 text-[#F5C156]">
+                        Term-time timetable review date reached—confirm current weekly days by email.
                       </span>
                     )}
                   </dd>
@@ -377,56 +398,54 @@ export const HireView: React.FC<HireViewProps> = ({ prefillRole, onNavigate }) =
               </dl>
             </div>
 
-            {/* Preferred Roles */}
-            <div className="bg-white border border-[#E2E8F0] p-6 shadow-sm">
-              <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-[#475569]">
-                Preferred Roles (2026–2031)
+            {/* Preferred Roles with One-Click Prefill */}
+            <div className="rounded-3xl bg-white border border-[#E2E8F0] p-6 sm:p-8 shadow-xs">
+              <h2 className="font-mono text-xs font-semibold uppercase tracking-widest text-[#1D4ED8]">
+                Target Engineering &amp; Security Roles
               </h2>
-              <ul className="mt-3 space-y-2.5 text-sm text-[#0F172A]">
+              <p className="mt-1 text-xs text-[#64748B]">
+                Click “Prefill” on any role to populate the interview draft builder:
+              </p>
+              <ul className="mt-4 divide-y divide-[#E2E8F0] text-sm text-[#0F172A]">
                 {profileData.preferredRoles.map((role) => (
-                  <li key={role} className="flex items-start justify-between gap-3">
-                    <div className="flex items-start gap-2.5">
-                      <span
-                        className="w-1.5 h-1.5 bg-[#1D4ED8] mt-2 shrink-0"
-                        aria-hidden="true"
-                      />
-                      <span>{role}</span>
-                    </div>
+                  <li key={role} className="py-2.5 first:pt-0 last:pb-0 flex items-center justify-between gap-3">
+                    <span className="font-medium">{role}</span>
                     <button
                       type="button"
                       onClick={() =>
                         setFields((prev) => ({ ...prev, roleTitle: role }))
                       }
-                      className="font-mono text-xs font-semibold text-[#1D4ED8] hover:underline shrink-0"
+                      className="font-mono text-xs font-semibold text-[#1D4ED8] hover:underline shrink-0 cursor-pointer"
                     >
-                      Prefill
+                      Prefill →
                     </button>
                   </li>
                 ))}
               </ul>
             </div>
 
-            {/* Quick CV & Evidence Shortcuts */}
-            <div className="bg-white border border-[#E2E8F0] p-6 shadow-sm">
-              <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-[#475569]">
-                Need a CV or Case Study First?
+            {/* Direct Shortcuts to CVs & Flagship Systems */}
+            <div className="rounded-3xl bg-white border border-[#E2E8F0] p-6 sm:p-8 shadow-xs space-y-3">
+              <h2 className="font-mono text-xs font-semibold uppercase tracking-widest text-[#1D4ED8]">
+                Role-Specific CVs &amp; Technical Dossiers
               </h2>
-              <div className="mt-3 space-y-3">
+              <div className="space-y-3 pt-1">
                 <CheckingEndpointLink
-                  label="Open the CV Centre (/cv)"
+                  label="Open Role-Specific CV Centre (/cv)"
                   href="/cv"
-                  metaNote="Role-specific HTML summaries, Live CV Studio editor, and A4 print layouts."
+                  metaNote="Tailored Cybersecurity, IT Support, and AI/Software CVs with A4 print layouts."
                   onNavigate={onNavigate}
                 />
                 <CheckingEndpointLink
-                  label="Inspect PostForge AI case study (/work/postforge-ai)"
-                  href="/work/postforge-ai"
-                  metaNote="Live GitHub REST API telemetry and repository commits."
+                  label="Inspect PostForge AI Case Study (/projects/postforge-ai)"
+                  href="/projects/postforge-ai"
+                  metaNote="Interactive 3-stage verification pipeline and live GitHub telemetry."
                   onNavigate={onNavigate}
                 />
                 <CheckingEndpointLink
-                  label="Browse Employer Routes (/for/it-support, /for/cybersecurity, /for/ai)"
-                  href="/for/it-support"
+                  label="Explore The Foundations of Modern AI (/ai-library)"
+                  href="/ai-library"
+                  metaNote="157-page monograph, 6 interactive Python 3.12.8 labs, and PDF download."
                   onNavigate={onNavigate}
                 />
               </div>
