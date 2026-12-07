@@ -872,11 +872,11 @@ export const insightsArticles: InsightArticle[] = [
 ];
 
 export const brandVisualAssets = {
-  heroArchitecture: '/src/assets/images/flagship_hero_enterprise_architecture_1796665353243.jpg',
-  postforgeSystem: '/src/assets/images/postforge_automation_system_render_1796665355445.jpg',
-  bookMonograph: '/src/assets/images/foundations_modern_ai_monograph_1796665356502.jpg',
-  cyberNetwork: '/src/assets/images/cybersecurity_defensive_soc_hardware_1796665356029.jpg',
-  cloudFullstack: '/src/assets/images/rapid_fullstack_cloud_architecture_1796665356944.jpg'
+  heroArchitecture: '/assets/images/flagship_hero_enterprise_architecture_1796665353243.jpg',
+  postforgeSystem: '/assets/images/postforge_automation_system_render_1796665355445.jpg',
+  bookMonograph: '/assets/images/foundations_modern_ai_monograph_1796665356502.jpg',
+  cyberNetwork: '/assets/images/cybersecurity_defensive_soc_hardware_1796665356029.jpg',
+  cloudFullstack: '/assets/images/rapid_fullstack_cloud_architecture_1796665356944.jpg'
 };
 
 export const postForgeShowcaseData = {
