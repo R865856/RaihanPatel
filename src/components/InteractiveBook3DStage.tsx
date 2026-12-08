@@ -880,6 +880,38 @@ export const InteractiveBook3DStage: React.FC<InteractiveBook3DStageProps> = ({
                     mobilePageViewMode === 'reflow-text' ? 'hidden sm:flex' : 'flex'
                   } relative flex-1 items-center justify-center overflow-hidden rounded border border-stone-200 bg-white shadow-xs`}
                 >
+                  {/* Permanent Left Arrow: Previous Page in Open 3D Book */}
+                  <button
+                    type="button"
+                    data-testid="book3d-side-prev-btn"
+                    onClick={() => navigateToBookPage(activeBookPage - 1, 'prev')}
+                    disabled={activeBookPage <= 1}
+                    aria-label={
+                      activeBookPage > 1
+                        ? `Previous page (Page ${activeBookPage - 1} of ${TOTAL_BOOK_PAGES})`
+                        : 'Previous page (at first page)'
+                    }
+                    title={
+                      activeBookPage > 1
+                        ? `Previous Page (p. ${activeBookPage - 1})`
+                        : 'First page'
+                    }
+                    className="absolute left-1 sm:left-1.5 top-1/2 -translate-y-1/2 z-20 inline-flex items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-[#FAF6EE]/95 border border-stone-300 text-[#0F172A] shadow-md hover:border-[#1D4ED8] hover:text-[#1D4ED8] hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] disabled:opacity-25 disabled:pointer-events-none transition-all cursor-pointer"
+                  >
+                    <svg
+                      className="w-5 h-5"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.1"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="m15 18-6-6 6-6" />
+                    </svg>
+                  </button>
+
                   <img
                     src={activePageRecord.pageImageUrl}
                     alt={`Original PDF rendering of Page ${activePageRecord.pageNumber} (${activePageRecord.exactHeading}) from The Foundations of Modern AI`}
@@ -891,11 +923,43 @@ export const InteractiveBook3DStage: React.FC<InteractiveBook3DStageProps> = ({
                     } w-full object-contain select-none`}
                   />
 
+                  {/* Permanent Right Arrow: Next Page in Open 3D Book */}
+                  <button
+                    type="button"
+                    data-testid="book3d-side-next-btn"
+                    onClick={() => navigateToBookPage(activeBookPage + 1, 'next')}
+                    disabled={activeBookPage >= TOTAL_BOOK_PAGES}
+                    aria-label={
+                      activeBookPage < TOTAL_BOOK_PAGES
+                        ? `Next page (Page ${activeBookPage + 1} of ${TOTAL_BOOK_PAGES})`
+                        : 'Next page (at final page)'
+                    }
+                    title={
+                      activeBookPage < TOTAL_BOOK_PAGES
+                        ? `Next Page (p. ${activeBookPage + 1})`
+                        : 'Final page'
+                    }
+                    className="absolute right-1 sm:right-1.5 top-1/2 -translate-y-1/2 z-20 inline-flex items-center justify-center w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-[#FAF6EE]/95 border border-stone-300 text-[#0F172A] shadow-md hover:border-[#1D4ED8] hover:text-[#1D4ED8] hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] disabled:opacity-25 disabled:pointer-events-none transition-all cursor-pointer"
+                  >
+                    <svg
+                      className="w-5 h-5"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.1"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="m9 18 6-6-6-6" />
+                    </svg>
+                  </button>
+
                   {/* Interactive Clickable Hotspots on Contents Pages (Pages 2, 3, 4) & Route Page (Page 10) */}
                   {activePageRecord.pageHotspots.length > 0 && (
                     <div
                       aria-label={`Interactive contents links on Page ${activePageRecord.pageNumber}`}
-                      className="absolute inset-0"
+                      className="absolute inset-0 pointer-events-none"
                     >
                       {activePageRecord.pageHotspots.map((hs) => (
                         <button
@@ -910,7 +974,7 @@ export const InteractiveBook3DStage: React.FC<InteractiveBook3DStageProps> = ({
                             left: `${hs.leftPct}%`,
                             width: `${hs.widthPct}%`
                           }}
-                          className="absolute rounded-xs bg-[#1D4ED8]/5 hover:bg-[#1D4ED8]/18 focus:bg-[#1D4ED8]/22 border border-transparent hover:border-[#1D4ED8]/70 transition-colors cursor-pointer"
+                          className="pointer-events-auto absolute rounded-xs bg-[#1D4ED8]/5 hover:bg-[#1D4ED8]/18 focus:bg-[#1D4ED8]/22 border border-transparent hover:border-[#1D4ED8]/70 transition-colors cursor-pointer"
                         />
                       ))}
                     </div>

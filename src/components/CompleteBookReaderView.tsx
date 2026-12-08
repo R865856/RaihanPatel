@@ -8,7 +8,6 @@ import {
   TOTAL_BOOK_PAGES,
   clampBookPage,
   getBookPageRecord,
-  getBookSectionForPage,
   searchFullBookPages,
   verifyComplete170PagePublication,
   ReaderHighlightRecord,
@@ -35,22 +34,6 @@ const STORAGE_KEYS = {
   NOTES: 'raihan_book170_notes_v1'
 };
 
-const QUICK_MILESTONE_PAGES: { page: number; label: string }[] = [
-  { page: 1, label: 'p. 1 · Cover' },
-  { page: 2, label: 'p. 2 · Contents' },
-  { page: 10, label: 'p. 10 · Routes' },
-  { page: 14, label: 'p. 14 · First 10m' },
-  { page: 23, label: 'p. 23 · Route 2' },
-  { page: 50, label: 'p. 50 · Judgement' },
-  { page: 59, label: 'p. 59 · Route 3' },
-  { page: 100, label: 'p. 100 · Scaling' },
-  { page: 113, label: 'p. 113 · Python Labs' },
-  { page: 145, label: 'p. 145 · 40 Terms' },
-  { page: 150, label: 'p. 150 · Glossary' },
-  { page: 162, label: 'p. 162 · 27 Works' },
-  { page: 170, label: 'p. 170 · Back Cover' }
-];
-
 export const CompleteBookReaderView: React.FC<CompleteBookReaderViewProps> = ({
   initialPageNumber,
   initialSearchQuery,
@@ -58,16 +41,6 @@ export const CompleteBookReaderView: React.FC<CompleteBookReaderViewProps> = ({
 }) => {
   const edition = bookEditions[0];
   const readerContainerRef = useRef<HTMLDivElement>(null);
-
-  // Saved last reading position (before URL overrides it)
-  const [savedResumePage, setSavedResumePage] = useState<number>(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEYS.LAST_PAGE);
-      return raw ? clampBookPage(raw) : 1;
-    } catch {
-      return 1;
-    }
-  });
 
   const [currentPage, setCurrentPage] = useState<number>(() => {
     if (initialPageNumber !== undefined) {
@@ -82,21 +55,43 @@ export const CompleteBookReaderView: React.FC<CompleteBookReaderViewProps> = ({
   });
 
   const [pageInputText, setPageInputText] = useState<string>(() => String(currentPage));
+  const currentPageRef = useRef<number>(currentPage);
+  currentPageRef.current = currentPage;
+  const readingSheetRef = useRef<HTMLElement | null>(null);
+  const pdfFigureRef = useRef<HTMLElement | null>(null);
+  const lastTurnTimestampRef = useRef<number>(0);
 
   useEffect(() => {
     if (initialPageNumber !== undefined) {
       const next = clampBookPage(initialPageNumber);
+      currentPageRef.current = next;
       setCurrentPage(next);
       setPageInputText(String(next));
     }
   }, [initialPageNumber]);
 
+  // Synchronize with browser Back / Forward buttons across page turns
+  useEffect(() => {
+    const handlePopState = () => {
+      const params = new URLSearchParams(window.location.search);
+      const rawPage = params.get('page');
+      if (rawPage) {
+        const parsed = clampBookPage(rawPage);
+        currentPageRef.current = parsed;
+        setCurrentPage(parsed);
+        setPageInputText(String(parsed));
+      }
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
   // Persist current reading position
   useEffect(() => {
+    currentPageRef.current = currentPage;
     setPageInputText(String(currentPage));
     try {
       localStorage.setItem(STORAGE_KEYS.LAST_PAGE, String(currentPage));
-      setSavedResumePage(currentPage);
     } catch {
       // Ignore storage errors
     }
@@ -143,8 +138,8 @@ export const CompleteBookReaderView: React.FC<CompleteBookReaderViewProps> = ({
     }
   }, [textScale]);
 
-  // Display mode: Reflowable HTML, Split (Text + Original Page), or Facsimile
-  const [displayMode, setDisplayMode] = useState<PageDisplayMode>('reflow');
+  // Display mode: Facsimile (Original PDF Page default), Split (Side-by-Side), or Reflow (PDF + Interactive Text)
+  const [displayMode, setDisplayMode] = useState<PageDisplayMode>('facsimile');
   const [isFullscreenMode, setIsFullscreenMode] = useState<boolean>(false);
 
   // Active Sidebar / Drawer tabs on desktop & mobile
@@ -249,61 +244,120 @@ export const CompleteBookReaderView: React.FC<CompleteBookReaderViewProps> = ({
   const verificationReport = useMemo(() => verifyComplete170PagePublication(), []);
 
   const pageRecord = useMemo(() => getBookPageRecord(currentPage), [currentPage]);
-  const currentSection = useMemo(() => getBookSectionForPage(currentPage), [currentPage]);
-
-  const currentSectionIdx = useMemo(
-    () =>
-      BOOK_TOC_SECTIONS.findIndex(
-        (s) => s.startPage === currentSection.startPage && s.title === currentSection.title
-      ),
-    [currentSection]
-  );
-
-  const prevSection =
-    currentSectionIdx > 0 ? BOOK_TOC_SECTIONS[currentSectionIdx - 1] : null;
-  const nextSection =
-    currentSectionIdx >= 0 && currentSectionIdx < BOOK_TOC_SECTIONS.length - 1
-      ? BOOK_TOC_SECTIONS[currentSectionIdx + 1]
-      : null;
 
   const goToPage = useCallback(
-    (targetPage: number) => {
+    (targetPage: number, anchor: 'in-place' | 'sheet-top' = 'in-place') => {
       const clamped = clampBookPage(targetPage);
+      const prevPage = currentPageRef.current;
+      const beforeFigureTop =
+        typeof window !== 'undefined' && pdfFigureRef.current
+          ? pdfFigureRef.current.getBoundingClientRect().top
+          : null;
+
+      currentPageRef.current = clamped;
       setCurrentPage(clamped);
+      setPageInputText(String(clamped));
       setSelectedPassageText('');
-      const url = new URL(window.location.href);
-      url.pathname = '/book/read';
-      url.searchParams.set('page', String(clamped));
-      window.history.replaceState({}, '', `${url.pathname}${url.search}`);
-      window.scrollTo({ top: 0, behavior: 'auto' });
+
+      if (typeof window !== 'undefined') {
+        const url = new URL(window.location.href);
+        url.pathname = '/book/read';
+        url.searchParams.set('page', String(clamped));
+        if (clamped !== prevPage) {
+          window.history.pushState({ bookPage: clamped }, '', `${url.pathname}${url.search}`);
+        } else {
+          window.history.replaceState({ bookPage: clamped }, '', `${url.pathname}${url.search}`);
+        }
+        requestAnimationFrame(() => {
+          if (anchor === 'in-place') {
+            // Keep the active PDF page and side arrows locked at the exact same reading position
+            if (beforeFigureTop !== null && pdfFigureRef.current) {
+              const afterFigureTop = pdfFigureRef.current.getBoundingClientRect().top;
+              const deltaY = afterFigureTop - beforeFigureTop;
+              if (Math.abs(deltaY) > 1) {
+                window.scrollBy({ top: deltaY, behavior: 'auto' });
+              }
+            }
+            return;
+          }
+          // When jumping from Contents / Search while scrolled far away, bring reading sheet below sticky header
+          const stickyBarOffset = isFullscreenMode ? 62 : 126;
+          const targetEl = pdfFigureRef.current || readingSheetRef.current;
+          if (targetEl) {
+            const rect = targetEl.getBoundingClientRect();
+            if (rect.top < 48 || rect.top > window.innerHeight * 0.65) {
+              const targetTop = Math.max(0, window.scrollY + rect.top - stickyBarOffset);
+              window.scrollTo({ top: targetTop, behavior: 'auto' });
+            }
+          }
+        });
+      }
     },
-    []
+    [isFullscreenMode]
   );
 
-  // Keyboard navigation (Left / Right arrows when not inside an input/textarea)
+  // Rapid-tap-safe sequential page stepping used by the single pair of side arrows and keyboard
+  const stepPage = useCallback(
+    (delta: -1 | 1, anchor: 'in-place' | 'sheet-top' = 'in-place') => {
+      const now = performance.now();
+      if (now - lastTurnTimestampRef.current < 45) {
+        return;
+      }
+      lastTurnTimestampRef.current = now;
+      const next = clampBookPage(currentPageRef.current + delta);
+      if (next === currentPageRef.current) {
+        return;
+      }
+      goToPage(next, anchor);
+    },
+    [goToPage]
+  );
+
+  const handlePdfFigurePreviousPage = useCallback(() => {
+    stepPage(-1, 'in-place');
+  }, [stepPage]);
+
+  const handlePdfFigureNextPage = useCallback(() => {
+    stepPage(1, 'in-place');
+  }, [stepPage]);
+
+  const handleProgressBarClick = useCallback(
+    (e: React.MouseEvent<HTMLDivElement>) => {
+      const rect = e.currentTarget.getBoundingClientRect();
+      if (rect.width <= 0) return;
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const selectedPage = clampBookPage(Math.round(ratio * (TOTAL_BOOK_PAGES - 1)) + 1);
+      goToPage(selectedPage, 'in-place');
+    },
+    [goToPage]
+  );
+
+  // Keyboard navigation (Left / Right arrows when not inside an input/textarea/contenteditable)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      const tag = (e.target as HTMLElement)?.tagName?.toLowerCase();
-      if (tag === 'input' || tag === 'textarea' || tag === 'select') {
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName?.toLowerCase();
+      if (
+        tag === 'input' ||
+        tag === 'textarea' ||
+        tag === 'select' ||
+        target?.isContentEditable
+      ) {
         return;
       }
       if (e.key === 'ArrowRight') {
         e.preventDefault();
-        if (currentPage < TOTAL_BOOK_PAGES) {
-          goToPage(currentPage + 1);
-        }
+        stepPage(1, 'in-place');
       } else if (e.key === 'ArrowLeft') {
         e.preventDefault();
-        if (currentPage > 1) {
-          goToPage(currentPage - 1);
-        }
+        stepPage(-1, 'in-place');
       } else if (e.key === 'Escape' && isFullscreenMode) {
         setIsFullscreenMode(false);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [currentPage, goToPage, isFullscreenMode]);
+  }, [stepPage, isFullscreenMode]);
 
   // Text selection listener on reading canvas
   const handleReadingCanvasMouseUp = () => {
@@ -585,11 +639,16 @@ export const CompleteBookReaderView: React.FC<CompleteBookReaderViewProps> = ({
         isFullscreenMode ? 'fixed inset-0 z-50 overflow-y-auto' : ''
       }`}
     >
-      {/* 1. COMPACT, ERGONOMIC PUBLICATION READER BAR (Mobile-first & Desktop-clean) */}
-      <header className="sticky top-0 z-30 bg-[#050914]/95 backdrop-blur-md text-white border-b border-white/15 px-2.5 sm:px-6 py-2">
-        <div className="mx-auto max-w-7xl flex items-center justify-between gap-1.5 sm:gap-2">
-          {/* Left: Return to 3D Book / Overview + Compact Title */}
-          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+      {/* 1. COMPACT STICKY READING PROGRESS HEADER (Pinned below site navbar via top-16) */}
+      <header
+        data-testid="sticky-reader-header"
+        className={`sticky ${
+          isFullscreenMode ? 'top-0' : 'top-16'
+        } z-30 bg-[#050914]/95 backdrop-blur-md text-white border-b border-white/15 px-2.5 sm:px-6 py-2 shadow-sm`}
+      >
+        <div className="mx-auto max-w-7xl flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
+          {/* Book Title & Current Physical PDF Page Number / Total Pages (170) */}
+          <div className="flex items-center gap-2 min-w-0">
             <button
               type="button"
               onClick={() => {
@@ -597,204 +656,107 @@ export const CompleteBookReaderView: React.FC<CompleteBookReaderViewProps> = ({
                 onNavigate('/');
               }}
               title="Return to 3D Hardcover Book Stage"
-              className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg bg-[#E5A93C]/15 hover:bg-[#E5A93C] text-[#F5C156] hover:text-[#050914] border border-[#E5A93C]/50 text-[11px] font-mono font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-white/10 hover:bg-[#E5A93C] text-slate-200 hover:text-[#050914] text-[11px] font-mono font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               <span aria-hidden="true">←</span>
-              <span>3D</span>
-              <span className="hidden sm:inline">Book</span>
+              <span>3D Book</span>
             </button>
 
-            <button
-              type="button"
-              onClick={() => {
-                if (isFullscreenMode) setIsFullscreenMode(false);
-                onNavigate('/ai-library');
-              }}
-              className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-mono text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            <h1
+              data-testid="sticky-book-title"
+              className="font-serif text-xs sm:text-sm font-bold text-white truncate"
             >
-              <span>Book Overview</span>
-            </button>
+              {edition.title}
+            </h1>
 
-            <div className="hidden lg:block min-w-0 pl-1">
-              <div className="flex items-center gap-2">
-                <h1 className="font-serif text-sm font-bold text-white truncate">
-                  {edition.title}
-                </h1>
-                <span className="text-white/30">·</span>
-                <span className="text-xs text-slate-300 whitespace-nowrap">
-                  {edition.author}
-                </span>
-              </div>
-              <p className="font-mono text-[11px] text-[#38BDF8] truncate max-w-xs">
-                Page {currentPage} of {TOTAL_BOOK_PAGES} · {pageRecord.sectionTitle}
-              </p>
-            </div>
+            <span className="text-white/30 shrink-0" aria-hidden="true">
+              |
+            </span>
+
+            <span
+              data-testid="sticky-page-indicator"
+              className="font-mono text-xs font-semibold text-[#F5C156] whitespace-nowrap shrink-0"
+            >
+              Page {currentPage} / {TOTAL_BOOK_PAGES}
+            </span>
           </div>
 
-          {/* Center: Previous / Direct Page Input (1..170) / Next */}
-          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
-            <button
-              type="button"
-              onClick={() => goToPage(currentPage - 1)}
-              disabled={currentPage <= 1}
-              aria-label="Previous page"
-              className="px-2 sm:px-2.5 py-1.5 rounded-lg bg-[#0B162C] border border-white/15 text-xs font-mono text-white hover:border-[#38BDF8] disabled:opacity-40 disabled:pointer-events-none cursor-pointer whitespace-nowrap"
+          {/* Interactive Reading Progress Bar (Desktop inline, Mobile full-width second line) */}
+          <div className="order-3 md:order-2 w-full md:w-auto md:flex-1 md:max-w-xs lg:max-w-md flex items-center gap-2">
+            <div
+              role="slider"
+              tabIndex={0}
+              data-testid="sticky-progress-bar"
+              aria-valuenow={currentPage}
+              aria-valuemin={1}
+              aria-valuemax={TOTAL_BOOK_PAGES}
+              aria-label={`Reading progress: Page ${currentPage} of ${TOTAL_BOOK_PAGES} (${progressPercent}%). Click any position to jump to a page.`}
+              title="Click any position along the progress bar to jump to that page (1–170)"
+              onClick={handleProgressBarClick}
+              onKeyDown={(e) => {
+                if (e.key === 'ArrowRight') {
+                  e.preventDefault();
+                  stepPage(1, 'in-place');
+                } else if (e.key === 'ArrowLeft') {
+                  e.preventDefault();
+                  stepPage(-1, 'in-place');
+                }
+              }}
+              className="group relative flex-1 h-2 rounded-full bg-white/15 hover:bg-white/25 overflow-hidden cursor-pointer transition-colors"
             >
-              ← <span className="hidden sm:inline">Prev</span>
-            </button>
+              <div
+                className="h-full bg-gradient-to-r from-[#E5A93C] to-[#38BDF8] transition-all duration-150"
+                style={{ width: `${progressPercent}%` }}
+              />
+            </div>
+            <span className="font-mono text-[11px] text-slate-300 whitespace-nowrap shrink-0">
+              {progressPercent}%
+            </span>
+          </div>
 
-            <form onSubmit={handlePageJumpSubmit} className="inline-flex items-center gap-1">
-              <label htmlFor="reader-page-input" className="sr-only">
-                Jump to page number (1 to 170)
+          {/* Direct Page-Number Entry (1..170) + Small Go Action + Compact Contents/Settings */}
+          <div className="order-2 md:order-3 flex items-center gap-1.5 shrink-0">
+            <form
+              onSubmit={handlePageJumpSubmit}
+              className="inline-flex items-center gap-1 bg-[#0B162C] border border-white/20 rounded-lg px-1.5 py-0.5"
+            >
+              <label
+                htmlFor="reader-page-input"
+                className="hidden sm:inline font-mono text-[11px] text-slate-300 whitespace-nowrap"
+              >
+                Go to
               </label>
               <input
                 id="reader-page-input"
+                data-testid="sticky-page-input"
                 type="number"
                 min={1}
                 max={TOTAL_BOOK_PAGES}
                 value={pageInputText}
                 onChange={(e) => setPageInputText(e.target.value)}
-                className="w-10 sm:w-14 rounded-lg bg-[#040814] border border-white/25 px-1 py-1 text-center font-mono text-xs text-white focus:border-[#38BDF8] focus:outline-none"
+                aria-label="Enter page number from 1 to 170"
+                className="w-11 sm:w-12 rounded bg-[#040814] border border-white/20 px-1 py-0.5 text-center font-mono text-xs text-white focus:border-[#38BDF8] focus:outline-none"
               />
-              <span className="font-mono text-[11px] sm:text-xs text-slate-300 whitespace-nowrap">
-                /{TOTAL_BOOK_PAGES}
-              </span>
               <button
                 type="submit"
-                className="px-1.5 sm:px-2 py-1 rounded-lg bg-[#1D4ED8] hover:bg-[#2563EB] text-[11px] font-mono font-semibold text-white cursor-pointer"
+                data-testid="sticky-page-go-btn"
+                className="px-2 py-0.5 rounded bg-[#1D4ED8] hover:bg-[#2563EB] text-[11px] font-mono font-semibold text-white cursor-pointer"
               >
                 Go
               </button>
             </form>
 
-            <button
-              type="button"
-              onClick={() => goToPage(currentPage + 1)}
-              disabled={currentPage >= TOTAL_BOOK_PAGES}
-              aria-label="Next page"
-              className="px-2 sm:px-2.5 py-1.5 rounded-lg bg-[#0B162C] border border-white/15 text-xs font-mono text-white hover:border-[#38BDF8] disabled:opacity-40 disabled:pointer-events-none cursor-pointer whitespace-nowrap"
-            >
-              <span className="hidden sm:inline">Next</span> →
-            </button>
-          </div>
-
-          {/* Right: Desktop Controls + Compact Mobile Drawer & Appearance Toggles */}
-          <div className="flex items-center gap-1.5 shrink-0">
-            {/* Desktop Inline Typography & Theme Controls (hidden on mobile to prevent 5-row stacking) */}
-            <div className="hidden md:flex items-center gap-1.5">
-              <div
-                role="group"
-                aria-label="Text size controls"
-                className="inline-flex items-center rounded-lg bg-[#040814] border border-white/15 p-0.5"
-              >
-                <button
-                  type="button"
-                  onClick={decreaseTextSize}
-                  disabled={textScale === 'sm'}
-                  title="Decrease text size"
-                  aria-label="Decrease text size"
-                  className="px-2 py-1 text-xs font-mono text-slate-200 hover:text-white disabled:opacity-40 cursor-pointer"
-                >
-                  A−
-                </button>
-                <button
-                  type="button"
-                  onClick={restoreDefaultTextSize}
-                  title="Restore default text size"
-                  aria-label="Restore default text size"
-                  className={`px-2 py-1 text-[11px] font-mono rounded cursor-pointer ${
-                    textScale === 'default'
-                      ? 'bg-[#1D4ED8] text-white font-semibold'
-                      : 'text-slate-300 hover:text-white'
-                  }`}
-                >
-                  100%
-                </button>
-                <button
-                  type="button"
-                  onClick={increaseTextSize}
-                  disabled={textScale === 'xl'}
-                  title="Increase text size"
-                  aria-label="Increase text size"
-                  className="px-2 py-1 text-xs font-mono text-slate-200 hover:text-white disabled:opacity-40 cursor-pointer"
-                >
-                  A+
-                </button>
-              </div>
-
-              <div
-                role="group"
-                aria-label="Reading theme controls"
-                className="inline-flex items-center rounded-lg bg-[#040814] border border-white/15 p-0.5 text-[11px] font-mono"
-              >
-                <button
-                  type="button"
-                  onClick={() => setTheme('warm')}
-                  className={`px-2 py-1 rounded cursor-pointer whitespace-nowrap ${
-                    theme === 'warm'
-                      ? 'bg-[#E5A93C] text-[#050914] font-semibold'
-                      : 'text-slate-300 hover:text-white'
-                  }`}
-                >
-                  Warm
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTheme('light')}
-                  className={`px-2 py-1 rounded cursor-pointer whitespace-nowrap ${
-                    theme === 'light'
-                      ? 'bg-white text-[#050914] font-semibold'
-                      : 'text-slate-300 hover:text-white'
-                  }`}
-                >
-                  Light
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTheme('dark')}
-                  className={`px-2 py-1 rounded cursor-pointer whitespace-nowrap ${
-                    theme === 'dark'
-                      ? 'bg-[#38BDF8] text-[#050914] font-semibold'
-                      : 'text-slate-300 hover:text-white'
-                  }`}
-                >
-                  Dark
-                </button>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => toggleBookmarkPage(currentPage)}
-                aria-pressed={isCurrentPageBookmarked}
-                className={`px-2.5 py-1.5 rounded-lg text-xs font-mono border transition-colors cursor-pointer whitespace-nowrap ${
-                  isCurrentPageBookmarked
-                    ? 'bg-[#E5A93C] text-[#050914] border-[#E5A93C] font-semibold'
-                    : 'bg-[#0B162C] text-slate-200 border-white/15 hover:border-[#E5A93C]'
-                }`}
-              >
-                {isCurrentPageBookmarked ? '★ Bookmarked' : '☆ Bookmark'}
-              </button>
-
-              <button
-                type="button"
-                onClick={toggleFullscreenReader}
-                aria-pressed={isFullscreenMode}
-                className="px-2.5 py-1.5 rounded-lg bg-[#0B162C] border border-white/15 hover:border-[#38BDF8] text-xs font-mono text-slate-200 cursor-pointer whitespace-nowrap"
-              >
-                {isFullscreenMode ? 'Exit Fullscreen' : 'Fullscreen'}
-              </button>
-            </div>
-
-            {/* Mobile Appearance & Tools Toggle Button (Aa) */}
+            {/* Compact Appearance & Bookmark Popover Toggle (Aa) */}
             <button
               type="button"
               onClick={() => setIsMobileAppearanceOpen((prev) => !prev)}
               aria-expanded={isMobileAppearanceOpen}
-              aria-label="Reading appearance and bookmark settings"
-              className={`md:hidden px-2.5 py-1.5 rounded-lg border text-xs font-mono font-semibold cursor-pointer whitespace-nowrap ${
+              aria-label="Reading theme, bookmark, and display settings"
+              title="Reading theme, bookmark, and display settings"
+              className={`px-2 py-1 rounded-lg border text-xs font-mono font-semibold cursor-pointer whitespace-nowrap ${
                 isMobileAppearanceOpen
                   ? 'bg-[#E5A93C] text-[#050914] border-[#E5A93C]'
-                  : 'bg-[#0B162C] text-slate-200 border-white/15'
+                  : 'bg-[#0B162C] text-slate-200 border-white/15 hover:border-white/35'
               }`}
             >
               Aa
@@ -805,166 +767,111 @@ export const CompleteBookReaderView: React.FC<CompleteBookReaderViewProps> = ({
               type="button"
               onClick={() => setIsMobileDrawerOpen((prev) => !prev)}
               aria-expanded={isMobileDrawerOpen}
-              className="lg:hidden px-2.5 py-1.5 rounded-lg bg-[#1D4ED8] text-white text-xs font-mono font-semibold cursor-pointer whitespace-nowrap"
+              className="lg:hidden px-2.5 py-1 rounded-lg bg-[#1D4ED8] text-white text-xs font-mono font-semibold cursor-pointer whitespace-nowrap"
             >
               {isMobileDrawerOpen ? 'Close' : 'Contents'}
             </button>
           </div>
         </div>
 
-        {/* Collapsible Mobile Appearance & Tools Tray (Opened via "Aa" on mobile) */}
+        {/* Collapsible Appearance, Theme & Bookmark Tray (Opened via "Aa") */}
         {isMobileAppearanceOpen && (
-          <div className="md:hidden mt-2 pt-2 border-t border-white/15 flex flex-wrap items-center justify-between gap-2">
-            <div
-              role="group"
-              aria-label="Mobile text size controls"
-              className="inline-flex items-center rounded-lg bg-[#040814] border border-white/15 p-0.5"
-            >
-              <button
-                type="button"
-                onClick={decreaseTextSize}
-                disabled={textScale === 'sm'}
-                className="px-2.5 py-1 text-xs font-mono text-slate-200 disabled:opacity-40 cursor-pointer"
+          <div className="mx-auto max-w-7xl mt-2 pt-2 border-t border-white/15 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+            <div className="flex flex-wrap items-center gap-2">
+              <div
+                role="group"
+                aria-label="Reading theme controls"
+                className="inline-flex items-center rounded-lg bg-[#040814] border border-white/15 p-0.5 text-[11px]"
               >
-                A−
-              </button>
-              <button
-                type="button"
-                onClick={restoreDefaultTextSize}
-                className={`px-2 py-1 text-[11px] font-mono rounded cursor-pointer ${
-                  textScale === 'default'
-                    ? 'bg-[#1D4ED8] text-white font-semibold'
-                    : 'text-slate-300'
-                }`}
-              >
-                100%
-              </button>
-              <button
-                type="button"
-                onClick={increaseTextSize}
-                disabled={textScale === 'xl'}
-                className="px-2.5 py-1 text-xs font-mono text-slate-200 disabled:opacity-40 cursor-pointer"
-              >
-                A+
-              </button>
-            </div>
+                {(['warm', 'light', 'dark'] as const).map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => setTheme(t)}
+                    className={`px-2.5 py-1 rounded capitalize cursor-pointer ${
+                      theme === t
+                        ? 'bg-[#E5A93C] text-[#050914] font-semibold'
+                        : 'text-slate-300 hover:text-white'
+                    }`}
+                  >
+                    {t}
+                  </button>
+                ))}
+              </div>
 
-            <div
-              role="group"
-              aria-label="Mobile reading theme controls"
-              className="inline-flex items-center rounded-lg bg-[#040814] border border-white/15 p-0.5 text-[11px] font-mono"
-            >
-              {(['warm', 'light', 'dark'] as const).map((t) => (
+              <div
+                role="group"
+                aria-label="Text size controls"
+                className="inline-flex items-center rounded-lg bg-[#040814] border border-white/15 p-0.5"
+              >
                 <button
-                  key={t}
                   type="button"
-                  onClick={() => setTheme(t)}
-                  className={`px-2.5 py-1 rounded capitalize cursor-pointer ${
-                    theme === t
-                      ? 'bg-[#E5A93C] text-[#050914] font-semibold'
+                  onClick={decreaseTextSize}
+                  disabled={textScale === 'sm'}
+                  aria-label="Decrease text size"
+                  className="px-2 py-1 text-xs text-slate-200 disabled:opacity-40 cursor-pointer"
+                >
+                  A−
+                </button>
+                <button
+                  type="button"
+                  onClick={restoreDefaultTextSize}
+                  aria-label="Restore default text size"
+                  className={`px-2 py-1 text-[11px] rounded cursor-pointer ${
+                    textScale === 'default'
+                      ? 'bg-[#1D4ED8] text-white font-semibold'
                       : 'text-slate-300'
                   }`}
                 >
-                  {t}
+                  100%
                 </button>
-              ))}
+                <button
+                  type="button"
+                  onClick={increaseTextSize}
+                  disabled={textScale === 'xl'}
+                  aria-label="Increase text size"
+                  className="px-2 py-1 text-xs text-slate-200 disabled:opacity-40 cursor-pointer"
+                >
+                  A+
+                </button>
+              </div>
             </div>
 
-            <div className="flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => toggleBookmarkPage(currentPage)}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-mono border cursor-pointer ${
+                aria-pressed={isCurrentPageBookmarked}
+                className={`px-2.5 py-1 rounded-lg text-[11px] border cursor-pointer ${
                   isCurrentPageBookmarked
                     ? 'bg-[#E5A93C] text-[#050914] border-[#E5A93C] font-semibold'
                     : 'bg-[#0B162C] text-slate-200 border-white/15'
                 }`}
               >
-                {isCurrentPageBookmarked ? '★ Saved' : '☆ Bookmark'}
+                {isCurrentPageBookmarked ? '★ Bookmarked' : '☆ Bookmark Page'}
+              </button>
+              <button
+                type="button"
+                onClick={toggleFullscreenReader}
+                aria-pressed={isFullscreenMode}
+                className="px-2.5 py-1 rounded-lg bg-[#0B162C] border border-white/15 text-[11px] text-slate-200 cursor-pointer"
+              >
+                {isFullscreenMode ? 'Exit Fullscreen' : 'Fullscreen'}
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate('/ai-library')}
-                className="px-2.5 py-1 rounded-lg bg-white/10 text-[11px] font-mono text-white cursor-pointer"
+                className="px-2.5 py-1 rounded-lg bg-white/10 text-[11px] text-white cursor-pointer"
               >
-                Overview
+                Book Overview
               </button>
             </div>
           </div>
         )}
-
-        {/* Compact Continuous 170-Page Reading Progress Bar */}
-        <div className="mx-auto max-w-7xl mt-1.5 flex items-center gap-3">
-          <span className="lg:hidden font-serif text-[11px] text-slate-200 truncate max-w-[48%]">
-            {pageRecord.sectionTitle}
-          </span>
-          <div
-            role="progressbar"
-            aria-valuenow={currentPage}
-            aria-valuemin={1}
-            aria-valuemax={TOTAL_BOOK_PAGES}
-            aria-label="Book reading progress"
-            className="flex-1 h-1.5 rounded-full bg-white/10 overflow-hidden"
-          >
-            <div
-              className="h-full bg-gradient-to-r from-[#E5A93C] to-[#38BDF8] transition-all duration-200"
-              style={{ width: `${progressPercent}%` }}
-            />
-          </div>
-          <span className="font-mono text-[11px] text-slate-300 whitespace-nowrap shrink-0">
-            {progressPercent}% ({currentPage}/{TOTAL_BOOK_PAGES})
-          </span>
-        </div>
       </header>
 
-      {/* 2. QUICK PAGE MILESTONE RIBBON (Clean wrapping — zero ugly horizontal scrollbar!) */}
-      <div className="hidden md:block border-b border-black/10 dark:border-white/10 bg-black/[0.03] px-3 sm:px-6 py-2">
-        <div className="mx-auto max-w-7xl flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="font-mono text-[11px] font-semibold uppercase tracking-wider opacity-70 shrink-0 mr-1">
-              Jump to:
-            </span>
-            {QUICK_MILESTONE_PAGES.map((m) => (
-              <button
-                key={m.page}
-                type="button"
-                onClick={() => goToPage(m.page)}
-                className={`px-2 py-1 rounded text-[11px] font-mono transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                  currentPage === m.page
-                    ? 'bg-[#1D4ED8] text-white font-semibold'
-                    : 'bg-black/5 hover:bg-black/10 text-current'
-                }`}
-              >
-                {m.label}
-              </button>
-            ))}
-          </div>
-
-          <div className="flex items-center gap-2 shrink-0">
-            {savedResumePage > 1 && savedResumePage !== currentPage && (
-              <button
-                type="button"
-                onClick={() => goToPage(savedResumePage)}
-                className="px-2.5 py-1 rounded bg-[#E5A93C] text-[#050914] font-mono text-[11px] font-semibold cursor-pointer whitespace-nowrap"
-              >
-                Continue Reading (p. {savedResumePage}) →
-              </button>
-            )}
-            {currentPage > 1 && (
-              <button
-                type="button"
-                onClick={() => goToPage(1)}
-                className="px-2.5 py-1 rounded border border-current/25 font-mono text-[11px] hover:bg-black/5 cursor-pointer whitespace-nowrap"
-              >
-                Restart from Page 1
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* 3. MAIN READER WORKSPACE (Left Contents/Search/Notes Sidebar + Right Page Canvas) */}
-      <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
+      {/* 2. MAIN READER WORKSPACE (Left Contents/Search/Notes Sidebar + Right PDF Page Canvas) */}
+      <div className="mx-auto max-w-7xl px-2 sm:px-6 lg:px-8 py-3 sm:py-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* LEFT SIDEBAR: Table of Contents, Full-Book 170-Page Search, Bookmarks, Notes & Verification */}
           <aside
@@ -1608,50 +1515,26 @@ export const CompleteBookReaderView: React.FC<CompleteBookReaderViewProps> = ({
 
             {/* PAGE SHEET CONTAINER */}
             <article
+              ref={readingSheetRef}
               onMouseUp={handleReadingCanvasMouseUp}
               aria-label={`Book Page ${currentPage} of ${TOTAL_BOOK_PAGES}`}
-              className={`rounded-2xl border p-4 sm:p-10 shadow-sm transition-colors ${themeClasses.pageSurface}`}
+              className={`relative rounded-2xl border p-2.5 sm:p-8 shadow-sm transition-colors ${themeClasses.pageSurface}`}
             >
-              {/* Page Running Header: Route Group, Printed Page Reference, View Mode Switcher */}
-              <div className="flex flex-wrap items-center justify-between gap-3 pb-4 mb-6 border-b border-current/10">
-                <div>
-                  <span className="block font-mono text-[11px] font-semibold uppercase tracking-wider text-[#1D4ED8]">
-                    {pageRecord.routeGroup}
-                  </span>
-                  <span className={`font-mono text-xs ${themeClasses.mutedText}`}>
-                    Authoritative December 2026 PDF · {pageRecord.printedPageLabel} of {TOTAL_BOOK_PAGES}
+              {/* Compact Page Running Header: Route Group, Printed Page Reference, View Mode Switcher */}
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-current/10">
+                <div className="min-w-0">
+                  <span className="block font-mono text-[11px] font-semibold uppercase tracking-wider text-[#1D4ED8] truncate">
+                    {pageRecord.routeGroup} · {pageRecord.sectionTitle}
                   </span>
                 </div>
 
-                {/* Page View Mode Switcher: Reflowable Text | Text + Original Page | Original Page Facsimile */}
+                {/* Page View Mode Switcher: Original PDF Page (Default) | PDF + Interactive Text | Side-by-Side */}
                 <div className="flex flex-wrap items-center gap-1.5">
                   <div
                     role="group"
                     aria-label="Page display mode"
                     className={`flex flex-wrap gap-0.5 rounded-lg border p-0.5 text-[11px] font-mono ${themeClasses.subtleSurface}`}
                   >
-                    <button
-                      type="button"
-                      onClick={() => setDisplayMode('reflow')}
-                      className={`px-2 py-1 rounded cursor-pointer whitespace-nowrap ${
-                        displayMode === 'reflow'
-                          ? 'bg-[#1D4ED8] text-white font-semibold'
-                          : 'opacity-80 hover:opacity-100'
-                      }`}
-                    >
-                      Reflowable Text
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setDisplayMode('split')}
-                      className={`px-2 py-1 rounded cursor-pointer whitespace-nowrap ${
-                        displayMode === 'split'
-                          ? 'bg-[#1D4ED8] text-white font-semibold'
-                          : 'opacity-80 hover:opacity-100'
-                      }`}
-                    >
-                      Text + Original Page
-                    </button>
                     <button
                       type="button"
                       onClick={() => setDisplayMode('facsimile')}
@@ -1663,58 +1546,198 @@ export const CompleteBookReaderView: React.FC<CompleteBookReaderViewProps> = ({
                     >
                       Original PDF Page
                     </button>
+                    <button
+                      type="button"
+                      onClick={() => setDisplayMode('reflow')}
+                      className={`px-2 py-1 rounded cursor-pointer whitespace-nowrap ${
+                        displayMode === 'reflow'
+                          ? 'bg-[#1D4ED8] text-white font-semibold'
+                          : 'opacity-80 hover:opacity-100'
+                      }`}
+                    >
+                      PDF + Text &amp; Code
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDisplayMode('split')}
+                      className={`hidden xl:inline-block px-2 py-1 rounded cursor-pointer whitespace-nowrap ${
+                        displayMode === 'split'
+                          ? 'bg-[#1D4ED8] text-white font-semibold'
+                          : 'opacity-80 hover:opacity-100'
+                      }`}
+                    >
+                      Side-by-Side
+                    </button>
                   </div>
 
                   <button
                     type="button"
                     onClick={() => openNoteComposer(selectedPassageText)}
-                    className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-mono cursor-pointer whitespace-nowrap ${themeClasses.subtleSurface} hover:border-[#1D4ED8]`}
+                    className={`px-2.5 py-1 rounded-lg border text-[11px] font-mono cursor-pointer whitespace-nowrap ${themeClasses.subtleSurface} hover:border-[#1D4ED8]`}
                   >
                     + Note
                   </button>
                 </div>
               </div>
 
-              {/* PAGE CONTENT BODY */}
+              {/* PAGE CONTENT BODY: Original PDF Page Viewer with Strictly One Pair of Outer-Edge Arrows */}
               <div
                 className={
                   displayMode === 'split'
-                    ? 'grid grid-cols-1 xl:grid-cols-12 gap-8 items-start'
+                    ? 'grid grid-cols-1 xl:grid-cols-12 gap-6 items-start'
                     : 'space-y-6'
                 }
               >
-                {/* REFLOWABLE ACCESSIBLE HTML COLUMN */}
+                {/* ORIGINAL AUTHORITATIVE PDF PAGE RENDERING
+                    Strictly One Pair of Page-Turning Arrows (Left: Previous Page, Right: Next Page),
+                    positioned neatly along the outer edges of the actual PDF page, vertically centred,
+                    never overlapping the original PDF artwork or embedded illustrations. */}
+                <figure
+                  ref={pdfFigureRef}
+                  className={`${
+                    displayMode === 'split'
+                      ? 'xl:col-span-6'
+                      : 'max-w-2xl mx-auto'
+                  } space-y-2`}
+                >
+                  {/* Flex row: [Left Arrow] — [Centred Original PDF Page] — [Right Arrow] */}
+                  <div className="flex items-center justify-center gap-1.5 sm:gap-3.5">
+                    {/* Single Left Arrow: Previous Page (Outer left edge of the actual PDF page, vertically centred) */}
+                    <button
+                      type="button"
+                      data-testid="pdf-page-left-prev-btn"
+                      onClick={handlePdfFigurePreviousPage}
+                      disabled={currentPage <= 1}
+                      aria-label={
+                        currentPage > 1
+                          ? `Previous page (Page ${currentPage - 1} of ${TOTAL_BOOK_PAGES})`
+                          : 'Previous page (at first page)'
+                      }
+                      title={
+                        currentPage > 1
+                          ? `Previous Page (p. ${currentPage - 1})`
+                          : 'First page'
+                      }
+                      className={`shrink-0 group inline-flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 min-w-[40px] min-h-[40px] sm:min-w-[44px] sm:min-h-[44px] rounded-full border shadow-sm transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] focus-visible:ring-offset-2 disabled:opacity-25 disabled:pointer-events-none ${
+                        theme === 'dark'
+                          ? 'bg-[#081022] border-white/25 text-slate-100 hover:border-[#38BDF8] hover:text-[#38BDF8] hover:bg-[#0B162C]'
+                          : theme === 'light'
+                          ? 'bg-white border-[#CBD5E1] text-[#0F172A] hover:border-[#1D4ED8] hover:text-[#1D4ED8]'
+                          : 'bg-[#FAF6EE] border-[#D6C9B3] text-[#1C1917] hover:border-[#1D4ED8] hover:text-[#1D4ED8] hover:bg-white'
+                      }`}
+                    >
+                      <svg
+                        className="w-5 h-5 transition-transform group-hover:-translate-x-0.5"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.1"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="m15 18-6-6 6-6" />
+                      </svg>
+                    </button>
+
+                    {/* Actual Centred Original PDF Page */}
+                    <div className="relative flex-1 min-w-0 rounded-xl overflow-hidden border border-current/20 bg-white shadow-md">
+                      <img
+                        src={pageRecord.pageImageUrl}
+                        alt={`Original PDF rendering of Page ${currentPage} (${pageRecord.sectionTitle}) from The Foundations of Modern AI`}
+                        loading="eager"
+                        className="w-full h-auto object-contain block select-none"
+                      />
+                      {/* Interactive Clickable Hotspots on Original Rendered PDF Contents & Route Pages (Pages 2, 3, 4, 10) */}
+                      {pageRecord.pageHotspots && pageRecord.pageHotspots.length > 0 && (
+                        <div className="absolute inset-0">
+                          {pageRecord.pageHotspots.map((hs, hsIdx) => (
+                            <button
+                              key={`${hs.targetPage}-${hsIdx}`}
+                              type="button"
+                              onClick={() => goToPage(hs.targetPage, 'in-place')}
+                              title={`Jump to ${hs.label} (Page ${hs.targetPage})`}
+                              aria-label={`Jump to ${hs.label} on Page ${hs.targetPage}`}
+                              style={{
+                                top: `${hs.topPct}%`,
+                                height: `${Math.max(2.1, hs.bottomPct - hs.topPct)}%`,
+                                left: `${hs.leftPct}%`,
+                                width: `${hs.widthPct}%`
+                              }}
+                              className="group/hs absolute rounded-xs bg-[#1D4ED8]/0 hover:bg-[#1D4ED8]/15 focus:bg-[#1D4ED8]/20 border border-transparent hover:border-[#1D4ED8]/60 transition-colors cursor-pointer flex items-center justify-end pr-1"
+                            >
+                              <span className="opacity-0 group-hover/hs:opacity-100 px-1.5 py-0.5 rounded bg-[#050914]/90 text-white font-mono text-[9px] font-semibold shadow-sm whitespace-nowrap">
+                                Go to p. {hs.targetPage} →
+                              </span>
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Single Right Arrow: Next Page (Outer right edge of the actual PDF page, vertically centred) */}
+                    <button
+                      type="button"
+                      data-testid="pdf-page-right-next-btn"
+                      onClick={handlePdfFigureNextPage}
+                      disabled={currentPage >= TOTAL_BOOK_PAGES}
+                      aria-label={
+                        currentPage < TOTAL_BOOK_PAGES
+                          ? `Next page (Page ${currentPage + 1} of ${TOTAL_BOOK_PAGES})`
+                          : 'Next page (at final page)'
+                      }
+                      title={
+                        currentPage < TOTAL_BOOK_PAGES
+                          ? `Next Page (p. ${currentPage + 1})`
+                          : 'Final page'
+                      }
+                      className={`shrink-0 group inline-flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 min-w-[40px] min-h-[40px] sm:min-w-[44px] sm:min-h-[44px] rounded-full border shadow-sm transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] focus-visible:ring-offset-2 disabled:opacity-25 disabled:pointer-events-none ${
+                        theme === 'dark'
+                          ? 'bg-[#081022] border-white/25 text-slate-100 hover:border-[#38BDF8] hover:text-[#38BDF8] hover:bg-[#0B162C]'
+                          : theme === 'light'
+                          ? 'bg-white border-[#CBD5E1] text-[#0F172A] hover:border-[#1D4ED8] hover:text-[#1D4ED8]'
+                          : 'bg-[#FAF6EE] border-[#D6C9B3] text-[#1C1917] hover:border-[#1D4ED8] hover:text-[#1D4ED8] hover:bg-white'
+                      }`}
+                    >
+                      <svg
+                        className="w-5 h-5 transition-transform group-hover:translate-x-0.5"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.1"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="m9 18 6-6-6-6" />
+                      </svg>
+                    </button>
+                  </div>
+
+                  <figcaption className={`font-mono text-[11px] text-center ${themeClasses.mutedText}`}>
+                    {pageRecord.printedPageLabel} of {TOTAL_BOOK_PAGES} · Faithfully rendered from the December 2026 PDF edition
+                    {pageRecord.pageHotspots && pageRecord.pageHotspots.length > 0
+                      ? ' · Click any entry on the page image to jump directly'
+                      : ''}
+                  </figcaption>
+                </figure>
+
+                {/* OPTIONAL REFLOWABLE ACCESSIBLE HTML & COPYABLE PYTHON 3.12.8 CODE COLUMN (Zero duplicate arrows) */}
                 {displayMode !== 'facsimile' && (
                   <div
-                    className={`${
-                      displayMode === 'split' ? 'xl:col-span-7' : 'max-w-[68ch] mx-auto'
+                    className={`px-2 sm:px-6 ${
+                      displayMode === 'split'
+                        ? 'xl:col-span-6'
+                        : 'max-w-[68ch] mx-auto pt-5 border-t border-current/10'
                     } ${textScaleClasses} space-y-4`}
                   >
-                    {/* Section Context Banner when landing mid-chapter */}
-                    {!pageRecord.isSectionStart && (
-                      <div
-                        className={`rounded-lg border px-3.5 py-2 text-xs font-mono flex items-center justify-between gap-2 ${themeClasses.subtleSurface}`}
-                      >
-                        <span className="truncate">
-                          Section: <strong>{pageRecord.sectionTitle}</strong>
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => goToPage(pageRecord.sectionStartPage)}
-                          className="text-[#1D4ED8] hover:underline shrink-0 cursor-pointer"
-                        >
-                          Start of section (p. {pageRecord.sectionStartPage}) →
-                        </button>
-                      </div>
-                    )}
-
                     {/* Render every structured block on this page */}
                     {pageRecord.blocks.map((block: BookPageBlock, idx: number) => {
                       if (block.type === 'heading') {
                         return (
                           <h2
                             key={idx}
-                            className={`font-serif text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight pt-1 pb-2 ${themeClasses.headingText}`}
+                            className={`font-serif text-2xl sm:text-3xl font-bold tracking-tight pt-1 pb-2 ${themeClasses.headingText}`}
                           >
                             {renderTextWithHighlights(block.text)}
                           </h2>
@@ -1737,7 +1760,7 @@ export const CompleteBookReaderView: React.FC<CompleteBookReaderViewProps> = ({
                           <button
                             key={idx}
                             type="button"
-                            onClick={() => block.targetPage && goToPage(block.targetPage)}
+                            onClick={() => block.targetPage && goToPage(block.targetPage, 'in-place')}
                             className="group w-full text-left flex items-baseline justify-between gap-3 py-2 px-3 -mx-3 rounded-lg border border-transparent hover:border-[#1D4ED8]/35 hover:bg-[#1D4ED8]/[0.06] border-b-current/15 transition-colors cursor-pointer"
                           >
                             <span className="font-serif font-medium group-hover:text-[#1D4ED8] group-hover:underline">
@@ -1816,7 +1839,7 @@ export const CompleteBookReaderView: React.FC<CompleteBookReaderViewProps> = ({
                             <div className="mt-1.5">
                               <button
                                 type="button"
-                                onClick={() => goToPage(block.targetPage!)}
+                                onClick={() => goToPage(block.targetPage!, 'in-place')}
                                 className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#1D4ED8]/10 hover:bg-[#1D4ED8] text-[#1D4ED8] hover:text-white font-mono text-xs font-semibold transition-colors cursor-pointer"
                               >
                                 <span>Open Page {block.targetPage}</span>
@@ -1843,33 +1866,6 @@ export const CompleteBookReaderView: React.FC<CompleteBookReaderViewProps> = ({
                         </div>
                       );
                     })}
-
-                    {/* Quick Page Navigation Strip at bottom of Contents pages (Pages 2, 3, 4) */}
-                    {currentPage >= 2 && currentPage <= 4 && (
-                      <div
-                        className={`mt-6 rounded-xl border p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs font-mono ${themeClasses.subtleSurface}`}
-                      >
-                        <span className="font-semibold">
-                          Contents Pages (pp. 2–4):
-                        </span>
-                        <div className="flex items-center gap-1.5">
-                          {[2, 3, 4].map((p) => (
-                            <button
-                              key={p}
-                              type="button"
-                              onClick={() => goToPage(p)}
-                              className={`px-2.5 py-1 rounded cursor-pointer ${
-                                currentPage === p
-                                  ? 'bg-[#1D4ED8] text-white font-semibold'
-                                  : 'bg-black/5 hover:bg-black/10'
-                              }`}
-                            >
-                              Contents p. {p}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    )}
 
                     {/* When this page is part of one of the 6 Python Labs (pp. 113–128), also offer the complete unified lab card */}
                     {matchingPythonLab && (
@@ -1902,78 +1898,11 @@ export const CompleteBookReaderView: React.FC<CompleteBookReaderViewProps> = ({
                     )}
                   </div>
                 )}
-
-                {/* ORIGINAL AUTHORITATIVE PDF PAGE RENDERING (With Interactive Clickable Hotspots on TOC & Route Pages!) */}
-                {(displayMode === 'split' ||
-                  displayMode === 'facsimile' ||
-                  pageRecord.hasVisualFigure) && (
-                  <figure
-                    className={`${
-                      displayMode === 'split'
-                        ? 'xl:col-span-5'
-                        : 'max-w-lg mx-auto mt-6 pt-6 border-t border-current/10'
-                    } space-y-2`}
-                  >
-                    <div className="flex items-center justify-between font-mono text-[11px]">
-                      <span className="font-semibold text-[#1D4ED8]">
-                        Original PDF Page Rendering ({pageRecord.printedPageLabel})
-                      </span>
-                      {displayMode === 'reflow' && (
-                        <button
-                          type="button"
-                          onClick={() => setDisplayMode('split')}
-                          className="underline hover:text-[#1D4ED8] cursor-pointer"
-                        >
-                          Side-by-Side View
-                        </button>
-                      )}
-                    </div>
-                    <div className="relative rounded-xl overflow-hidden border border-current/20 bg-white shadow-md">
-                      <img
-                        src={pageRecord.pageImageUrl}
-                        alt={`Original PDF rendering of Page ${currentPage} (${pageRecord.sectionTitle}) from The Foundations of Modern AI`}
-                        loading="lazy"
-                        className="w-full h-auto object-contain block select-none"
-                      />
-                      {/* Interactive Clickable Hotspots on Original Rendered PDF Contents & Route Pages (Pages 2, 3, 4, 10) */}
-                      {pageRecord.pageHotspots && pageRecord.pageHotspots.length > 0 && (
-                        <div className="absolute inset-0">
-                          {pageRecord.pageHotspots.map((hs, hsIdx) => (
-                            <button
-                              key={`${hs.targetPage}-${hsIdx}`}
-                              type="button"
-                              onClick={() => goToPage(hs.targetPage)}
-                              title={`Jump to ${hs.label} (Page ${hs.targetPage})`}
-                              aria-label={`Jump to ${hs.label} on Page ${hs.targetPage}`}
-                              style={{
-                                top: `${hs.topPct}%`,
-                                height: `${Math.max(2.1, hs.bottomPct - hs.topPct)}%`,
-                                left: `${hs.leftPct}%`,
-                                width: `${hs.widthPct}%`
-                              }}
-                              className="group/hs absolute rounded-xs bg-[#1D4ED8]/0 hover:bg-[#1D4ED8]/15 focus:bg-[#1D4ED8]/20 border border-transparent hover:border-[#1D4ED8]/60 transition-colors cursor-pointer flex items-center justify-end pr-1"
-                            >
-                              <span className="opacity-0 group-hover/hs:opacity-100 px-1.5 py-0.5 rounded bg-[#050914]/90 text-white font-mono text-[9px] font-semibold shadow-sm whitespace-nowrap">
-                                Go to p. {hs.targetPage} →
-                              </span>
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                    <figcaption className={`font-mono text-[11px] text-center ${themeClasses.mutedText}`}>
-                      {pageRecord.printedPageLabel} of {TOTAL_BOOK_PAGES} · Faithfully rendered from the December 2026 PDF edition
-                      {pageRecord.pageHotspots && pageRecord.pageHotspots.length > 0
-                        ? ' · Click any entry on the page image to jump directly'
-                        : ''}
-                    </figcaption>
-                  </figure>
-                )}
               </div>
 
               {/* Active Page Highlights & Personal Notes Footer Strip */}
               {(currentPageHighlights.length > 0 || currentPageNotes.length > 0) && (
-                <div className="mt-8 pt-5 border-t border-current/15 space-y-3">
+                <div className="mt-6 pt-4 border-t border-current/15 space-y-3">
                   <h4 className="font-mono text-xs font-semibold uppercase tracking-wider text-[#1D4ED8]">
                     Your Annotations on Page {currentPage}
                   </h4>
@@ -2029,66 +1958,6 @@ export const CompleteBookReaderView: React.FC<CompleteBookReaderViewProps> = ({
                   </div>
                 </div>
               )}
-
-              {/* Bottom Page & Chapter Navigation Footer */}
-              <div className="mt-10 pt-6 border-t border-current/15 space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <button
-                    type="button"
-                    onClick={() => goToPage(currentPage - 1)}
-                    disabled={currentPage <= 1}
-                    className="px-4 py-2.5 rounded-xl bg-[#0F172A] text-white font-mono text-xs font-semibold hover:bg-[#1D4ED8] disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
-                  >
-                    ← Previous Page {currentPage > 1 ? `(p. ${currentPage - 1})` : ''}
-                  </button>
-
-                  <span className="font-mono text-xs font-semibold">
-                    Page {currentPage} of {TOTAL_BOOK_PAGES}
-                  </span>
-
-                  <button
-                    type="button"
-                    onClick={() => goToPage(currentPage + 1)}
-                    disabled={currentPage >= TOTAL_BOOK_PAGES}
-                    className="px-4 py-2.5 rounded-xl bg-[#1D4ED8] text-white font-mono text-xs font-semibold hover:bg-[#1E40AF] disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
-                  >
-                    Next Page {currentPage < TOTAL_BOOK_PAGES ? `(p. ${currentPage + 1})` : ''} →
-                  </button>
-                </div>
-
-                {/* Previous / Next Section Jump Links */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-                  {prevSection ? (
-                    <button
-                      type="button"
-                      onClick={() => goToPage(prevSection.startPage)}
-                      className={`text-left rounded-xl border p-3 text-xs transition-colors cursor-pointer ${themeClasses.subtleSurface} hover:border-[#1D4ED8]`}
-                    >
-                      <span className={`block font-mono text-[10px] ${themeClasses.mutedText}`}>
-                        ← Previous Section (p. {prevSection.startPage})
-                      </span>
-                      <span className="font-serif font-semibold">{prevSection.title}</span>
-                    </button>
-                  ) : (
-                    <div />
-                  )}
-
-                  {nextSection ? (
-                    <button
-                      type="button"
-                      onClick={() => goToPage(nextSection.startPage)}
-                      className={`text-right rounded-xl border p-3 text-xs transition-colors cursor-pointer ${themeClasses.subtleSurface} hover:border-[#1D4ED8]`}
-                    >
-                      <span className={`block font-mono text-[10px] ${themeClasses.mutedText}`}>
-                        Next Section (p. {nextSection.startPage}) →
-                      </span>
-                      <span className="font-serif font-semibold">{nextSection.title}</span>
-                    </button>
-                  ) : (
-                    <div />
-                  )}
-                </div>
-              </div>
             </article>
 
             {/* Bottom Auxiliary Bar: Direct PDF Download & Overview Link */}
@@ -2107,14 +1976,14 @@ export const CompleteBookReaderView: React.FC<CompleteBookReaderViewProps> = ({
                 <a
                   href={edition.pdfUrl}
                   download="The-Foundations-of-Modern-AI-Raihan-Patel-Dec-2026.pdf"
-                  className="px-3.5 py-2 rounded-lg bg-[#0F172A] text-white font-mono text-xs font-semibold hover:bg-[#1D4ED8] transition-colors whitespace-nowrap"
+                  className="px-3.5 py-2 rounded-lg bg-[#0F172A] text-white font-mono text-xs font-semibold hover:bg-[#1D4ED8] transition-colors text-center"
                 >
                   Download 170p PDF ({edition.fileSizeLabel})
                 </a>
                 <button
                   type="button"
                   onClick={() => onNavigate('/ai-library')}
-                  className={`px-3.5 py-2 rounded-lg border font-mono text-xs font-semibold cursor-pointer whitespace-nowrap ${themeClasses.subtleSurface} hover:border-[#1D4ED8]`}
+                  className={`px-3.5 py-2 rounded-lg border font-mono text-xs font-semibold cursor-pointer text-center ${themeClasses.subtleSurface} hover:border-[#1D4ED8]`}
                 >
                   Book Overview &amp; Interactive Python Sandbox
                 </button>
