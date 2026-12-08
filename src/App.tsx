@@ -10,6 +10,7 @@ import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { HomeView } from './components/HomeView';
 import { BookView } from './components/BookView';
+import { CompleteBookReaderView } from './components/CompleteBookReaderView';
 import { EmployerRouteView } from './components/EmployerRouteView';
 import { WorkIndexView, CaseStudyDetailView } from './components/WorkViews';
 import { CvCentreView } from './components/CvCentreView';
@@ -102,6 +103,14 @@ export default function App() {
           <BookView
             editionId={route.editionId}
             initialChapterId={route.chapterId}
+            onNavigate={handleNavigate}
+          />
+        )}
+
+        {route.page === 'book-reader' && (
+          <CompleteBookReaderView
+            initialPageNumber={route.pageNumber}
+            initialSearchQuery={route.searchQuery}
             onNavigate={handleNavigate}
           />
         )}

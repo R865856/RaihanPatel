@@ -21,6 +21,13 @@ import {
   evaluateInteractiveBookLab,
   DEFAULT_LAB_PARAMS
 } from './liveTelemetry.ts';
+import {
+  TOTAL_BOOK_PAGES,
+  clampBookPage,
+  getBookPageRecord,
+  searchFullBookPages,
+  verifyComplete170PagePublication
+} from './bookReader.ts';
 
 test('parsePortfolioRoute resolves all 10 personal brand routes and preserves legacy routes', () => {
   // Primary 10-part architecture routes
@@ -303,4 +310,107 @@ test('getRouteSeoMetadata generates route-specific titles, canonical paths, and 
     attemptedPath: '/missing-route'
   });
   assert.equal(notFoundSeo.robots, 'noindex, nofollow');
+
+  const readerSeo = getRouteSeoMetadata({
+    page: 'book-reader',
+    pageNumber: 23
+  });
+  assert.ok(readerSeo.title.includes('Page 23 of 170'));
+  assert.equal(readerSeo.canonicalPath, '/book/read');
 });
+
+test('parsePortfolioRoute resolves /book/read and page query parameters across 1..170', () => {
+  assert.deepEqual(parsePortfolioRoute('/book/read'), {
+    page: 'book-reader',
+    pageNumber: undefined,
+    searchQuery: undefined
+  });
+  assert.deepEqual(parsePortfolioRoute('/book/read', '?page=23&q=attention'), {
+    page: 'book-reader',
+    pageNumber: 23,
+    searchQuery: 'attention'
+  });
+  assert.deepEqual(parsePortfolioRoute('/book/read/150'), {
+    page: 'book-reader',
+    pageNumber: 150,
+    searchQuery: undefined
+  });
+  assert.deepEqual(parsePortfolioRoute('/ai-library/read', '?page=999'), {
+    page: 'book-reader',
+    pageNumber: 170,
+    searchQuery: undefined
+  });
+});
+
+test('verifyComplete170PagePublication confirms all 170 pages and checkpoints (1, 10, 14, 23, 50, 100, 150, 170)', () => {
+  const report = verifyComplete170PagePublication();
+  assert.equal(report.totalPagesExpected, 170);
+  assert.equal(report.totalPagesPresent, 170);
+  assert.equal(report.allPagesNonEmpty, true);
+  assert.equal(report.uniquePageNumbersCount, 170);
+  assert.equal(report.checkpointResults.length, 8);
+  assert.equal(report.allCheckpointsPassed, true);
+
+  for (const cp of report.checkpointResults) {
+    assert.equal(
+      cp.verified,
+      true,
+      `Checkpoint Page ${cp.pageNumber} (${cp.expectedLandmark}) must be verified with verbatim text`
+    );
+  }
+
+  // Verify specific content on mandatory checkpoint pages
+  assert.ok(getBookPageRecord(1).rawText.includes('The Foundations of Modern AI'));
+  assert.ok(getBookPageRecord(10).rawText.includes('Choose your route'));
+  assert.ok(getBookPageRecord(14).rawText.includes('Your first ten minutes with AI'));
+  assert.ok(getBookPageRecord(23).rawText.includes('Ask clearly.'));
+  assert.ok(getBookPageRecord(50).rawText.includes('For tasks you cannot check, use a more reliable route'));
+  assert.ok(getBookPageRecord(100).rawText.includes('utilisation = m/(m+k−1)'));
+  assert.ok(getBookPageRecord(150).rawText.includes('Overfitting'));
+  assert.ok(getBookPageRecord(170).rawText.includes('Understand · Try · Check · Repeat'));
+  assert.equal(clampBookPage(0), 1);
+  assert.equal(clampBookPage(171), TOTAL_BOOK_PAGES);
+  // Verify 170-row page-by-page verification report and 43 TOC links
+  assert.equal(report.pageByPageRows.length, 170);
+  assert.ok(
+    report.pageByPageRows.every(
+      (r) =>
+        r.status === 'PASS' &&
+        r.zeroBasedIndex === r.pageNumber - 1 &&
+        r.exactHeading.length > 0 &&
+        r.sharedBetween3DAndOnlineReader === true
+    ),
+    'All 170 pageByPageRows must pass with exact 0-based index and heading'
+  );
+
+  assert.equal(report.tocLinkVerifications.length, 43);
+  assert.ok(
+    report.tocLinkVerifications.every((t) => t.status === 'PASS' && t.targetPage >= 5 && t.targetPage <= 169),
+    'All 43 Table of Contents links on Pages 2–4 must pass and resolve to their exact target pages'
+  );
+
+  // Verify interactive PDF page hotspots on Contents (Pages 2, 3, 4) and Routes (Page 10)
+  assert.equal(getBookPageRecord(2).pageHotspots?.length, 15);
+  assert.equal(getBookPageRecord(3).pageHotspots?.length, 17);
+  assert.equal(getBookPageRecord(4).pageHotspots?.length, 11);
+  assert.equal(getBookPageRecord(10).pageHotspots?.length, 3);
+
+  // Verify sequential turning from Page 14 to Page 15
+  const page14 = getBookPageRecord(14);
+  const page15 = getBookPageRecord(15);
+  assert.equal(page14.pageNumber + 1, page15.pageNumber);
+  assert.equal(page14.sectionTitle, 'Your first ten minutes with AI');
+  assert.equal(page15.sectionTitle, 'Your first ten minutes with AI');
+  assert.ok(page15.rawText.includes('Look for New chat to begin an empty conversation'));
+});
+
+test('searchFullBookPages searches across all 170 pages and returns page numbers and snippets', () => {
+  const results = searchFullBookPages('causal');
+  assert.ok(results.length > 0, 'Should find pages discussing causal attention');
+  assert.ok(
+    results.some((r) => r.pageNumber === 84 || r.pageNumber === 121),
+    'Should match page 84 (Attention) or page 121 (Lab 4 causal attention mask)'
+  );
+});
+
+

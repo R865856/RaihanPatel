@@ -546,21 +546,14 @@ export const BookView: React.FC<BookViewProps> = ({
 
               {/* Primary Book & PDF Controls */}
               <div className="pt-2 flex flex-wrap items-center gap-3">
-                <a
-                  href={edition.pdfUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-gold-launch text-sm"
+                <button
+                  type="button"
+                  onClick={() => onNavigate('/book/read')}
+                  className="btn-gold-launch text-sm cursor-pointer"
                 >
-                  Open Complete Book PDF ({edition.fileSizeLabel}) ↗
-                </a>
-                <a
-                  href={edition.pdfUrl}
-                  download="The-Foundations-of-Modern-AI-Raihan-Patel-Dec-2026.pdf"
-                  className="inline-flex items-center justify-center min-h-[48px] px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-white border border-white/25 bg-white/5 hover:bg-white/15 transition-colors whitespace-nowrap shrink-0"
-                >
-                  Download PDF Edition
-                </a>
+                  <span>Read All 170 Pages Online</span>
+                  <span aria-hidden="true">→</span>
+                </button>
                 <button
                   type="button"
                   onClick={() => setLibraryMode('python-labs')}
@@ -568,6 +561,13 @@ export const BookView: React.FC<BookViewProps> = ({
                 >
                   Interactive Python 3.12 Labs
                 </button>
+                <a
+                  href={edition.pdfUrl}
+                  download="The-Foundations-of-Modern-AI-Raihan-Patel-Dec-2026.pdf"
+                  className="inline-flex items-center justify-center min-h-[48px] px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-white border border-white/25 bg-white/5 hover:bg-white/15 transition-colors whitespace-nowrap shrink-0"
+                >
+                  Download 170p PDF ({edition.fileSizeLabel})
+                </a>
               </div>
             </div>
 
@@ -577,33 +577,45 @@ export const BookView: React.FC<BookViewProps> = ({
                 <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#F5C156]">
                   Genuine Edition Covers (PDF p. 1 &amp; p. 170)
                 </span>
-                <span className="font-mono text-[11px] text-[#38BDF8]">
-                  Dec 2026 Print Layout
-                </span>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('/book/read')}
+                  className="font-mono text-[11px] text-[#38BDF8] hover:underline cursor-pointer"
+                >
+                  Open 170p Reader →
+                </button>
               </div>
 
               <div className="grid grid-cols-2 gap-4 items-start">
                 <figure className="space-y-2">
-                  <div className="aspect-[1/1.414] w-full rounded-lg overflow-hidden border border-[#38BDF8]/50 bg-[#050914] shadow-lg">
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('/book/read?page=1')}
+                    className="block aspect-[1/1.414] w-full rounded-lg overflow-hidden border border-[#38BDF8]/50 bg-[#050914] shadow-lg hover:border-[#F5C156] transition-colors cursor-pointer"
+                  >
                     <img
                       src={brandVisualAssets.genuineBookFrontCover}
                       alt="Genuine front cover (Page 1) of The Foundations of Modern AI by Raihan Patel"
                       className="h-full w-full object-cover object-center"
                     />
-                  </div>
+                  </button>
                   <figcaption className="font-mono text-[11px] text-slate-300 text-center">
                     Front Cover · Page 1
                   </figcaption>
                 </figure>
 
                 <figure className="space-y-2">
-                  <div className="aspect-[1/1.414] w-full rounded-lg overflow-hidden border border-[#E5A93C]/50 bg-[#050914] shadow-lg">
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('/book/read?page=170')}
+                    className="block aspect-[1/1.414] w-full rounded-lg overflow-hidden border border-[#E5A93C]/50 bg-[#050914] shadow-lg hover:border-[#38BDF8] transition-colors cursor-pointer"
+                  >
                     <img
                       src={brandVisualAssets.genuineBookBackCover}
                       alt="Genuine back cover (Page 170) of The Foundations of Modern AI: Understand, Try, Check, Repeat"
                       className="h-full w-full object-cover object-center"
                     />
-                  </div>
+                  </button>
                   <figcaption className="font-mono text-[11px] text-slate-300 text-center">
                     Back Cover · Page 170
                   </figcaption>
@@ -1513,7 +1525,14 @@ export const BookView: React.FC<BookViewProps> = ({
                       {entry.title}
                     </span>
                   </div>
-                  <div className="flex items-center gap-4">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => onNavigate(`/book/read?page=${entry.page}`)}
+                      className="font-mono text-xs font-semibold text-[#1D4ED8] hover:underline cursor-pointer"
+                    >
+                      Read Page {entry.page} Online →
+                    </button>
                     {entry.excerptChapterId && (
                       <button
                         type="button"
@@ -1521,9 +1540,9 @@ export const BookView: React.FC<BookViewProps> = ({
                           setActiveChapterId(entry.excerptChapterId!);
                           setLibraryMode('reader');
                         }}
-                        className="font-mono text-xs font-semibold text-[#1D4ED8] hover:underline cursor-pointer"
+                        className="font-mono text-xs text-[#475569] hover:text-[#0F172A] hover:underline cursor-pointer"
                       >
-                        Open in Online Reader →
+                        Quick Excerpt
                       </button>
                     )}
                     <span className="font-mono text-xs px-2.5 py-1 rounded-[4px] bg-[#F8FAFC] border border-[#E2E8F0] text-[#0F172A]">

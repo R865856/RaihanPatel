@@ -206,8 +206,8 @@
   }
 
   .book-3d-face {
-    backface-visibility: visible;
-    transform-style: preserve-3d;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
   }
 
   .book-page-striations {
@@ -260,12 +260,9 @@
     scroll-behavior: auto !important;
   }
 
-  .sculpture-3d-card,
-  .book-3d-object,
   .book-3d-autorotate-wrapper,
   .editorial-image-zoom,
   .group:hover .editorial-image-zoom {
-    transform: none !important;
     animation: none !important;
   }
 }

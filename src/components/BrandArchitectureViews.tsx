@@ -198,61 +198,63 @@ export const AboutJourneyView: React.FC<NavProps> = ({ onNavigate }) => {
         </section>
 
         {/* =====================================================================
-            ACT III: FIVE TURNING POINTS (2023–2026) — EDITORIAL MONOGRAPH TABLE
+            ACT III: THE EVIDENCE LINE — FIVE-STAGE ENGINEERING METHODOLOGY
+            Distinct to /about (keeping the chronological career/education timeline on /experience)
            ===================================================================== */}
-        <section aria-labelledby="journey-chapters-heading">
+        <section aria-labelledby="evidence-methodology-heading">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-8 border-b border-[#E2E8F0]">
             <div>
               <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[#1D4ED8]">
-                Selected Milestones · 2023–2026
+                Engineering Discipline · How I Work
               </p>
               <h2
-                id="journey-chapters-heading"
+                id="evidence-methodology-heading"
                 className="mt-1 font-serif text-3xl sm:text-4xl font-bold text-[#0F172A]"
               >
-                Five Turning Points from India to Manchester
+                The Evidence Line: From Study to Primary Proof
               </h2>
             </div>
-            <p className="text-sm text-[#475569] max-w-md">
-              A concise narrative progression—from relocating to the UK in 2023 to earning a Triple Distinction (DDD), completing an EY internship, and publishing a 157-page AI monograph.
-            </p>
+            <div className="flex flex-col sm:items-end gap-2">
+              <p className="text-sm text-[#475569] max-w-md">
+                Every claim is connected to how it was built, how it was tested under failure conditions, and what primary artefact can be inspected.
+              </p>
+              <a
+                href="/experience"
+                onClick={(e) => handleLink(e, '/experience')}
+                className="font-mono text-xs font-semibold text-[#1D4ED8] hover:text-[#0F172A]"
+              >
+                View Full 2023–2026 Career &amp; Education Timeline →
+              </a>
+            </div>
           </div>
 
           <div className="divide-y divide-[#E2E8F0]">
-            {profile.journeyChapters.map((chapter, index) => (
+            {profile.evidenceLineStages.map((stage) => (
               <article
-                key={chapter.id}
-                className="py-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
+                key={stage.id}
+                className="py-7 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
               >
                 <div className="lg:col-span-3 font-mono text-xs space-y-1">
-                  <span className="text-[#1D4ED8] font-semibold block">
-                    CHAPTER 0{index + 1} · {chapter.period}
+                  <span className="text-[#1D4ED8] font-semibold block uppercase">
+                    STAGE {stage.stepNumber} · {stage.stageTitle}
                   </span>
-                  <span className="text-[#64748B] block">{chapter.location}</span>
                 </div>
 
                 <div className="lg:col-span-6 space-y-2">
                   <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#0F172A]">
-                    {chapter.title}
+                    {stage.headline}
                   </h3>
                   <p className="text-base text-[#334155] leading-relaxed">
-                    {chapter.narrative}
+                    {stage.summary}
                   </p>
                 </div>
 
                 <div className="lg:col-span-3 lg:text-right space-y-2">
-                  <p className="text-xs font-mono font-semibold text-[#0F172A]">
-                    {chapter.evidenceLabel}
-                  </p>
-                  {chapter.evidenceHref && (
-                    <div>
-                      <CheckingEndpointLink
-                        href={chapter.evidenceHref}
-                        label="Inspect verified evidence"
-                        onNavigate={onNavigate}
-                      />
-                    </div>
-                  )}
+                  <CheckingEndpointLink
+                    href={stage.primaryRouteHref}
+                    label={stage.primaryRouteLabel}
+                    onNavigate={onNavigate}
+                  />
                 </div>
               </article>
             ))}

@@ -18,7 +18,7 @@ export const Header: React.FC<HeaderProps> = ({ currentRoute, onNavigate }) => {
     {
       label: 'Book',
       path: '/ai-library',
-      active: currentRoute.page === 'book'
+      active: currentRoute.page === 'book' || currentRoute.page === 'book-reader'
     },
     {
       label: 'Work',
@@ -52,7 +52,12 @@ export const Header: React.FC<HeaderProps> = ({ currentRoute, onNavigate }) => {
   const mobileDestinations = [
     { label: 'Home & Launch Stage', path: '/', active: currentRoute.page === 'home' },
     {
-      label: 'The Foundations of Modern AI (Book)',
+      label: 'Read Complete Book Online (170 Pages)',
+      path: '/book/read',
+      active: currentRoute.page === 'book-reader'
+    },
+    {
+      label: 'The Foundations of Modern AI (Book Overview)',
       path: '/ai-library',
       active: currentRoute.page === 'book'
     },

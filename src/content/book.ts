@@ -759,170 +759,258 @@ export const pythonLabResources: PythonLabResource[] = [
   {
     id: 'lab-0',
     labNumber: 'Lab 0',
-    title: 'Watch one setting change (One-parameter gradient update)',
-    pdfPages: 'pp. 111–114',
+    title: 'Lab 0: watch one setting change',
+    pdfPages: 'pp. 113–114',
     conceptTested:
-      'Changing one weight w by a single gradient descent step on squared error and checking whether loss decreases.',
-    pythonVersion: 'Python 3.12.8',
+      'The card-price model predicts w × x. Predict the first update on paper before running. Distinguish the guess made before the update from the new guess after it. This avoids a misleading impression that a rounded final loss is exactly zero.',
+    pythonVersion: 'Python 3.12.8 (build run on 2 December 2026)',
     dependencies: 'None (Python standard library only)',
-    code: `# Lab 0 (pp. 111-114) — The Foundations of Modern AI by Raihan Patel
-x = 2.0
-target = 10.0
-w = 3.0
-learning_rate = 0.05
-
-prediction = w * x
-error = prediction - target
-loss = error ** 2
-grad_w = 2.0 * error * x
-
-w_new = w - learning_rate * grad_w
-new_prediction = w_new * x
-new_loss = (new_prediction - target) ** 2
-
-print(f"before: w={w:.2f}, prediction={prediction:.2f}, loss={loss:.2f}")
-print(f"grad_w={grad_w:.2f}")
-print(f"after:  w={w_new:.2f}, prediction={new_prediction:.2f}, loss={new_loss:.2f}")`,
-    verifiedOutput: `before: w=3.00, prediction=6.00, loss=16.00
-grad_w=-16.00
-after:  w=3.80, prediction=7.60, loss=5.76`,
+    code: `x, target = 2.0, 6.0
+w, rate = 1.0, 0.1
+for step in range(1, 6):
+    guess = w * x
+    loss = (guess - target) ** 2
+    gradient = 2 * (guess - target) * x
+    w = w - rate * gradient
+    new_loss = (w * x - target) ** 2
+    print(f"step {step}: before={loss:.8f}; "
+          f"w={w:.8f}; after={new_loss:.8f}")
+assert abs(w - 2.99936) < 1e-10
+assert w != 3.0
+print("Approaches 3; not exactly 3 after five steps.")`,
+    verifiedOutput: `step 1: before=16.00000000; w=2.60000000; after=0.64000000
+step 2: before=0.64000000; w=2.92000000; after=0.02560000
+step 3: before=0.02560000; w=2.98400000; after=0.00102400
+step 4: before=0.00102400; w=2.99680000; after=0.00004096
+step 5: before=0.00004096; w=2.99936000; after=0.00000164
+Approaches 3; not exactly 3 after five steps.`,
     verificationTakeaway:
-      'A negative gradient (-16.00) means increasing w reduces loss. One step with learning_rate=0.05 moves w from 3.00 to 3.80 and drops loss from 16.00 to 5.76.'
+      'Mistake to investigate: “The display says zero, so the error is exactly zero.” Increase the displayed decimal places. Then try learning rate 1 and inspect the overshoot without expecting the original assertion to pass.'
   },
   {
     id: 'lab-1',
     labNumber: 'Lab 1',
-    title: 'Check a derivative with a tiny nudge (Finite-difference gradient check)',
-    pdfPages: 'pp. 115–118',
+    title: 'Lab 1: check a derivative against small changes',
+    pdfPages: 'pp. 115–117',
     conceptTested:
-      'Verifying an analytical backpropagation derivative against a central finite-difference numerical approximation.',
-    pythonVersion: 'Python 3.12.8',
-    dependencies: 'None (Python standard library only)',
-    code: `# Lab 1 (pp. 115-118) — Finite-difference gradient check
-def loss_fn(w: float) -> float:
-    x, target = 2.0, 10.0
-    return (w * x - target) ** 2
-
-w = 3.0
-eps = 1e-5
-analytic_grad = 2.0 * (w * 2.0 - 10.0) * 2.0
-numeric_grad = (loss_fn(w + eps) - loss_fn(w - eps)) / (2.0 * eps)
-diff = abs(analytic_grad - numeric_grad)
-
-print(f"analytic={analytic_grad:.6f}, numeric={numeric_grad:.6f}, diff={diff:.2e}")
-assert diff < 1e-7, "Gradient check failed!"`,
-    verifiedOutput: `analytic=-16.000000, numeric=-16.000000, diff=1.55e-10`,
+      'A dependency-free version of the original gradient-check idea: a two-input, two-output affine calculation followed by ReLU and a squared loss. Its chosen values stay away from ReLU’s corner.',
+    pythonVersion: 'Python 3.12.8 (build run on 2 December 2026)',
+    dependencies: 'math (Python standard library only)',
+    code: `from math import sqrt
+x = [1.2, -0.7]
+w = [[0.5, -0.3], [0.8, 0.4]]
+b = [0.1, 0.2]
+def forward():
+    z = [sum(x[i] * w[i][j] for i in range(2))
+         + b[j] for j in range(2)]
+    a = [max(0.0, value) for value in z]
+    return 0.5 * sum(v*v for v in a), z, a
+loss, z, a = forward()
+analytic, numeric = [], []
+epsilon = 1e-5
+for i in range(2):
+    for j in range(2):
+        analytic.append(x[i] * a[j]
+                        if z[j] > 0 else 0.0)
+        old = w[i][j]
+        w[i][j] = old + epsilon
+        plus = forward()[0]
+        w[i][j] = old - epsilon
+        minus = forward()[0]
+        w[i][j] = old
+        numeric.append((plus-minus)/(2*epsilon))
+error = sqrt(sum((a-b)**2
+                 for a, b in zip(analytic, numeric)))
+scale = sqrt(sum(a*a for a in analytic))
+relative = error / max(scale, 1e-12)
+print(f"loss={loss:.6f}")
+print("analytic:", analytic)
+print(f"relative gradient error={relative:.3e}")
+assert relative < 1e-7
+assert error < 1e-8
+print("PASS for this input, away from ReLU corners.")`,
+    verifiedOutput: `loss=0.009800
+analytic: [0.16800000000000004, 0.0, -0.09800000000000002, 0.0]
+relative gradient error=6.202e-12
+PASS for this input, away from ReLU corners.`,
     verificationTakeaway:
-      'Never trust a written derivative formula blindly: comparing it against (f(w+eps) - f(w-eps))/(2*eps) catches sign and chain-rule bugs immediately.'
+      'A numerical check can expose an incorrect derivative; one successful example does not prove every implementation correct. Too small a perturbation can suffer rounding; at a corner a derivative may not exist.'
   },
   {
     id: 'lab-2',
     labNumber: 'Lab 2',
-    title: 'Slide a small detector across a grid (1D/2D Convolution & Edge Detection)',
-    pdfPages: 'pp. 119–121',
+    title: 'Lab 2: a shortcut is not a guarantee',
+    pdfPages: 'pp. 118–119',
     conceptTested:
-      'How a shared local kernel detects a sharp boundary transition regardless of where it appears.',
-    pythonVersion: 'Python 3.12.8',
+      'To isolate the derivative, use fifty scalar linear blocks rather than call this a full ResNet training experiment. A plain block has multiplier a; a residual block adds the input, giving multiplier 1 + a.',
+    pythonVersion: 'Python 3.12.8 (build run on 2 December 2026)',
     dependencies: 'None (Python standard library only)',
-    code: `# Lab 2 (pp. 119-121) — Sliding edge detector with shared weights
-signal = [0, 0, 0, 10, 10, 10, 0, 0]
-kernel = [-1, 1]  # detects upward/downward step transitions
-
-responses = [
-    signal[i] * kernel[0] + signal[i + 1] * kernel[1]
-    for i in range(len(signal) - 1)
-]
-print("signal:   ", signal)
-print("responses:", responses)`,
-    verifiedOutput: `signal:    [0, 0, 0, 10, 10, 10, 0, 0]
-responses: [0, 0, 10, 0, 0, -10, 0]`,
+    code: `depth = 50
+plain = 0.1 ** depth
+print(f"plain multiplier 0.1, depth 50: {plain:.3e}")
+for branch in [0.0, 0.1, -0.1, -1.0]:
+    total = (1.0 + branch) ** depth
+    print(f"residual branch {branch:+.1f}: "
+          f"total derivative={total:.6g}")
+def finite_difference(f, x=2.0, eps=1e-5):
+    return (f(x+eps)-f(x-eps))/(2*eps)
+identity = finite_difference(lambda x: x + 0)
+cancel = finite_difference(lambda x: x + (-x))
+assert abs(identity - 1) < 1e-8
+assert cancel == 0
+print("Identity numerical derivative:", round(identity, 6))
+print("Cancellation numerical derivative:", cancel)
+print("PASS: cancellation disproves a guarantee.")`,
+    verifiedOutput: `plain multiplier 0.1, depth 50: 1.000e-50
+residual branch +0.0: total derivative=1
+residual branch +0.1: total derivative=117.391
+residual branch -0.1: total derivative=0.00515378
+residual branch -1.0: total derivative=0
+Identity numerical derivative: 1.0
+Cancellation numerical derivative: 0.0
+PASS: cancellation disproves a guarantee.`,
     verificationTakeaway:
-      'Weight sharing lets a two-number kernel flag the upward edge (+10) at index 2 and downward edge (-10) at index 5 without separate parameters for every position.'
+      'The positive branch can amplify rather than merely preserve the derivative. The negative branch can attenuate it, and branch -1.0 cancels it to 0. Success means giving the cancellation counterexample and replacing “guarantees” with an evidence-backed statement.'
   },
   {
     id: 'lab-3',
     labNumber: 'Lab 3',
-    title: 'Compare a plain chain with a residual path (50-layer gradient flow)',
-    pdfPages: 'pp. 122–125',
+    title: 'Lab 3: calculate causal attention',
+    pdfPages: 'pp. 120–122',
     conceptTested:
-      'Showing how 50 repeated multiplicative factors shrink gradients toward zero, and how a residual path x + F(x) preserves signal—except when F\'(x) = -1.',
-    pythonVersion: 'Python 3.12.8',
-    dependencies: 'None (Python standard library only)',
-    code: `# Lab 3 (pp. 122-125) — 50-layer plain vs residual gradient multiplication
-layers = 50
-plain_grad = 1.0
-residual_grad = 1.0
-cancelled_grad = 1.0
-
-for _ in range(layers):
-    plain_grad *= 0.85           # Plain chain factor < 1
-    residual_grad *= (1.0 + 0.05) # Residual path 1 + F'(x)
-    cancelled_grad *= (1.0 - 1.0) # Cancellation edge case F'(x) = -1
-
-print(f"50-layer plain chain:      {plain_grad:.6e}")
-print(f"50-layer residual (+0.05): {residual_grad:.4f}")
-print(f"50-layer residual (-1.00): {cancelled_grad:.4f}")`,
-    verifiedOutput: `50-layer plain chain:      2.957647e-04
-50-layer residual (+0.05): 11.4674
-50-layer residual (-1.00): 0.0000`,
+      'Queries, keys and values are tiny lists here, not learned embeddings. A causal mask excludes future positions. After softmax, permitted weights sum to one. We also change a future value and check that an earlier output stays unchanged.',
+    pythonVersion: 'Python 3.12.8 (build run on 2 December 2026)',
+    dependencies: 'math (Python standard library only)',
+    code: `from math import exp, sqrt
+q = [[1., 0.], [0., 1.], [1., 1.], [1., -1.]]
+k = [[1., 0.], [0., 1.], [1., 1.], [1., -1.]]
+v = [[10.], [20.], [30.], [40.]]
+def attend(values):
+    all_weights, outputs = [], []
+    for i in range(len(q)):
+        scores = [sum(a*b for a,b in zip(q[i], k[j]))
+                  / sqrt(2) for j in range(i+1)]
+        maximum = max(scores)
+        masses = [exp(s-maximum) for s in scores]
+        weights = [m/sum(masses) for m in masses]
+        padded = weights + [0.] * (len(q)-i-1)
+        all_weights.append(padded)
+        outputs.append(sum(weights[j]*values[j][0]
+                           for j in range(i+1)))
+    return outputs, all_weights
+out, weights = attend(v)
+for i, row in enumerate(weights):
+    print(i, [round(w, 6) for w in row])
+    assert abs(sum(row)-1) < 1e-12
+    assert all(row[j] == 0 for j in range(i+1, 4))
+changed = [row[:] for row in v]
+changed[3][0] = 9999.
+new_out, _ = attend(changed)
+assert out[:3] == new_out[:3]
+print("outputs:", [round(x, 6) for x in out])
+print("PASS: later value cannot affect earlier rows here.")`,
+    verifiedOutput: `0 [1.0, 0.0, 0.0, 0.0]
+1 [0.330238, 0.669762, 0.0, 0.0]
+2 [0.248255, 0.248255, 0.50349, 0.0]
+3 [0.265654, 0.064585, 0.130985, 0.538776]
+outputs: [10.0, 16.697615, 22.552348, 29.42884]
+PASS: later value cannot affect earlier rows here.`,
     verificationTakeaway:
-      'Residual addition provides a direct identity highway, but precision requires noting the mathematical edge case: if F\'(x) approaches -1, 1 + F\'(x) can still cancel.'
+      'Removing a mask can expose future data. This test checks one information path, not an entire training pipeline. Success means pointing to blocked positions and explaining what the perturbation test establishes.'
   },
   {
     id: 'lab-4',
     labNumber: 'Lab 4',
-    title: 'Combine context with causal attention (Preventing future token leakage)',
-    pdfPages: 'pp. 126–129',
+    title: 'Lab 4: schedules and synthetic scaling data',
+    pdfPages: 'pp. 123–125',
     conceptTested:
-      'Verifying that a causal attention mask prevents position t from reading tokens at position t + 1.',
-    pythonVersion: 'Python 3.12.8',
-    dependencies: 'math (Python standard library)',
-    code: `# Lab 4 (pp. 126-129) — Causal self-attention mask verification
-import math
-
-def softmax(scores):
-    m = max(scores)
-    exps = [math.exp(s - m) for s in scores]
-    total = sum(exps)
-    return [e / total for e in exps]
-
-# Raw scores for token index 1 attending to positions [0, 1, 2 (future)]
-raw_scores = [1.2, 1.8, 9.5]
-masked_scores = [1.2, 1.8, -1e9]  # Future token index 2 masked out
-
-weights = softmax(masked_scores)
-print("Causal weights at pos 1:", [round(w, 4) for w in weights])
-assert weights[2] == 0.0, "Future token leaked!"`,
-    verifiedOutput: `Causal weights at pos 1: [0.3543, 0.6457, 0.0]`,
+      'The first calculation is a balanced forward-only pipeline. The second fits an invented teaching dataset: those four losses were not measured by training models. Reproducing a fitted line is not evidence that a billion-parameter system will achieve the forecast.',
+    pythonVersion: 'Python 3.12.8 (build run on 2 December 2026)',
+    dependencies: 'math (Python standard library only)',
+    code: `from math import log10
+stages = 8
+for microbatches in [1, 8, 16, 32, 64]:
+    idle = (stages-1)/(microbatches+stages-1)
+    print(f"microbatches={microbatches:2}; "
+          f"toy idle={100*idle:.3f}%")
+assert abs((7/39)*100 - 17.9487179487) < 1e-8
+# Invented pilot losses: no model training occurred.
+sizes = [1e6, 5e6, 20e6, 80e6]
+losses = [3.95, 3.48, 3.12, 2.81]
+xs = [log10(n) for n in sizes]
+ys = [log10(loss) for loss in losses]
+xbar, ybar = sum(xs)/4, sum(ys)/4
+slope = sum((x-xbar)*(y-ybar)
+            for x,y in zip(xs,ys))
+slope /= sum((x-xbar)**2 for x in xs)
+intercept = ybar - slope*xbar
+forecast = 10**(slope*log10(1e9)+intercept)
+print(f"synthetic fitted exponent={-slope:.6f}")
+print(f"unvalidated extrapolated loss={forecast:.6f}")
+assert slope < 0
+print("Calculation passed; forecast is not validated.")`,
+    verifiedOutput: `microbatches= 1; toy idle=87.500%
+microbatches= 8; toy idle=46.667%
+microbatches=16; toy idle=30.435%
+microbatches=32; toy idle=17.949%
+microbatches=64; toy idle=9.859%
+synthetic fitted exponent=0.077832
+unvalidated extrapolated loss=2.305206
+Calculation passed; forecast is not validated.`,
     verificationTakeaway:
-      'Even when a future token has a high raw similarity score (9.5), the causal mask forces its attention weight to 0.0 so autoregressive prediction cannot cheat.'
+      'Change one invented loss and watch the extrapolation move. A real scaling study needs actual runs, controlled budgets and independent checks. Success means distinguishing a calculated schedule, fitted parameters and a claim requiring empirical evidence.'
   },
   {
     id: 'lab-5',
     labNumber: 'Lab 5',
-    title: 'Pattern, randomness and compression (Kolmogorov & MDL proxy check)',
-    pdfPages: 'pp. 130–133',
+    title: 'Lab 5: a mixing toy and representation choices',
+    pdfPages: 'pp. 126–128',
     conceptTested:
-      'Comparing compressed byte lengths of a structured repeating sequence vs a pseudo-random sequence of identical length using zlib.',
-    pythonVersion: 'Python 3.12.8',
-    dependencies: 'zlib, random (Python standard library)',
-    code: `# Lab 5 (pp. 130-133) — Structured pattern vs random sequence compression
+      'This local-swap grid is inspired by the coffee discussion; it does not reproduce the paper’s automaton or fluid physics. We preserve the number of ones, compare raw and coarse representations, and disclose the compressor.',
+    pythonVersion: 'Python 3.12.8 (build run on 2 December 2026)',
+    dependencies: 'random, zlib (Python standard library only)',
+    code: `import random
 import zlib
-import random
-
 rng = random.Random(42)
-structured = ("ABCD" * 500).encode("utf-8")
-random_seq = "".join(rng.choice("ABCD") for _ in range(2000)).encode("utf-8")
-
-c_struct = len(zlib.compress(structured))
-c_rand = len(zlib.compress(random_seq))
-
-print(f"Raw length: {len(structured)} bytes each")
-print(f"Compressed structured: {c_struct} bytes | Compressed random: {c_rand} bytes")`,
-    verifiedOutput: `Raw length: 2000 bytes each
-Compressed structured: 29 bytes | Compressed random: 619 bytes`,
+n, block = 24, 4
+grid = [[int(r < n//2) for c in range(n)]
+        for r in range(n)]
+original_ones = sum(map(sum, grid))
+def report(step):
+    assert sum(map(sum, grid)) == original_ones
+    raw = bytes(value for row in grid for value in row)
+    coarse = []
+    for r in range(0, n, block):
+        for c in range(0, n, block):
+            total = sum(grid[i][j]
+                        for i in range(r, r+block)
+                        for j in range(c, c+block))
+            coarse.append(total*15//(block*block))
+    print(f"step={step:5}; "
+          f"raw zlib={len(zlib.compress(raw))}; "
+          f"coarse zlib={len(zlib.compress(bytes(coarse)))}")
+report(0)
+checkpoints = {5000, 20000, 60000}
+for step in range(1, 60001):
+    r, c = rng.randrange(n), rng.randrange(n)
+    if rng.randrange(2):
+        rr, cc = (r+1) % n, c
+    else:
+        rr, cc = r, (c+1) % n
+    grid[r][c], grid[rr][cc] = grid[rr][cc], grid[r][c]
+    if step in checkpoints:
+        report(step)
+assert sum(map(sum, grid)) == original_ones
+print("PASS: count preserved; byte lengths depend on representation.")
+print("zlib runtime:", zlib.ZLIB_RUNTIME_VERSION)`,
+    verifiedOutput: `step=    0; raw zlib=17; coarse zlib=14
+step= 5000; raw zlib=105; coarse zlib=39
+step=20000; raw zlib=129; coarse zlib=38
+step=60000; raw zlib=135; coarse zlib=37
+PASS: count preserved; byte lengths depend on representation.
+zlib runtime: 1.3.1`,
     verificationTakeaway:
-      'A short description exploits regularities in data (29 bytes vs 619 bytes), illustrating Minimum Description Length while keeping clear that gzip size alone is not general intelligence.'
+      'Boundary moves wrap round the grid. The coarse representation averages 4 × 4 blocks and quantises them into sixteen levels. Compressed length includes format overhead and depends on compressor/version. Neither raw nor coarse byte count is an exact Kolmogorov complexity or intelligence score.'
   }
 ];
 

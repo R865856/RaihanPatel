@@ -22,6 +22,8 @@ import {
 } from '../content/book';
 import { employerRoutes, EmployerRouteConfig } from '../content/routes';
 
+import { clampBookPage } from './bookReader';
+
 export type RouteView =
   | { page: 'home' }
   | { page: 'about' }
@@ -33,6 +35,11 @@ export type RouteView =
       editionId?: string;
       chapterId?: string;
       tab?: 'reader' | 'labs' | 'pdf';
+    }
+  | {
+      page: 'book-reader';
+      pageNumber?: number;
+      searchQuery?: string;
     }
   | { page: 'experience' }
   | { page: 'certifications' }
@@ -83,6 +90,27 @@ export function parsePortfolioRoute(pathname: string, search: string = ''): Rout
     cleanPath === '/labs'
   ) {
     return { page: 'cybersecurity-lab' };
+  }
+
+  if (
+    cleanPath === '/book/read' ||
+    cleanPath === '/ai-library/read' ||
+    cleanPath.startsWith('/book/read/') ||
+    cleanPath.startsWith('/ai-library/read/')
+  ) {
+    let rawPage: string | null = params.get('page');
+    if (cleanPath.startsWith('/book/read/')) {
+      rawPage = cleanPath.replace('/book/read/', '').trim() || rawPage;
+    } else if (cleanPath.startsWith('/ai-library/read/')) {
+      rawPage = cleanPath.replace('/ai-library/read/', '').trim() || rawPage;
+    }
+    const pageNumber = rawPage ? clampBookPage(rawPage) : undefined;
+    const searchQuery = params.get('q') || undefined;
+    return {
+      page: 'book-reader',
+      pageNumber,
+      searchQuery
+    };
   }
 
   if (

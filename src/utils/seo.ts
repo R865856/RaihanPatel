@@ -157,13 +157,18 @@ export function getRouteSeoMetadata(route: RouteView): RouteSeoMetadata {
         }
       };
 
-    case 'book': {
+    case 'book':
+    case 'book-reader': {
       const book = bookEditions[0];
+      const isFullReader = route.page === 'book-reader';
+      const pageNum = isFullReader && route.pageNumber ? route.pageNumber : undefined;
       return {
-        title: 'AI Library: The Foundations of Modern AI (157-Page Book & Python Labs) — Raihan Patel',
+        title: isFullReader
+          ? `${ pageNum ? `Page ${pageNum} of 170 · ` : '' }Read Online: The Foundations of Modern AI (170 Pages) — Raihan Patel`
+          : 'AI Library: The Foundations of Modern AI (170-Page Book & Python Labs) — Raihan Patel',
         description:
-          'Read The Foundations of Modern AI by Raihan Patel online or download the 157-page December 2026 PDF. Includes searchable chapters, bookmarks, 27 research works, and 6 Python 3.12.8 labs.',
-        canonicalPath: '/ai-library',
+          'Read all 170 pages of The Foundations of Modern AI by Raihan Patel (Object-only reader-test edition · December 2026) directly online with full-book search, bookmarks, highlights, personal notes, and 6 Python 3.12.8 labs.',
+        canonicalPath: isFullReader ? '/book/read' : '/ai-library',
         robots: 'index, follow',
         ogType: 'book',
         jsonLd: {
@@ -173,9 +178,9 @@ export function getRouteSeoMetadata(route: RouteView): RouteSeoMetadata {
           alternativeHeadline: book.subtitle,
           author: personNode,
           bookEdition: book.editionLine,
-          numberOfPages: book.pageCount,
+          numberOfPages: 170,
           inLanguage: 'en-GB',
-          url: `${BASE_URL}/ai-library`,
+          url: `${BASE_URL}${isFullReader ? '/book/read' : '/ai-library'}`,
           encoding: {
             '@type': 'MediaObject',
             contentUrl: `${BASE_URL}${book.pdfUrl}`,

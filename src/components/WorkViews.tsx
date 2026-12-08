@@ -5,8 +5,7 @@ import {
   WorkCategory,
   postForgeShowcaseData,
   brandVisualAssets,
-  projectVisualMap,
-  cyberLabExercises
+  projectVisualMap
 } from '../content/work';
 import { useGitHubRepoTelemetry } from '../utils/liveTelemetry';
 import { CheckingEndpointLink } from './BrandMark';
@@ -359,7 +358,6 @@ const PostForgeLiveShowcase: React.FC<{
 
 export const WorkIndexView: React.FC<WorkIndexViewProps> = ({ onNavigate }) => {
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
-  const [activeCyberLabIdx, setActiveCyberLabIdx] = useState<number>(0);
   const [lightboxProject, setLightboxProject] = useState<{
     title: string;
     image: string;
@@ -393,9 +391,6 @@ export const WorkIndexView: React.FC<WorkIndexViewProps> = ({ onNavigate }) => {
     e.preventDefault();
     onNavigate(path);
   };
-
-  const activeCyberExercise =
-    cyberLabExercises[activeCyberLabIdx] || cyberLabExercises[0];
 
   return (
     <div className="bg-[#FAF8F5] text-[#0F172A]">
@@ -482,131 +477,35 @@ export const WorkIndexView: React.FC<WorkIndexViewProps> = ({ onNavigate }) => {
         <PostForgeLiveShowcase onNavigate={onNavigate} />
 
         {/* =====================================================================
-            ACT III: DISTINCT CYBERSECURITY ENGINEERING VISUAL TREATMENT
-            Dedicated dark-mode technical showcase for UCEN Manchester & Packet Tracer
+            ACT III: DEDICATED DEFENSIVE CYBERSECURITY LAB GATEWAY
+            Concise cross-reference to /cybersecurity-lab (avoiding duplicate lab command blocks)
            ===================================================================== */}
         <section
           aria-labelledby="cybersecurity-studio-treatment-heading"
-          className="my-16 rounded-3xl bg-[#060D1E] text-white border border-[#38BDF8]/35 shadow-2xl overflow-hidden"
+          className="my-12 rounded-2xl bg-[#060D1E] text-white border border-[#38BDF8]/35 p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-xl"
         >
-          <div className="px-6 py-4 bg-[#09142B] border-b border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
-            <div className="flex items-center gap-2.5">
-              <span className="text-[#38BDF8] font-semibold uppercase tracking-widest">
-                DEFENSIVE CYBERSECURITY ARCHITECTURE · UCEN MANCHESTER
-              </span>
-            </div>
-            <span className="text-[#F5C156]">
-              FdSc Cyber Security (Awarded by Manchester Metropolitan University)
+          <div className="space-y-1.5 max-w-2xl">
+            <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[#38BDF8]">
+              Interactive Defensive Lab Workbench · UCEN Manchester
             </span>
+            <h2
+              id="cybersecurity-studio-treatment-heading"
+              className="font-serif text-2xl font-bold text-white"
+            >
+              Inspect All 4 Cisco Packet Tracer &amp; Container Diagnostic Labs
+            </h2>
+            <p className="text-sm text-slate-300 leading-relaxed">
+              Explore interactive terminal verification sequences for SSHv2 VTY hardening, three-subnet routing diagnostics, and PostgreSQL/Docker container isolation in the dedicated Cybersecurity Lab.
+            </p>
           </div>
-
-          <div className="p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            {/* Left Column (6 cols): Network Topology Blueprint & Interactive Lab Switcher */}
-            <div className="lg:col-span-6 space-y-5">
-              <div className="overflow-hidden rounded-2xl border border-[#38BDF8]/40 bg-[#040814] relative">
-                <div className="aspect-[16/9] w-full overflow-hidden">
-                  <img
-                    src={brandVisualAssets.cyberDefensiveArchitecture}
-                    alt="Defensive cybersecurity three-subnet optical topology with SSHv2 encrypted transport and packet inspection"
-                    referrerPolicy="no-referrer"
-                    className="h-full w-full object-cover object-center"
-                  />
-                </div>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setLightboxProject({
-                      title: 'UCEN Manchester & Cisco Networking Academy Labs',
-                      image: brandVisualAssets.cyberDefensiveArchitecture,
-                      caption:
-                        'Fig. 03 — Cryptographic Transport Hardening (SSHv2 VTY Restriction & Three-Subnet Fault Isolation)',
-                      medium: 'Cisco Packet Tracer · Defensive Threat Detection'
-                    })
-                  }
-                  className="absolute bottom-3 right-3 rounded-lg bg-[#050914]/90 backdrop-blur-md border border-[#38BDF8]/50 px-3 py-1.5 font-mono text-xs font-semibold text-white hover:border-[#F5C156] hover:text-[#F5C156] transition-colors cursor-pointer"
-                >
-                  Inspect Topology Plate ⤢
-                </button>
-              </div>
-
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                {cyberLabExercises.map((lab, idx) => {
-                  const isSelected = idx === activeCyberLabIdx;
-                  return (
-                    <button
-                      key={lab.id}
-                      type="button"
-                      onClick={() => setActiveCyberLabIdx(idx)}
-                      className={`p-2.5 rounded-xl border text-left transition-colors cursor-pointer ${
-                        isSelected
-                          ? 'bg-[#102142] border-[#38BDF8] text-white'
-                          : 'bg-[#081022] border-white/10 text-slate-300 hover:border-white/30'
-                      }`}
-                    >
-                      <span className="block font-mono text-[10px] font-semibold text-[#F5C156]">
-                        {lab.code}
-                      </span>
-                      <span className="mt-0.5 block font-sans text-xs font-semibold truncate">
-                        {lab.domain}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Right Column (6 cols): Interactive Verification Commands & Case Study Entry */}
-            <div className="lg:col-span-6 space-y-5">
-              <div>
-                <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[#F5C156]">
-                  {activeCyberExercise.code} · {activeCyberExercise.environment}
-                </p>
-                <h2
-                  id="cybersecurity-studio-treatment-heading"
-                  className="mt-1.5 font-serif text-2xl sm:text-3xl font-bold text-white leading-snug"
-                >
-                  {activeCyberExercise.title}
-                </h2>
-                <p className="mt-2 text-sm sm:text-base text-slate-300 leading-relaxed">
-                  {activeCyberExercise.objective}
-                </p>
-              </div>
-
-              <div className="rounded-2xl bg-[#040814] border border-white/15 p-4 space-y-2.5 font-mono text-xs">
-                <div className="text-[#38BDF8] font-semibold uppercase tracking-wider text-[11px]">
-                  Verified Commands &amp; Diagnostic Signals
-                </div>
-                {activeCyberExercise.commandsAndChecks.map((cmd, i) => (
-                  <div
-                    key={i}
-                    className="pt-2 first:pt-0 border-t first:border-t-0 border-white/10"
-                  >
-                    <div className="text-slate-300 font-semibold">{cmd.step}</div>
-                    <div className="text-[#F5C156] mt-0.5">$ {cmd.commandOrAction}</div>
-                    <div className="text-slate-400 text-[11px] mt-0.5">
-                      → Signal: {cmd.expectedSignal}
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="pt-2 flex flex-wrap items-center gap-3">
-                <a
-                  href="/projects/ucen-cyber-labs"
-                  onClick={(e) => handleLink(e, '/projects/ucen-cyber-labs')}
-                  className="btn-gold-launch text-xs sm:text-sm px-5 py-2.5 min-h-[44px]"
-                >
-                  Read Cybersecurity Case Study →
-                </a>
-                <a
-                  href="/cybersecurity-lab"
-                  onClick={(e) => handleLink(e, '/cybersecurity-lab')}
-                  className="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-full text-xs sm:text-sm font-semibold text-[#38BDF8] border border-[#38BDF8]/45 bg-[#38BDF8]/10 hover:bg-[#38BDF8] hover:text-[#050914] transition-colors whitespace-nowrap"
-                >
-                  Interactive Lab Workbench
-                </a>
-              </div>
-            </div>
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <a
+              href="/cybersecurity-lab"
+              onClick={(e) => handleLink(e, '/cybersecurity-lab')}
+              className="btn-gold-launch text-xs sm:text-sm px-5 py-2.5 min-h-[44px]"
+            >
+              Open Cybersecurity Lab →
+            </a>
           </div>
         </section>
 
