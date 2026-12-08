@@ -34,12 +34,74 @@ const BookDiagramSvg: React.FC<{
   diagramId: 'origin-process' | 'verify-notice' | 'request-steps';
   caption?: string;
 }> = ({ diagramId, caption }) => {
+  const mobileStepsMap: Record<
+    'origin-process' | 'verify-notice' | 'request-steps',
+    { code: string; title: string; detail: string; highlight?: boolean }[]
+  > = {
+    'origin-process': [
+      { code: '01 · QUESTION', title: 'Public AI Reel', detail: 'Reader replies & real questions' },
+      { code: '02 · THREE ROUTES', title: 'First Use, Skill & Foundations', detail: 'Structured entry points' },
+      { code: '03 · CHECKING', title: 'Numbered Lines L1–L7', detail: 'Exception & line verification' },
+      { code: '04 · PYTHON LABS', title: '6 Verified Scripts', detail: 'Dependency-free Python 3.12.8', highlight: true }
+    ],
+    'verify-notice': [
+      { code: 'SOURCE TEXT (L1–L7)', title: 'Notice Lines & Rules', detail: 'Times · Costs · Step-Free Access' },
+      { code: 'AI REPLY', title: 'Cites Line Numbers', detail: 'References exact lines (e.g. L3, L6, L7)' },
+      { code: 'HUMAN VERIFICATION', title: 'Confirm Every Detail', detail: 'Check source before acting', highlight: true }
+    ],
+    'request-steps': [
+      { code: '1 · SOURCE & GOAL', title: 'Supply Exact Text', detail: 'Give the model the primary source' },
+      { code: '2 · CONSTRAINTS', title: 'Keep Exceptions', detail: 'Require all conditions to remain' },
+      { code: '3 · LINE CITATION', title: 'Cite Source Lines', detail: 'Tie every claim to a line number' },
+      { code: '4 · CHECK', title: 'Human Decision', detail: 'Verify against original text', highlight: true }
+    ]
+  };
+
+  const mobileSteps = mobileStepsMap[diagramId];
+
   return (
-    <figure className="my-6 rounded-[6px] border border-[#E2E8F0] bg-[#F8FAFC] p-5 text-[#0F172A]">
+    <figure className="my-6 rounded-[6px] border border-[#E2E8F0] bg-[#F8FAFC] p-4 sm:p-5 text-[#0F172A]">
+      {/* Mobile Vertical Flow Diagram (below md) */}
+      <div className="md:hidden space-y-2" role="group" aria-label={caption || 'Book process diagram'}>
+        {mobileSteps.map((step, idx) => (
+          <React.Fragment key={step.code}>
+            <div
+              className={`rounded-lg p-3 border ${
+                step.highlight
+                  ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]'
+                  : 'bg-white text-[#0F172A] border-[#CBD5E1]'
+              }`}
+            >
+              <span
+                className={`block font-mono text-[11px] font-semibold ${
+                  step.highlight ? 'text-blue-100' : 'text-[#475569]'
+                }`}
+              >
+                {step.code}
+              </span>
+              <p className="mt-0.5 font-sans text-sm font-bold">{step.title}</p>
+              <p
+                className={`mt-0.5 text-xs ${
+                  step.highlight ? 'text-blue-50' : 'text-[#475569]'
+                }`}
+              >
+                {step.detail}
+              </p>
+            </div>
+            {idx < mobileSteps.length - 1 && (
+              <div aria-hidden="true" className="text-center font-mono text-xs text-[#1D4ED8]">
+                ↓
+              </div>
+            )}
+          </React.Fragment>
+        ))}
+      </div>
+
+      {/* Desktop & Tablet Horizontal SVG Diagram (md and up) */}
       {diagramId === 'origin-process' && (
         <svg
           viewBox="0 0 640 120"
-          className="w-full h-auto"
+          className="hidden md:block w-full h-auto"
           role="img"
           aria-label="Diagram: Four-stage book development process from public question to tested challenges"
         >
@@ -77,7 +139,7 @@ const BookDiagramSvg: React.FC<{
       {diagramId === 'verify-notice' && (
         <svg
           viewBox="0 0 640 120"
-          className="w-full h-auto"
+          className="hidden md:block w-full h-auto"
           role="img"
           aria-label="Diagram: Line-by-line verification comparing L1-L7 community notice against AI reply"
         >
@@ -107,7 +169,7 @@ const BookDiagramSvg: React.FC<{
       {diagramId === 'request-steps' && (
         <svg
           viewBox="0 0 640 120"
-          className="w-full h-auto"
+          className="hidden md:block w-full h-auto"
           role="img"
           aria-label="Diagram: Clear request loop — Context, Task, Source Lines, Constraints, and Verification"
         >
@@ -136,7 +198,7 @@ const BookDiagramSvg: React.FC<{
       )}
 
       {caption && (
-        <figcaption className="mt-2 font-mono text-xs text-[#475569]">
+        <figcaption className="mt-2.5 font-mono text-xs text-[#475569] leading-relaxed">
           Figure: {caption}
         </figcaption>
       )}

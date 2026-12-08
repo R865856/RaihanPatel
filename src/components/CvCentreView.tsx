@@ -119,49 +119,59 @@ export const CvCentreView: React.FC<CvCentreViewProps> = ({
     : `/cv/${activeCv.id}?format=text`;
 
   return (
-    <div className="bg-[#F8FAFC] text-[#0F172A]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
-        {/* Top Header & Role Directory (hidden when printing so printed CV starts cleanly with Raihan Patel) */}
-        <section
-          aria-labelledby="cv-centre-heading"
-          className="no-print pb-10 border-b border-[#E2E8F0]"
+    <div className="bg-[#FAF8F5] text-[#0F172A]">
+      {/* Cohesive Deep Midnight Navy, Warm Gold & Electric Azure Masthead (hidden when printing) */}
+      <section
+        aria-labelledby="cv-centre-heading"
+        className="no-print relative overflow-hidden bg-[#050914] text-white border-b border-white/10"
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 overflow-hidden"
         >
-          <div className="bg-white text-[#0F172A] border border-[#E2E8F0] p-6 sm:p-8 mb-8 shadow-sm">
-            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-              <div>
-                <p className="font-mono text-xs font-semibold uppercase tracking-[0.15em] text-[#475569]">
-                  09 · Career &amp; Dynamic CV Studio (2026–2036)
-                </p>
-                <h1
-                  id="cv-centre-heading"
-                  className="mt-2 font-serif font-semibold text-3xl sm:text-5xl text-[#0F172A] tracking-tight"
-                >
-                  Career &amp; CV Centre
-                </h1>
-                <p className="mt-3 text-base sm:text-lg text-[#475569] max-w-3xl leading-relaxed">
-                  Select any role-specific CV below to inspect verified evidence, switch to plain-text ATS format, print a clean A4 PDF, or open the Live CV Studio to edit profile statements, skills, and experience directly in the browser.
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-3 shrink-0">
+          <div className="absolute -top-24 right-1/4 w-[820px] h-[400px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(56,189,248,0.14)_0%,rgba(229,169,60,0.08)_45%,transparent_75%)]" />
+        </div>
+
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div>
+              <p className="font-mono text-xs font-semibold uppercase tracking-[0.15em] text-[#F5C156]">
+                Career &amp; Dynamic CV Studio · 2026–2036 Architecture
+              </p>
+              <h1
+                id="cv-centre-heading"
+                className="mt-2 font-serif font-bold text-3xl sm:text-5xl text-white tracking-tight"
+              >
+                Role-Specific CVs &amp; Verified <span className="text-[#38BDF8]">Evidence</span>
+              </h1>
+              <p className="mt-3 text-base sm:text-lg text-slate-300 max-w-3xl leading-relaxed">
+                Select any role-specific CV below to inspect verified evidence, switch to plain-text ATS format, print a clean A4 PDF, or open the Live CV Studio to edit profile statements, skills, and experience directly in the browser.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <button
+                type="button"
+                onClick={openEditorForCurrentCv}
+                className="btn-gold-launch text-xs px-5 py-2.5 min-h-[44px]"
+              >
+                {studioEditOpen ? 'Close Live CV Studio' : 'Edit Active CV in Live Studio'}
+              </button>
+              {hasCustomEdits && (
                 <button
                   type="button"
-                  onClick={openEditorForCurrentCv}
-                  className="btn-primary text-xs px-4 py-2.5"
+                  onClick={resetToBaseline}
+                  className="px-4 py-2.5 rounded-full border border-white/25 text-xs font-semibold text-white hover:bg-white/10 transition-colors cursor-pointer"
                 >
-                  {studioEditOpen ? 'Close Live CV Studio' : 'Edit Active CV in Live Studio'}
+                  Reset to Verified Baseline
                 </button>
-                {hasCustomEdits && (
-                  <button
-                    type="button"
-                    onClick={resetToBaseline}
-                    className="btn-secondary text-xs px-3.5 py-2.5"
-                  >
-                    Reset to Verified Baseline
-                  </button>
-                )}
-              </div>
+              )}
             </div>
           </div>
+        </div>
+      </section>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+        <section className="no-print pb-10 border-b border-[#E2E8F0]">
 
           {/* Live CV Studio Editor Drawer */}
           {studioEditOpen && (

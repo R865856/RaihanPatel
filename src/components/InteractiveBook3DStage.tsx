@@ -47,7 +47,6 @@ export const InteractiveBook3DStage: React.FC<InteractiveBook3DStageProps> = ({
   const [isOpen, setIsOpen] = useState<boolean>(false);
   const [autoRotate, setAutoRotate] = useState<boolean>(true);
   const [isDragging, setIsDragging] = useState<boolean>(false);
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState<boolean>(false);
 
   // Synchronized 1..170 page state shared with localStorage and /book/read
   const [activeBookPage, setActiveBookPage] = useState<number>(() => {
@@ -64,6 +63,8 @@ export const InteractiveBook3DStage: React.FC<InteractiveBook3DStageProps> = ({
   const [tocSearchFilter, setTocSearchFilter] = useState<string>('');
   const [turnAnimation, setTurnAnimation] = useState<'next' | 'prev' | null>(null);
   const [leftSpreadMode, setLeftSpreadMode] = useState<'companion-page' | 'reflow-text'>('companion-page');
+  const [isExpandedReader, setIsExpandedReader] = useState<boolean>(false);
+  const [mobilePageViewMode, setMobilePageViewMode] = useState<'page-image' | 'reflow-text'>('page-image');
 
   const dragStartRef = useRef<{
     x: number;
@@ -73,53 +74,74 @@ export const InteractiveBook3DStage: React.FC<InteractiveBook3DStageProps> = ({
     moved: boolean;
   } | null>(null);
 
-  const rotationRef = useRef(rotation);
-  rotationRef.current = rotation;
+  const bookObjectRef = useRef<HTMLDivElement | null>(null);
+  const rotationRef = useRef<{ rx: number; ry: number }>({
+    rx: PRESET_ANGLES[0].rx,
+    ry: PRESET_ANGLES[0].ry
+  });
+  const zoomRef = useRef(zoomLevel);
+  zoomRef.current = zoomLevel;
 
-  // Detect reduced-motion preference
+  // Real, slow continuous 360° 3D orbit animation (10 deg/s = 36s per full 360° revolution)
   useEffect(() => {
-    if (typeof window === 'undefined' || !window.matchMedia) return;
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    setPrefersReducedMotion(mq.matches);
-    const handler = (e: MediaQueryListEvent) => setPrefersReducedMotion(e.matches);
-    mq.addEventListener('change', handler);
-    return () => mq.removeEventListener('change', handler);
-  }, []);
-
-  // Real, slow continuous 360° 3D orbit animation (~50 seconds per full 360° revolution = 7.2 deg/s)
-  useEffect(() => {
-    if (!autoRotate || isOpen || isDragging || prefersReducedMotion) {
+    if (!autoRotate || isOpen || isDragging) {
       return;
     }
 
-    let animationFrameId: number;
-    let lastTimestamp: number | null = null;
-    const DEGREES_PER_SECOND = 7.2; // 360 degrees in 50.0 seconds (within 45-60s target)
+    let animationFrameId: number | null = null;
+    let lastTimeMs = performance.now();
+    const DEGREES_PER_SECOND = 10.0;
 
-    const stepOrbit = (timestamp: number) => {
-      if (lastTimestamp !== null) {
-        const dtSeconds = Math.min(0.1, (timestamp - lastTimestamp) / 1000);
-        const curRy = rotationRef.current.ry;
-        let nextRy = curRy + DEGREES_PER_SECOND * dtSeconds;
+    const advanceOrbit = (nowMs: number) => {
+      const elapsedSeconds = Math.max(0, Math.min(0.15, (nowMs - lastTimeMs) / 1000));
+      lastTimeMs = nowMs;
+
+      if (elapsedSeconds > 0) {
+        let nextRy = rotationRef.current.ry + DEGREES_PER_SECOND * elapsedSeconds;
         if (nextRy > 180) {
           nextRy -= 360;
         }
         const rad = (nextRy * Math.PI) / 180;
         const gentleRx = -3.2 + Math.sin(rad) * 2.2;
+
+        // Store full-precision floats in ref so high-refresh monitors (120Hz/144Hz/240Hz) never lose precision
+        rotationRef.current = { rx: gentleRx, ry: nextRy };
+
+        // Apply directly to the 3D book DOM node for guaranteed 60-240fps hardware-accelerated rotation
+        if (bookObjectRef.current) {
+          bookObjectRef.current.style.transition = 'none';
+          bookObjectRef.current.style.transform = `scale(${zoomRef.current}) rotateX(${gentleRx.toFixed(2)}deg) rotateY(${nextRy.toFixed(2)}deg)`;
+        }
+
         setRotation({
           rx: Number(gentleRx.toFixed(2)),
           ry: Number(nextRy.toFixed(2))
         });
       }
-      lastTimestamp = timestamp;
-      animationFrameId = window.requestAnimationFrame(stepOrbit);
     };
 
-    animationFrameId = window.requestAnimationFrame(stepOrbit);
-    return () => {
-      window.cancelAnimationFrame(animationFrameId);
+    const rafLoop = (timestamp: number) => {
+      advanceOrbit(timestamp);
+      animationFrameId = window.requestAnimationFrame(rafLoop);
     };
-  }, [autoRotate, isOpen, isDragging, prefersReducedMotion]);
+
+    animationFrameId = window.requestAnimationFrame(rafLoop);
+
+    // Heartbeat fallback in case browser/iframe throttles requestAnimationFrame
+    const fallbackIntervalId = window.setInterval(() => {
+      const now = performance.now();
+      if (now - lastTimeMs > 80) {
+        advanceOrbit(now);
+      }
+    }, 50);
+
+    return () => {
+      if (animationFrameId !== null) {
+        window.cancelAnimationFrame(animationFrameId);
+      }
+      window.clearInterval(fallbackIntervalId);
+    };
+  }, [autoRotate, isOpen, isDragging]);
 
   // Synchronize page input & localStorage whenever activeBookPage changes
   useEffect(() => {
@@ -149,6 +171,7 @@ export const InteractiveBook3DStage: React.FC<InteractiveBook3DStageProps> = ({
     setAutoRotate(false);
     setIsOpen(false);
     setIsTocDrawerOpen(false);
+    rotationRef.current = { rx: preset.rx, ry: preset.ry };
     setRotation({ rx: preset.rx, ry: preset.ry });
   };
 
@@ -165,10 +188,12 @@ export const InteractiveBook3DStage: React.FC<InteractiveBook3DStageProps> = ({
     setIsOpen((prev) => {
       const next = !prev;
       if (next) {
+        rotationRef.current = { rx: -1, ry: 0 };
         setRotation({ rx: -1, ry: 0 });
       } else {
         setIsTocDrawerOpen(false);
         const preset = PRESET_ANGLES[angleIndex] || PRESET_ANGLES[0];
+        rotationRef.current = { rx: preset.rx, ry: preset.ry };
         setRotation({ rx: preset.rx, ry: preset.ry });
       }
       return next;
@@ -195,8 +220,8 @@ export const InteractiveBook3DStage: React.FC<InteractiveBook3DStageProps> = ({
     dragStartRef.current = {
       x: e.clientX,
       y: e.clientY,
-      startRx: rotation.rx,
-      startRy: rotation.ry,
+      startRx: rotationRef.current.rx,
+      startRy: rotationRef.current.ry,
       moved: false
     };
   };
@@ -213,6 +238,7 @@ export const InteractiveBook3DStage: React.FC<InteractiveBook3DStageProps> = ({
       if (nextRy > 180) nextRy -= 360;
       if (nextRy < -180) nextRy += 360;
       const nextRx = Math.max(-18, Math.min(20, dragStartRef.current.startRx - dy * 0.25));
+      rotationRef.current = { rx: nextRx, ry: nextRy };
       setRotation({
         rx: Number(nextRx.toFixed(1)),
         ry: Number(nextRy.toFixed(1))
@@ -306,6 +332,7 @@ export const InteractiveBook3DStage: React.FC<InteractiveBook3DStageProps> = ({
           {/* 3D Perspective Viewport — Enlarged for Razor-Sharp Cover Typography Readability */}
           <div className="book-3d-viewport relative z-10 flex items-center justify-center pt-2 pb-12">
             <div
+              ref={bookObjectRef}
               style={{
                 transform: `scale(${zoomLevel}) rotateX(${rotation.rx}deg) rotateY(${rotation.ry}deg)`,
                 transition:
@@ -512,6 +539,20 @@ export const InteractiveBook3DStage: React.FC<InteractiveBook3DStageProps> = ({
                 p. 2 Contents Page
               </button>
 
+              {/* Enlarge 3D Reader Toggle for Comfortable Reading */}
+              <button
+                type="button"
+                onClick={() => setIsExpandedReader((prev) => !prev)}
+                aria-pressed={isExpandedReader}
+                className={`px-2.5 py-1 rounded-lg font-mono text-[11px] font-semibold border transition-colors cursor-pointer ${
+                  isExpandedReader
+                    ? 'bg-[#38BDF8] text-[#050914] border-[#38BDF8]'
+                    : 'bg-[#0B162C] text-[#38BDF8] border-[#38BDF8]/45 hover:bg-[#38BDF8]/15'
+                }`}
+              >
+                {isExpandedReader ? 'Standard 3D Size' : 'Enlarge 3D Reader ⤢'}
+              </button>
+
               {/* Launch Full-Screen Online Reader at exact synchronized page */}
               {onReadOnline && (
                 <button
@@ -587,7 +628,9 @@ export const InteractiveBook3DStage: React.FC<InteractiveBook3DStageProps> = ({
               transformOrigin: 'center top',
               transition: 'transform 300ms cubic-bezier(0.16, 1, 0.3, 1)'
             }}
-            className="relative w-full max-w-[340px] sm:max-w-3xl rounded-xl bg-gradient-to-b from-[#162238] to-[#080E1C] p-2 sm:p-3.5 border-2 border-[#E5A93C]/75 shadow-[0_24px_70px_rgba(0,0,0,0.85)]"
+            className={`relative w-full ${
+              isExpandedReader ? 'max-w-full sm:max-w-5xl' : 'max-w-full sm:max-w-3xl'
+            } rounded-xl bg-gradient-to-b from-[#162238] to-[#080E1C] p-2 sm:p-3.5 border-2 border-[#E5A93C]/75 shadow-[0_24px_70px_rgba(0,0,0,0.85)]`}
           >
             {/* Outer Stacked Archival Page Thickness Rim (Left & Right Page Stack Edges) */}
             <div className="relative grid grid-cols-1 sm:grid-cols-2 rounded-lg overflow-hidden bg-[#FAF6EE] border border-amber-900/30 shadow-inner">
@@ -741,25 +784,111 @@ export const InteractiveBook3DStage: React.FC<InteractiveBook3DStageProps> = ({
                     : ''
                 }`}
               >
-                {/* Right Leaf Running Header */}
-                <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-stone-300 text-[10px] font-mono text-stone-600">
+                {/* Right Leaf Running Header + Mobile Page/Text Switch */}
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-2 mb-2 border-b border-stone-300 text-[10px] font-mono text-stone-600">
                   <span className="font-semibold text-[#0F172A] truncate">
                     ORIGINAL PDF PAGE {activeBookPage} OF {TOTAL_BOOK_PAGES}
                   </span>
-                  <span className="text-[#1D4ED8] font-semibold shrink-0">
-                    {activePageRecord.printedPageNumber
-                      ? `Printed p. ${activePageRecord.printedPageNumber}`
-                      : activePageRecord.printedPageLabel}
-                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <div className="sm:hidden inline-flex rounded bg-stone-200/90 p-0.5">
+                      <button
+                        type="button"
+                        onClick={() => setMobilePageViewMode('page-image')}
+                        className={`px-1.5 py-0.5 rounded text-[10px] cursor-pointer ${
+                          mobilePageViewMode === 'page-image'
+                            ? 'bg-[#0F172A] text-white font-semibold'
+                            : 'text-stone-700'
+                        }`}
+                      >
+                        PDF Page
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setMobilePageViewMode('reflow-text')}
+                        className={`px-1.5 py-0.5 rounded text-[10px] cursor-pointer ${
+                          mobilePageViewMode === 'reflow-text'
+                            ? 'bg-[#0F172A] text-white font-semibold'
+                            : 'text-stone-700'
+                        }`}
+                      >
+                        Reflow Text
+                      </button>
+                    </div>
+                    <span className="text-[#1D4ED8] font-semibold shrink-0">
+                      {activePageRecord.printedPageNumber
+                        ? `Printed p. ${activePageRecord.printedPageNumber}`
+                        : activePageRecord.printedPageLabel}
+                    </span>
+                  </div>
                 </div>
 
-                {/* Original High-Resolution Page Rendering with Interactive Contents Hotspots */}
-                <div className="relative flex-1 flex items-center justify-center overflow-hidden rounded border border-stone-200 bg-white shadow-xs">
+                {/* Original High-Resolution Page Rendering OR Mobile Reflowable Text View */}
+                {mobilePageViewMode === 'reflow-text' ? (
+                  <div className="sm:hidden flex-1 overflow-y-auto pr-1 space-y-2.5 text-xs leading-relaxed text-stone-800 max-h-[380px] rounded border border-stone-200 bg-white p-3">
+                    <div className="font-mono text-[10px] font-semibold uppercase text-[#1D4ED8]">
+                      {activePageRecord.routeGroup} · Page {activeBookPage}
+                    </div>
+                    {activePageRecord.blocks.map((block, bIdx) => {
+                      if (block.type === 'toc-entry' && block.targetPage) {
+                        return (
+                          <button
+                            key={bIdx}
+                            type="button"
+                            onClick={() => navigateToBookPage(block.targetPage!)}
+                            className="w-full text-left px-2.5 py-1.5 rounded bg-stone-50 hover:bg-[#1D4ED8]/10 border border-stone-200 hover:border-[#1D4ED8] flex items-center justify-between gap-2 transition-colors cursor-pointer"
+                          >
+                            <span className="font-serif text-xs font-medium text-stone-900">
+                              {block.text}
+                            </span>
+                            <span className="font-mono text-[10px] font-semibold text-[#1D4ED8] shrink-0">
+                              p. {block.targetPage} →
+                            </span>
+                          </button>
+                        );
+                      }
+                      if (block.type === 'heading' || block.type === 'subheading') {
+                        return (
+                          <h5
+                            key={bIdx}
+                            className="font-serif text-sm font-bold text-stone-950 pt-1"
+                          >
+                            {block.text}
+                          </h5>
+                        );
+                      }
+                      if (block.type === 'code') {
+                        return (
+                          <pre
+                            key={bIdx}
+                            className="p-2 rounded bg-stone-900 text-stone-100 font-mono text-[10px] overflow-x-auto"
+                          >
+                            <code>{block.text}</code>
+                          </pre>
+                        );
+                      }
+                      return (
+                        <p key={bIdx} className="font-serif text-xs text-stone-800 leading-relaxed">
+                          {block.text}
+                        </p>
+                      );
+                    })}
+                  </div>
+                ) : null}
+
+                <div
+                  className={`${
+                    mobilePageViewMode === 'reflow-text' ? 'hidden sm:flex' : 'flex'
+                  } relative flex-1 items-center justify-center overflow-hidden rounded border border-stone-200 bg-white shadow-xs`}
+                >
                   <img
                     src={activePageRecord.pageImageUrl}
                     alt={`Original PDF rendering of Page ${activePageRecord.pageNumber} (${activePageRecord.exactHeading}) from The Foundations of Modern AI`}
                     draggable={false}
-                    className="max-h-[340px] sm:max-h-[380px] lg:max-h-[420px] w-full object-contain select-none"
+                    className={`${
+                      isExpandedReader
+                        ? 'max-h-[460px] sm:max-h-[540px] lg:max-h-[600px]'
+                        : 'max-h-[340px] sm:max-h-[380px] lg:max-h-[420px]'
+                    } w-full object-contain select-none`}
                   />
 
                   {/* Interactive Clickable Hotspots on Contents Pages (Pages 2, 3, 4) & Route Page (Page 10) */}

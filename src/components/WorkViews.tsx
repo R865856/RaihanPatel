@@ -4,11 +4,125 @@ import {
   getCaseStudyBySlug,
   WorkCategory,
   postForgeShowcaseData,
+  postForgeVisualJourney,
+  postForgeProductDecisions,
   brandVisualAssets,
-  projectVisualMap
+  projectVisualMap,
+  TwoLevelExplanation
 } from '../content/work';
 import { useGitHubRepoTelemetry } from '../utils/liveTelemetry';
 import { CheckingEndpointLink } from './BrandMark';
+
+/**
+ * Reusable Two-Level Explanation Switcher:
+ * Level 1 (Default): Plain-English overview + why it matters for any visitor or recruiter.
+ * Level 2 (Expandable): Technical architecture summary + technology tags for engineers.
+ */
+const TwoLevelClarityBox: React.FC<{
+  twoLevel: TwoLevelExplanation;
+  darkSurface?: boolean;
+}> = ({ twoLevel, darkSurface = false }) => {
+  const [mode, setMode] = useState<'simple' | 'technical'>('simple');
+
+  return (
+    <div
+      className={`rounded-2xl border p-4 sm:p-5 space-y-3 ${
+        darkSurface
+          ? 'bg-[#081124] border-white/15 text-white'
+          : 'bg-[#F8FAFC] border-[#E2E8F0] text-[#0F172A]'
+      }`}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-current/10">
+        <span
+          className={`font-mono text-[11px] font-semibold uppercase tracking-wider ${
+            darkSurface ? 'text-[#F5C156]' : 'text-[#1D4ED8]'
+          }`}
+        >
+          {mode === 'simple'
+            ? 'Level 1 · Plain-English Explanation'
+            : 'Level 2 · Technical Architecture & Stack'}
+        </span>
+        <div
+          role="group"
+          aria-label="Explanation depth switcher"
+          className={`inline-flex rounded-lg p-0.5 text-[11px] font-mono border ${
+            darkSurface
+              ? 'bg-[#040812] border-white/15'
+              : 'bg-white border-[#CBD5E1]'
+          }`}
+        >
+          <button
+            type="button"
+            onClick={() => setMode('simple')}
+            className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
+              mode === 'simple'
+                ? darkSurface
+                  ? 'bg-[#E5A93C] text-[#050914] font-semibold'
+                  : 'bg-[#050914] text-[#F5C156] font-semibold'
+                : darkSurface
+                  ? 'text-slate-300 hover:text-white'
+                  : 'text-[#475569] hover:text-[#0F172A]'
+            }`}
+          >
+            Plain English
+          </button>
+          <button
+            type="button"
+            onClick={() => setMode('technical')}
+            className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
+              mode === 'technical'
+                ? darkSurface
+                  ? 'bg-[#38BDF8] text-[#050914] font-semibold'
+                  : 'bg-[#1D4ED8] text-white font-semibold'
+                : darkSurface
+                  ? 'text-slate-300 hover:text-white'
+                  : 'text-[#475569] hover:text-[#0F172A]'
+            }`}
+          >
+            Technical Detail
+          </button>
+        </div>
+      </div>
+
+      {mode === 'simple' ? (
+        <div className="space-y-2 text-sm leading-relaxed">
+          <p className={darkSurface ? 'text-slate-100' : 'text-[#1E293B]'}>
+            <strong className={darkSurface ? 'text-white' : 'text-[#0F172A]'}>
+              What it does:
+            </strong>{' '}
+            {twoLevel.simpleOverview}
+          </p>
+          <p className={darkSurface ? 'text-slate-300' : 'text-[#475569]'}>
+            <strong className={darkSurface ? 'text-[#38BDF8]' : 'text-[#1D4ED8]'}>
+              Why it matters:
+            </strong>{' '}
+            {twoLevel.whyItMatters}
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-3 text-sm leading-relaxed">
+          <p className={darkSurface ? 'text-slate-200' : 'text-[#1E293B]'}>
+            {twoLevel.technicalSummary}
+          </p>
+          <div className="flex flex-wrap items-center gap-1.5 pt-1">
+            {twoLevel.technologiesUsed.map((tech) => (
+              <span
+                key={tech}
+                className={`px-2.5 py-1 rounded-md font-mono text-[11px] border ${
+                  darkSurface
+                    ? 'bg-[#050914] border-white/15 text-[#38BDF8]'
+                    : 'bg-white border-[#CBD5E1] text-[#1D4ED8]'
+                }`}
+              >
+                {tech}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
 
 interface WorkIndexViewProps {
   onNavigate: (path: string) => void;
@@ -140,9 +254,10 @@ const PostForgeLiveShowcase: React.FC<{
               </span>
             </div>
 
+            {/* Desktop Horizontal 3-Stage Architecture Diagram SVG (md and up) */}
             <svg
               viewBox="0 0 660 115"
-              className="w-full h-auto"
+              className="hidden md:block w-full h-auto"
               role="img"
               aria-label="PostForge AI Three-Stage Verification Architecture Diagram"
             >
@@ -218,8 +333,77 @@ const PostForgeLiveShowcase: React.FC<{
               </text>
             </svg>
 
-            {/* Stage Selector Buttons */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            {/* Mobile Vertical 3-Stage Architecture Flow Diagram (below md) — Fixes Screenshot 2 tiny SVG text */}
+            <div
+              className="md:hidden space-y-2"
+              role="group"
+              aria-label="Mobile vertical three-stage verification architecture flow"
+            >
+              {[
+                {
+                  idx: 0,
+                  badge: '01 · APPROVAL GATE',
+                  badgeColor: 'text-[#F5C156]',
+                  title: 'Mobile Dashboard',
+                  sub: 'Human Review + Duplicate Lock'
+                },
+                {
+                  idx: 1,
+                  badge: '02 · WORKFLOW RUNNER',
+                  badgeColor: 'text-[#38BDF8]',
+                  title: 'GitHub Actions Cron',
+                  sub: 'Environment Secrets & Idempotency'
+                },
+                {
+                  idx: 2,
+                  badge: '03 · END-TO-END PROOF',
+                  badgeColor: 'text-[#F5C156]',
+                  title: 'LinkedIn REST API',
+                  sub: 'API Log + Live Feed Render Check'
+                }
+              ].map((mNode, mIdx) => {
+                const isSelected = activeStageIdx === mNode.idx;
+                return (
+                  <React.Fragment key={mNode.badge}>
+                    <button
+                      type="button"
+                      onClick={() => setActiveStageIdx(mNode.idx)}
+                      className={`w-full text-left rounded-xl p-3.5 border transition-colors cursor-pointer ${
+                        isSelected
+                          ? 'bg-[#112244] border-[#E5A93C] shadow-md'
+                          : 'bg-[#060C1A] border-white/15 hover:border-white/30'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className={`font-mono text-xs font-semibold ${mNode.badgeColor}`}>
+                          {mNode.badge}
+                        </span>
+                        <span className="font-mono text-[10px] text-slate-400">
+                          {isSelected ? 'ACTIVE STAGE' : 'Tap to inspect'}
+                        </span>
+                      </div>
+                      <p className="mt-1 font-sans text-sm font-bold text-white">
+                        {mNode.title}
+                      </p>
+                      <p className="mt-0.5 font-mono text-xs text-slate-300">
+                        {mNode.sub}
+                      </p>
+                    </button>
+                    {mIdx < 2 && (
+                      <div
+                        aria-hidden="true"
+                        className="flex items-center justify-center py-0.5 font-mono text-xs text-[#38BDF8]"
+                      >
+                        ↓ Verified Stage Hand-off ↓
+                      </div>
+                    )}
+                  </React.Fragment>
+                );
+              })}
+            </div>
+
+            {/* Stage Selector Buttons (Tablet/Desktop quick selector) */}
+            <div className="hidden md:grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               {postForgeShowcaseData.architectureNodes.map((node, idx) => {
                 const isSelected = idx === activeStageIdx;
                 return (
@@ -246,27 +430,28 @@ const PostForgeLiveShowcase: React.FC<{
 
             {/* Interactive Log & Interface Preview Terminal */}
             <div className="rounded-xl bg-[#040812] border border-white/10 p-4 space-y-2.5 font-mono text-xs">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2">
-                <span className="text-[#F5C156] font-semibold">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 border-b border-white/10 pb-2">
+                <span className="text-[#F5C156] font-semibold break-words">
                   {activeInspection.interfacePreviewTitle}
                 </span>
-                <span className="text-[#38BDF8] text-[11px]">
+                <span className="text-[#38BDF8] text-[11px] break-words">
                   {activeInspection.statusSignal}
                 </span>
               </div>
-              <div className="space-y-1 text-slate-300 text-[11px] leading-relaxed">
+              <div className="space-y-1.5 text-slate-300 text-[11px] leading-relaxed break-words">
                 {activeInspection.logLines.map((line, i) => (
-                  <div key={i}>{line}</div>
+                  <div key={i} className="break-words">{line}</div>
                 ))}
               </div>
-              <p className="pt-2 border-t border-white/10 font-sans text-xs text-slate-300">
+              <p className="pt-2 border-t border-white/10 font-sans text-xs text-slate-300 leading-relaxed">
                 <strong className="text-white">My Contribution:</strong>{' '}
                 {activeInspection.contributionNote}
               </p>
             </div>
           </div>
 
-          <div className="pt-2 flex flex-wrap items-center justify-between gap-4">
+          {/* Desktop Action Links (Preserved in Left Column on lg+; moved to Step 8 at bottom on mobile) */}
+          <div className="hidden lg:flex pt-2 flex-wrap items-center justify-between gap-4">
             <div className="flex flex-wrap items-center gap-3">
               {!isDetailView && onNavigate && (
                 <a
@@ -281,7 +466,7 @@ const PostForgeLiveShowcase: React.FC<{
                 href={telemetry.htmlUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-full text-xs sm:text-sm font-semibold text-white border border-white/25 bg-white/5 hover:bg-white/15 transition-colors whitespace-nowrap"
+                className="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-full text-xs sm:text-sm font-semibold text-white border border-white/25 bg-white/5 hover:bg-white/15 transition-colors"
               >
                 Inspect Code on GitHub ({telemetry.fullName}) ↗
               </a>
@@ -289,28 +474,42 @@ const PostForgeLiveShowcase: React.FC<{
           </div>
         </div>
 
-        {/* Right Column (5 cols): 8K Product Stage Artwork + Real GitHub Commit Stream */}
+        {/* Right Column (5 cols on desktop; Steps 4–8 in single-column mobile order):
+            4. Project image
+            5. Repository information
+            6. Commit history
+            7. Evidence & technical details
+            8. Links to inspect the project */}
         <div className="lg:col-span-5 bg-[#081022] border-t lg:border-t-0 lg:border-l border-white/10 flex flex-col justify-between">
-          <div className="aspect-[16/9] w-full overflow-hidden relative border-b border-white/10">
-            <img
-              src={brandVisualAssets.postforgeFlagshipStage}
-              alt="PostForge AI three-stage verification pipeline hardware and software visualization"
-              referrerPolicy="no-referrer"
-              className="h-full w-full object-cover"
-            />
-            <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between rounded-lg bg-[#050914]/90 backdrop-blur-md border border-white/15 px-3 py-1.5 text-xs font-mono text-white">
-              <span className="font-semibold text-[#F5C156]">{telemetry.fullName}</span>
-              <span className="text-[#38BDF8]">{telemetry.language} · {telemetry.defaultBranch}</span>
+          {/* 4. Project Image + Full-Width Caption */}
+          <div className="border-b border-white/10">
+            <div className="aspect-[16/9] w-full overflow-hidden relative">
+              <img
+                src={brandVisualAssets.postforgeFlagshipStage}
+                alt="PostForge AI three-stage verification pipeline hardware and software visualization"
+                referrerPolicy="no-referrer"
+                className="h-full w-full object-cover"
+              />
+            </div>
+            {/* 5. Repository Information Bar underneath image (full width, never cramped on mobile) */}
+            <div className="px-4 sm:px-6 py-3 bg-[#050914]/95 border-t border-white/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 text-xs font-mono">
+              <span className="font-semibold text-[#F5C156] break-words">
+                Repository: {telemetry.fullName}
+              </span>
+              <span className="text-[#38BDF8]">
+                {telemetry.language} · branch: {telemetry.defaultBranch}
+              </span>
             </div>
           </div>
 
           <div className="p-6 sm:p-8 flex-1 flex flex-col justify-between space-y-6">
+            {/* 6. Commit History */}
             <div>
-              <div className="flex items-center justify-between text-xs font-mono text-slate-300">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 text-xs font-mono text-slate-300">
                 <span className="font-semibold text-[#F5C156] uppercase tracking-wider">
                   Live Repository Commit Stream
                 </span>
-                <span>Last push: {telemetry.pushedAt}</span>
+                <span className="text-slate-400">Last push: {telemetry.pushedAt}</span>
               </div>
 
               <ul className="mt-4 space-y-3">
@@ -319,7 +518,7 @@ const PostForgeLiveShowcase: React.FC<{
                     key={`${commit.sha}-${idx}`}
                     className="rounded-xl bg-[#050914] border border-white/10 p-3.5 text-xs"
                   >
-                    <div className="flex items-center justify-between font-mono text-[#38BDF8]">
+                    <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[#38BDF8]">
                       <a
                         href={commit.url}
                         target="_blank"
@@ -330,7 +529,7 @@ const PostForgeLiveShowcase: React.FC<{
                       </a>
                       <span className="text-slate-400">{commit.date}</span>
                     </div>
-                    <p className="mt-1.5 text-slate-200 line-clamp-2 leading-relaxed">
+                    <p className="mt-1.5 text-slate-200 leading-relaxed break-words">
                       {commit.message}
                     </p>
                   </li>
@@ -338,13 +537,50 @@ const PostForgeLiveShowcase: React.FC<{
               </ul>
             </div>
 
-            <div className="pt-4 border-t border-white/10 flex items-center justify-between text-xs font-mono text-slate-300">
-              <span>Verified HTTP 200 Repository</span>
+            {/* 7. Evidence and Technical Details */}
+            <div className="pt-4 border-t border-white/10 space-y-2 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-slate-300">
+                <span className="text-emerald-400 font-semibold">
+                  ✓ Verified HTTP 200 Public Repository
+                </span>
+                <a
+                  href={`${telemetry.htmlUrl}/actions`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hidden lg:inline-flex font-semibold text-[#F5C156] hover:text-white transition-colors"
+                >
+                  Inspect GitHub Actions ↗
+                </a>
+              </div>
+              <p className="text-slate-400 leading-relaxed">
+                Separates queue status, API response logs, and live rendered LinkedIn feed checks into three independent verification signals.
+              </p>
+            </div>
+
+            {/* 8. Mobile Links to Inspect the Project (Step 8 on mobile single-column flow) */}
+            <div className="lg:hidden pt-3 border-t border-white/10 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5">
+              {!isDetailView && onNavigate && (
+                <a
+                  href="/projects/postforge-ai"
+                  onClick={(e) => handleLink(e, '/projects/postforge-ai')}
+                  className="btn-gold-launch text-xs sm:text-sm px-4 py-2.5 min-h-[44px] text-center justify-center"
+                >
+                  Open Complete PostForge Case Study →
+                </a>
+              )}
+              <a
+                href={telemetry.htmlUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-full text-xs sm:text-sm font-semibold text-white border border-white/25 bg-white/5 hover:bg-white/15 transition-colors text-center"
+              >
+                Inspect Code on GitHub ↗
+              </a>
               <a
                 href={`${telemetry.htmlUrl}/actions`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-semibold text-[#F5C156] hover:text-white transition-colors"
+                className="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-full text-xs sm:text-sm font-semibold text-[#F5C156] border border-[#E5A93C]/40 bg-[#E5A93C]/10 hover:bg-[#E5A93C]/20 transition-colors text-center"
               >
                 Inspect GitHub Actions ↗
               </a>
@@ -586,9 +822,11 @@ export const WorkIndexView: React.FC<WorkIndexViewProps> = ({ onNavigate }) => {
                         Expand Plate ⤢
                       </button>
                     </div>
-                    <div className="flex items-center justify-between text-xs text-[#475569] px-1">
-                      <span className="font-serif italic">{visual.caption}</span>
-                      <span className="font-mono text-[11px] font-semibold text-[#1D4ED8] shrink-0 ml-2">
+                    <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1.5 sm:gap-4 text-xs text-[#475569] px-1">
+                      <span className="font-serif italic leading-relaxed break-words">
+                        {visual.caption}
+                      </span>
+                      <span className="font-mono text-[11px] font-semibold text-[#1D4ED8] break-words sm:text-right">
                         {visual.medium}
                       </span>
                     </div>
@@ -629,6 +867,9 @@ export const WorkIndexView: React.FC<WorkIndexViewProps> = ({ onNavigate }) => {
                     <p className="text-base text-[#334155] leading-relaxed">
                       {study.summary}
                     </p>
+
+                    {/* Two-Level Clarity Model (Plain English by default + Expandable Technical Detail) */}
+                    <TwoLevelClarityBox twoLevel={study.twoLevel} />
 
                     {/* Personal Contribution Highlights */}
                     <div className="rounded-xl bg-white border border-[#E2E8F0] p-4 space-y-2">
@@ -733,6 +974,7 @@ export const CaseStudyDetailView: React.FC<CaseStudyDetailViewProps> = ({
   onNavigate
 }) => {
   const study = getCaseStudyBySlug(slug);
+  const [selectedDecisionNumber, setSelectedDecisionNumber] = useState<1 | 2 | 3 | 4 | 5>(1);
 
   const handleLink = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
     e.preventDefault();
@@ -766,6 +1008,10 @@ export const CaseStudyDetailView: React.FC<CaseStudyDetailViewProps> = ({
     caption: 'Fig. 01 — Technical System Composition',
     medium: study.environmentType
   };
+
+  const activeDecision =
+    postForgeProductDecisions.find((d) => d.number === selectedDecisionNumber) ||
+    postForgeProductDecisions[0];
 
   return (
     <div className="bg-[#FAF8F5] text-[#0F172A]">
@@ -831,9 +1077,11 @@ export const CaseStudyDetailView: React.FC<CaseStudyDetailViewProps> = ({
                     className="h-full w-full object-cover"
                   />
                 </div>
-                <div className="px-4 py-3 border-t border-white/10 flex items-center justify-between text-xs text-slate-300">
-                  <span className="font-serif italic">{visual.caption}</span>
-                  <span className="font-mono text-[11px] text-[#38BDF8] shrink-0 ml-2">
+                <div className="px-4 py-3 border-t border-white/10 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1.5 sm:gap-4 text-xs text-slate-300">
+                  <span className="font-serif italic leading-relaxed break-words">
+                    {visual.caption}
+                  </span>
+                  <span className="font-mono text-[11px] text-[#38BDF8] break-words sm:text-right">
                     {visual.medium}
                   </span>
                 </div>
@@ -843,84 +1091,352 @@ export const CaseStudyDetailView: React.FC<CaseStudyDetailViewProps> = ({
         </div>
       </section>
 
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        {study.slug === 'postforge-ai' && <PostForgeLiveShowcase isDetailView />}
+      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 space-y-12">
+        {/* Two-Level Clarity Box (Plain-English Overview + Technical Detail Toggle) */}
+        <TwoLevelClarityBox twoLevel={study.twoLevel} />
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-          <div className="lg:col-span-8 divide-y divide-[#E2E8F0] bg-white rounded-2xl border border-[#E2E8F0] p-6 sm:p-10 shadow-xs">
-            <section className="pb-10">
-              <h2 className="font-mono text-xs font-semibold uppercase tracking-widest text-[#1D4ED8]">
-                01. The Engineering Problem &amp; Context
-              </h2>
-              <div className="mt-4 space-y-4 text-base sm:text-lg text-[#1E293B] leading-relaxed">
-                {study.editorialSections.problem.map((p, idx) => (
-                  <p key={idx}>{p}</p>
+        {/* Flagship PostForge AI Deep Dive: Live Showcase + 7-Step Journey + 5 Product Decisions */}
+        {study.slug === 'postforge-ai' && (
+          <div className="space-y-12">
+            <PostForgeLiveShowcase isDetailView />
+
+            {/* 7-Step Visual Product Journey: Idea → Create → Review → Approve → Schedule → Publish → Verify */}
+            <section
+              aria-labelledby="postforge-journey-heading"
+              className="rounded-3xl bg-white border border-[#E2E8F0] p-6 sm:p-10 shadow-xs space-y-6"
+            >
+              <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-[#E2E8F0]">
+                <div>
+                  <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[#1D4ED8]">
+                    End-to-End Product Flow · 7 Verified Stages
+                  </p>
+                  <h2
+                    id="postforge-journey-heading"
+                    className="mt-1 font-serif text-2xl sm:text-3xl font-bold text-[#0F172A]"
+                  >
+                    How a Post Moves from Idea to Verified Publication
+                  </h2>
+                </div>
+                <span className="font-mono text-xs text-[#475569]">
+                  Idea → Create → Review → Approve → Schedule → Publish → Verify
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3">
+                {postForgeVisualJourney.map((step) => (
+                  <div
+                    key={step.stepNumber}
+                    className="rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] p-4 flex flex-col justify-between space-y-3"
+                  >
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between font-mono text-xs">
+                        <span className="font-bold text-[#1D4ED8]">{step.stepNumber}</span>
+                        {step.relatedDecisionNumber && (
+                          <button
+                            type="button"
+                            onClick={() => setSelectedDecisionNumber(step.relatedDecisionNumber!)}
+                            className="text-[10px] text-[#0F172A] bg-[#E5A93C]/25 px-1.5 py-0.5 rounded font-semibold hover:bg-[#E5A93C]/45 cursor-pointer"
+                          >
+                            Decision #{step.relatedDecisionNumber}
+                          </button>
+                        )}
+                      </div>
+                      <h3 className="font-serif text-lg font-bold text-[#0F172A]">
+                        {step.stage}
+                      </h3>
+                      <p className="text-xs text-[#1E293B] leading-relaxed">
+                        {step.simpleSummary}
+                      </p>
+                    </div>
+                    <div className="pt-2.5 border-t border-[#E2E8F0] space-y-1">
+                      <p className="text-[11px] text-[#475569] leading-snug">
+                        <strong className="text-[#0F172A]">Why:</strong> {step.visitorBenefit}
+                      </p>
+                    </div>
+                  </div>
                 ))}
               </div>
             </section>
 
-            <section className="py-10">
-              <h2 className="font-mono text-xs font-semibold uppercase tracking-widest text-[#1D4ED8]">
-                02. My Personal Contribution
-              </h2>
-              <ul className="mt-4 space-y-3 text-base text-[#1E293B] leading-relaxed">
-                {study.editorialSections.personalContribution.map((item, idx) => (
-                  <li key={idx} className="flex items-start gap-3">
-                    <span className="font-mono text-xs font-bold text-[#1D4ED8] mt-1">
-                      0{idx + 1}
-                    </span>
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
+            {/* 5 Core Product Decisions (with all 8 engineering & UX dimensions) */}
+            <section
+              aria-labelledby="postforge-decisions-heading"
+              className="rounded-3xl bg-[#050914] text-white border border-[#1E293B] p-6 sm:p-10 shadow-2xl space-y-8"
+            >
+              <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-white/10">
+                <div>
+                  <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[#F5C156]">
+                    Product Engineering &amp; UX Architecture · 5 Core Decisions
+                  </p>
+                  <h2
+                    id="postforge-decisions-heading"
+                    className="mt-1 font-serif text-2xl sm:text-3xl font-bold text-white"
+                  >
+                    Five Product Decisions That Prevent Silent Automation Failures
+                  </h2>
+                </div>
+                <span className="font-mono text-xs text-[#38BDF8]">
+                  Select any decision below to inspect the problem, trade-offs, and test proof
+                </span>
+              </div>
 
-            <section className="py-10">
-              <h2 className="font-mono text-xs font-semibold uppercase tracking-widest text-[#1D4ED8]">
-                03. Verification &amp; Outcomes
-              </h2>
-              <ul className="mt-4 space-y-3 text-base text-[#1E293B] leading-relaxed">
-                {study.editorialSections.howChecked.map((item, idx) => (
-                  <li key={idx} className="flex items-start gap-3">
-                    <span className="font-mono text-xs font-bold text-[#1D4ED8] mt-1">
-                      0{idx + 1}
-                    </span>
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
+              {/* 5 Decision Selector Tabs */}
+              <div className="grid grid-cols-1 sm:grid-cols-5 gap-2.5">
+                {postForgeProductDecisions.map((dec) => {
+                  const isActive = dec.number === activeDecision.number;
+                  return (
+                    <button
+                      key={dec.number}
+                      type="button"
+                      onClick={() => setSelectedDecisionNumber(dec.number)}
+                      className={`p-3.5 rounded-2xl border text-left transition-colors cursor-pointer flex flex-col justify-between ${
+                        isActive
+                          ? 'bg-[#112244] border-[#E5A93C] text-white shadow-lg'
+                          : 'bg-[#081022] border-white/10 text-slate-300 hover:border-white/30 hover:text-white'
+                      }`}
+                    >
+                      <span className="font-mono text-[11px] font-semibold text-[#F5C156]">
+                        DECISION 0{dec.number}
+                      </span>
+                      <span className="mt-1 font-serif text-sm font-bold leading-snug">
+                        {dec.title}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
 
-            <section className="py-10">
-              <h2 className="font-mono text-xs font-semibold uppercase tracking-widest text-[#1D4ED8]">
-                04. Inspectable Primary Evidence
-              </h2>
-              <ul className="mt-4 space-y-3 text-base text-[#1E293B] leading-relaxed">
-                {study.editorialSections.inspectableEvidence.map((item, idx) => (
-                  <li key={idx} className="flex items-start gap-3">
-                    <span className="font-mono text-xs font-bold text-[#1D4ED8] mt-1">
-                      0{idx + 1}
+              {/* Active Decision 8-Dimension Dossier */}
+              <div className="rounded-2xl bg-[#081124] border border-white/15 p-6 sm:p-8 space-y-6">
+                <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-white/10">
+                  <div>
+                    <span className="font-mono text-xs font-semibold text-[#F5C156]">
+                      DECISION 0{activeDecision.number} · {activeDecision.verifiedStatus.toUpperCase()}
                     </span>
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
+                    <h3 className="mt-1 font-serif text-2xl font-bold text-white">
+                      {activeDecision.title} — {activeDecision.whyHeadline}
+                    </h3>
+                  </div>
+                </div>
 
-            <section className="pt-10">
-              <h2 className="font-mono text-xs font-semibold uppercase tracking-widest text-[#1D4ED8]">
-                05. Next Engineering Iterations
-              </h2>
-              <ul className="mt-4 space-y-3 text-base text-[#1E293B] leading-relaxed">
-                {study.editorialSections.whatToImprove.map((item, idx) => (
-                  <li key={idx} className="flex items-start gap-3">
-                    <span className="font-mono text-xs font-bold text-[#1D4ED8] mt-1">
-                      0{idx + 1}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm leading-relaxed">
+                  <div className="rounded-xl bg-[#050914] border border-white/10 p-4 space-y-1.5">
+                    <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#F5C156]">
+                      1. Original Problem
                     </span>
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
+                    <p className="text-slate-200">{activeDecision.originalProblem}</p>
+                  </div>
+                  <div className="rounded-xl bg-[#050914] border border-white/10 p-4 space-y-1.5">
+                    <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#38BDF8]">
+                      2. Decision Made
+                    </span>
+                    <p className="text-slate-200">{activeDecision.decisionMade}</p>
+                  </div>
+                  <div className="rounded-xl bg-[#050914] border border-white/10 p-4 space-y-1.5">
+                    <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#F5C156]">
+                      3. Why Chosen
+                    </span>
+                    <p className="text-slate-200">{activeDecision.whyChosen}</p>
+                  </div>
+                  <div className="rounded-xl bg-[#050914] border border-white/10 p-4 space-y-1.5">
+                    <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#38BDF8]">
+                      4. Alternatives &amp; Limitations
+                    </span>
+                    <p className="text-slate-200">{activeDecision.alternativesAndLimitations}</p>
+                  </div>
+                  <div className="rounded-xl bg-[#050914] border border-white/10 p-4 space-y-1.5">
+                    <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#F5C156]">
+                      5. How Implemented
+                    </span>
+                    <p className="text-slate-200">{activeDecision.howImplemented}</p>
+                  </div>
+                  <div className="rounded-xl bg-[#050914] border border-white/10 p-4 space-y-1.5">
+                    <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#38BDF8]">
+                      6. How Tested &amp; Verified
+                    </span>
+                    <p className="text-slate-200">{activeDecision.howTested}</p>
+                  </div>
+                  <div className="rounded-xl bg-[#050914] border border-white/10 p-4 space-y-1.5">
+                    <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#F5C156]">
+                      7. My Personal Contribution
+                    </span>
+                    <p className="text-slate-200">{activeDecision.personalContribution}</p>
+                  </div>
+                  <div className="rounded-xl bg-[#050914] border border-white/10 p-4 space-y-1.5">
+                    <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#38BDF8]">
+                      8. What I Learned
+                    </span>
+                    <p className="text-slate-200">{activeDecision.whatILearned}</p>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+          <div className="lg:col-span-8 space-y-10">
+            <div className="divide-y divide-[#E2E8F0] bg-white rounded-2xl border border-[#E2E8F0] p-6 sm:p-10 shadow-xs">
+              <section className="pb-10">
+                <h2 className="font-mono text-xs font-semibold uppercase tracking-widest text-[#1D4ED8]">
+                  01. The Engineering Problem &amp; Context
+                </h2>
+                <div className="mt-4 space-y-4 text-base sm:text-lg text-[#1E293B] leading-relaxed">
+                  {study.editorialSections.problem.map((p, idx) => (
+                    <p key={idx}>{p}</p>
+                  ))}
+                </div>
+              </section>
+
+              <section className="py-10">
+                <h2 className="font-mono text-xs font-semibold uppercase tracking-widest text-[#1D4ED8]">
+                  02. My Personal Contribution
+                </h2>
+                <ul className="mt-4 space-y-3 text-base text-[#1E293B] leading-relaxed">
+                  {study.editorialSections.personalContribution.map((item, idx) => (
+                    <li key={idx} className="flex items-start gap-3">
+                      <span className="font-mono text-xs font-bold text-[#1D4ED8] mt-1">
+                        0{idx + 1}
+                      </span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+
+              <section className="py-10">
+                <h2 className="font-mono text-xs font-semibold uppercase tracking-widest text-[#1D4ED8]">
+                  03. Verification &amp; Outcomes
+                </h2>
+                <ul className="mt-4 space-y-3 text-base text-[#1E293B] leading-relaxed">
+                  {study.editorialSections.howChecked.map((item, idx) => (
+                    <li key={idx} className="flex items-start gap-3">
+                      <span className="font-mono text-xs font-bold text-[#1D4ED8] mt-1">
+                        0{idx + 1}
+                      </span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+
+              <section className="py-10">
+                <h2 className="font-mono text-xs font-semibold uppercase tracking-widest text-[#1D4ED8]">
+                  04. Inspectable Primary Evidence
+                </h2>
+                <ul className="mt-4 space-y-3 text-base text-[#1E293B] leading-relaxed">
+                  {study.editorialSections.inspectableEvidence.map((item, idx) => (
+                    <li key={idx} className="flex items-start gap-3">
+                      <span className="font-mono text-xs font-bold text-[#1D4ED8] mt-1">
+                        0{idx + 1}
+                      </span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+
+              <section className="pt-10">
+                <h2 className="font-mono text-xs font-semibold uppercase tracking-widest text-[#1D4ED8]">
+                  05. Next Engineering Iterations
+                </h2>
+                <ul className="mt-4 space-y-3 text-base text-[#1E293B] leading-relaxed">
+                  {study.editorialSections.whatToImprove.map((item, idx) => (
+                    <li key={idx} className="flex items-start gap-3">
+                      <span className="font-mono text-xs font-bold text-[#1D4ED8] mt-1">
+                        0{idx + 1}
+                      </span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            </div>
+
+            {/* Six-Part Transparent Evidence Ledger (Planned / Personal / AI-Assisted / Tools / Tested / In Progress) */}
+            <section
+              aria-labelledby="six-part-evidence-ledger-heading"
+              className="rounded-2xl bg-white border border-[#E2E8F0] p-6 sm:p-10 shadow-xs space-y-6"
+            >
+              <div className="pb-4 border-b border-[#E2E8F0]">
+                <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[#1D4ED8]">
+                  06. Six-Part Transparent Evidence Ledger
+                </p>
+                <h2
+                  id="six-part-evidence-ledger-heading"
+                  className="mt-1 font-serif text-2xl font-bold text-[#0F172A]"
+                >
+                  Clear Attribution Across Planning, Personal Engineering, Tooling &amp; Testing
+                </h2>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5 text-sm leading-relaxed">
+                <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-4 space-y-2">
+                  <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#1D4ED8] block">
+                    1. What I Planned
+                  </span>
+                  <ul className="list-disc pl-4 space-y-1 text-[#1E293B]">
+                    {study.evidenceLedger.whatIPlanned.map((item, idx) => (
+                      <li key={idx}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-4 space-y-2">
+                  <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#1D4ED8] block">
+                    2. What I Personally Completed
+                  </span>
+                  <ul className="list-disc pl-4 space-y-1 text-[#1E293B]">
+                    {study.evidenceLedger.whatIPersonallyCompleted.map((item, idx) => (
+                      <li key={idx}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-4 space-y-2">
+                  <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#475569] block">
+                    3. What I Completed with AI Assistance
+                  </span>
+                  <ul className="list-disc pl-4 space-y-1 text-[#334155]">
+                    {study.evidenceLedger.whatICompletedWithAiAssistance.map((item, idx) => (
+                      <li key={idx}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-4 space-y-2">
+                  <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#475569] block">
+                    4. What Existing Tools &amp; Platforms Provided
+                  </span>
+                  <ul className="list-disc pl-4 space-y-1 text-[#334155]">
+                    {study.evidenceLedger.whatExistingToolsProvided.map((item, idx) => (
+                      <li key={idx}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-4 space-y-2">
+                  <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#1D4ED8] block">
+                    5. What Has Actually Been Tested
+                  </span>
+                  <ul className="list-disc pl-4 space-y-1 text-[#1E293B]">
+                    {study.evidenceLedger.whatHasActuallyBeenTested.map((item, idx) => (
+                      <li key={idx}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-4 space-y-2">
+                  <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#475569] block">
+                    6. What Is Still Being Developed
+                  </span>
+                  <ul className="list-disc pl-4 space-y-1 text-[#334155]">
+                    {study.evidenceLedger.whatIsStillBeingDeveloped.map((item, idx) => (
+                      <li key={idx}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
             </section>
           </div>
 

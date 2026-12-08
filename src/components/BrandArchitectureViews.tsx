@@ -127,11 +127,11 @@ export const AboutJourneyView: React.FC<NavProps> = ({ onNavigate }) => {
                     className="h-full w-full object-cover object-center"
                   />
                 </div>
-                <figcaption className="px-5 py-3.5 border-t border-white/10 flex items-center justify-between text-xs text-slate-300">
-                  <span className="font-serif italic">
+                <figcaption className="px-5 py-3.5 border-t border-white/10 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1.5 sm:gap-4 text-xs text-slate-300">
+                  <span className="font-serif italic leading-relaxed break-words">
                     Fig. A1 — Three Interlocking Pillars: Software Systems, Defensive Security &amp; Authorship
                   </span>
-                  <span className="font-mono font-semibold text-[#F5C156] shrink-0 ml-2">
+                  <span className="font-mono font-semibold text-[#F5C156] sm:text-right">
                     MANCHESTER
                   </span>
                 </figcaption>
@@ -364,7 +364,7 @@ export const CybersecurityLabView: React.FC<NavProps> = ({ onNavigate }) => {
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover object-center"
                 />
-                <div className="absolute bottom-3 left-3 right-3 rounded-lg bg-[#050914]/90 backdrop-blur-md border border-white/15 px-3 py-1.5 flex items-center justify-between font-mono text-[11px] text-white">
+                <div className="absolute bottom-3 left-3 right-3 rounded-lg bg-[#050914]/90 backdrop-blur-md border border-white/15 px-3 py-1.5 flex flex-wrap items-center justify-between gap-1 font-mono text-[11px] text-white">
                   <span className="font-semibold text-[#F5C156]">UCEN MANCHESTER · CISCO NETACAD</span>
                   <span className="text-[#38BDF8]">4 VERIFIED LABS</span>
                 </div>
@@ -570,11 +570,11 @@ export const ExperienceView: React.FC<NavProps> = ({ onNavigate }) => {
                     className="h-full w-full object-cover object-center"
                   />
                 </div>
-                <figcaption className="px-4 py-3 border-t border-white/10 flex items-center justify-between text-xs text-slate-300">
-                  <span className="font-serif italic">
+                <figcaption className="px-4 py-3 border-t border-white/10 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1.5 sm:gap-4 text-xs text-slate-300">
+                  <span className="font-serif italic leading-relaxed break-words">
                     Fig. X1 — Manchester · Bali · Commercial &amp; Academic Trajectory
                   </span>
-                  <span className="font-mono text-[11px] text-[#F5C156] shrink-0 ml-2">
+                  <span className="font-mono text-[11px] text-[#F5C156] sm:text-right">
                     2023–2026
                   </span>
                 </figcaption>
@@ -1488,9 +1488,9 @@ export const InsightsView: React.FC<{
                   className="h-full w-full object-cover object-center"
                 />
               </div>
-              <figcaption className="px-5 py-3 border-t border-white/10 flex items-center justify-between text-xs text-slate-300">
-                <span className="font-serif italic">{activeVisual.caption}</span>
-                <span className="font-mono text-[11px] text-[#38BDF8] shrink-0 ml-2">
+              <figcaption className="px-5 py-3 border-t border-white/10 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1.5 sm:gap-4 text-xs text-slate-300">
+                <span className="font-serif italic leading-relaxed break-words">{activeVisual.caption}</span>
+                <span className="font-mono text-[11px] text-[#38BDF8] sm:text-right">
                   By Raihan Patel
                 </span>
               </figcaption>
@@ -1809,9 +1809,9 @@ export const InsightsView: React.FC<{
                     className="h-full w-full object-cover object-center"
                   />
                 </div>
-                <div className="px-6 py-4 bg-[#081022] border-t border-white/10 flex items-center justify-between text-xs text-slate-300">
-                  <span className="font-serif italic">{leadVisual.caption}</span>
-                  <span className="font-mono text-[11px] text-[#F5C156] shrink-0 ml-2">
+                <div className="px-6 py-4 bg-[#081022] border-t border-white/10 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1.5 sm:gap-4 text-xs text-slate-300">
+                  <span className="font-serif italic leading-relaxed break-words">{leadVisual.caption}</span>
+                  <span className="font-mono text-[11px] text-[#F5C156] sm:text-right">
                     {leadVisual.issueNumber}
                   </span>
                 </div>

@@ -97,15 +97,15 @@ export const Header: React.FC<HeaderProps> = ({ currentRoute, onNavigate }) => {
 
   return (
     <header className="no-print sticky top-0 z-40 border-b border-white/10 bg-[#050914]/95 text-white backdrop-blur-md">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex h-16 items-center justify-between gap-8">
+      <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
+        <div className="flex h-16 items-center justify-between gap-2 sm:gap-8">
           {/* Zone 1: Single-line Brand Wordmark (HOME) */}
           <a
             href="/"
             onClick={(e) => handleNav(e, '/')}
-            className="inline-flex items-center gap-3 text-base sm:text-lg font-bold tracking-tight text-white hover:text-[#38BDF8] transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-2 sm:gap-3 text-sm sm:text-lg font-bold tracking-tight text-white hover:text-[#38BDF8] transition-colors whitespace-nowrap shrink-0"
           >
-            <RpMonogram size={30} />
+            <RpMonogram size={28} />
             <span>Raihan Patel</span>
           </a>
 
@@ -132,11 +132,11 @@ export const Header: React.FC<HeaderProps> = ({ currentRoute, onNavigate }) => {
           </nav>
 
           {/* Zone 3: 1 Primary Action (Contact) + Mobile Drawer Toggle */}
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <a
               href="/contact"
               onClick={(e) => handleNav(e, '/contact')}
-              className="inline-flex items-center justify-center min-h-[38px] px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-[#F5C156] border border-[#E5A93C]/80 bg-[#E5A93C]/10 hover:bg-[#E5A93C] hover:text-[#050914] transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center justify-center min-h-[36px] sm:min-h-[38px] px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-[#F5C156] border border-[#E5A93C]/80 bg-[#E5A93C]/10 hover:bg-[#E5A93C] hover:text-[#050914] transition-colors whitespace-nowrap shrink-0"
             >
               Contact
             </a>
@@ -145,7 +145,7 @@ export const Header: React.FC<HeaderProps> = ({ currentRoute, onNavigate }) => {
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-directory-drawer"
-              className="md:hidden inline-flex items-center justify-center min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 border border-white/20 bg-white/5 hover:bg-white/10 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="md:hidden inline-flex items-center justify-center min-h-[36px] px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 border border-white/20 bg-white/5 hover:bg-white/10 transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               {mobileMenuOpen ? 'Close' : 'Menu'}
             </button>

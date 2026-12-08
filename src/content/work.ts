@@ -15,6 +15,62 @@ export interface EvidenceLink {
   verificationNote: string;
 }
 
+/**
+ * Section 6 — Six-Part Evidence Ledger for every project:
+ * Distinguishes planned work, personal work, AI-assisted work, third-party tools, tested items, and work in progress.
+ */
+export interface ProjectEvidenceLedger {
+  whatIPlanned: string[];
+  whatIPersonallyCompleted: string[];
+  whatICompletedWithAiAssistance: string[];
+  whatExistingToolsProvided: string[];
+  whatHasActuallyBeenTested: string[];
+  whatIsStillBeingDeveloped: string[];
+}
+
+/**
+ * Section 2 — Two-Level Clarity Model:
+ * Level 1 (default): Simple plain-English explanation for any visitor or recruiter.
+ * Level 2 (expandable): Technical architecture, technologies, implementation decisions, and testing.
+ */
+export interface TwoLevelExplanation {
+  simpleOverview: string;
+  whyItMatters: string;
+  technicalSummary: string;
+  technologiesUsed: string[];
+}
+
+/**
+ * Section 3 — PostForge AI Five Product Decisions (with all 8 required dimensions)
+ */
+export interface ProductDecisionRecord {
+  number: 1 | 2 | 3 | 4 | 5;
+  title: string;
+  whyHeadline: string;
+  originalProblem: string;
+  decisionMade: string;
+  whyChosen: string;
+  alternativesAndLimitations: string;
+  howImplemented: string;
+  howTested: string;
+  personalContribution: string;
+  whatILearned: string;
+  verifiedStatus: 'Implemented & Tested' | 'Implemented & Actively Refined';
+}
+
+/**
+ * Section 3 — Simple Visual Product Journey:
+ * Idea → Create → Review → Approve → Schedule → Publish → Verify
+ */
+export interface ProductJourneyStep {
+  stepNumber: string;
+  stage: 'Idea' | 'Create' | 'Review' | 'Approve' | 'Schedule' | 'Publish' | 'Verify';
+  simpleSummary: string;
+  visitorBenefit: string;
+  technicalMechanism: string;
+  relatedDecisionNumber?: 1 | 2 | 3 | 4 | 5;
+}
+
 export interface CaseStudy {
   slug: string;
   title: string;
@@ -23,9 +79,16 @@ export interface CaseStudy {
   period: string;
   category: WorkCategory;
   statusLabel: string;
-  environmentType: 'Public repository & live workflow' | 'Live public demo & internship presentation' | 'Local development environment only' | 'Concept & local prototype' | 'Academic laboratory environment';
+  environmentType:
+    | 'Public repository & live workflow'
+    | 'Live public demo & internship presentation'
+    | 'Local development environment only'
+    | 'Concept & local prototype'
+    | 'Academic laboratory environment';
   openingQuestion?: string;
   summary: string;
+  twoLevel: TwoLevelExplanation;
+  evidenceLedger: ProjectEvidenceLedger;
   editorialSections: {
     problem: string[];
     personalContribution: string[];
@@ -75,10 +138,18 @@ export interface QualificationRecord {
   institution: string;
   awardingBody?: string;
   period: string;
-  kind: 'Higher Education (In Progress)' | 'Further Education Diploma' | 'Academic Lab & Training' | 'International Programme Certificate';
+  kind:
+    | 'Higher Education (In Progress)'
+    | 'Further Education Diploma'
+    | 'Academic Lab & Training'
+    | 'International Programme Certificate';
   outcomeOrStatus: string;
   details: string[];
-  verificationStatus: 'Institution record' | 'Listed on CV' | 'Listed on LinkedIn' | 'Issuer verified';
+  verificationStatus:
+    | 'Institution record'
+    | 'Listed on CV'
+    | 'Listed on LinkedIn'
+    | 'Issuer verified';
   evidenceLink?: EvidenceLink;
   relevantRoutes: ('it-support' | 'cybersecurity' | 'ai')[];
   public: boolean;
@@ -95,6 +166,176 @@ export interface MilestoneRecord {
   public: boolean; // Only feature publicly when confirmed and valuable to an employer
 }
 
+export const postForgeVisualJourney: ProductJourneyStep[] = [
+  {
+    stepNumber: '01',
+    stage: 'Idea',
+    simpleSummary: 'Start with a topic or insight worth sharing on LinkedIn.',
+    visitorBenefit: 'Keeps every post anchored to a real human idea rather than automated spam.',
+    technicalMechanism: 'Structured topic prompt and draft seed stored in application state.'
+  },
+  {
+    stepNumber: '02',
+    stage: 'Create',
+    simpleSummary: 'Draft the post with optional AI writing assistance.',
+    visitorBenefit: 'Saves time structuring the first draft while keeping the author’s voice.',
+    technicalMechanism: 'AI-assisted draft generation templates produce editable text blocks.'
+  },
+  {
+    stepNumber: '03',
+    stage: 'Review',
+    simpleSummary: 'Read and edit the draft on a clean mobile or desktop screen.',
+    visitorBenefit: 'Lets you catch tone, accuracy, or formatting issues before anything goes out.',
+    technicalMechanism: 'Mobile-friendly dashboard view holding items in a non-publishable DRAFT status.',
+    relatedDecisionNumber: 1
+  },
+  {
+    stepNumber: '04',
+    stage: 'Approve',
+    simpleSummary: 'Explicitly approve the post so it is allowed to be scheduled.',
+    visitorBenefit: 'Guarantees that unreviewed AI drafts can never publish themselves.',
+    technicalMechanism: 'Human approval gate flips state to APPROVED and records a content lock against duplicates.',
+    relatedDecisionNumber: 1
+  },
+  {
+    stepNumber: '05',
+    stage: 'Schedule',
+    simpleSummary: 'Choose when the approved post should be sent.',
+    visitorBenefit: 'Prepares posts in advance without losing track of what is waiting in the queue.',
+    technicalMechanism: 'GitHub Actions scheduled workflow (.github/workflows) reads approved queue items and prevents duplicate triggers.',
+    relatedDecisionNumber: 2
+  },
+  {
+    stepNumber: '06',
+    stage: 'Publish',
+    simpleSummary: 'Send the approved post to LinkedIn at the scheduled time.',
+    visitorBenefit: 'Separates "time reached" from "actually received by LinkedIn".',
+    technicalMechanism: 'Authenticated LinkedIn REST API request using credentials isolated in GitHub Environment Secrets.',
+    relatedDecisionNumber: 3
+  },
+  {
+    stepNumber: '07',
+    stage: 'Verify',
+    simpleSummary: 'Confirm the post actually appeared on LinkedIn and show clear status feedback.',
+    visitorBenefit: 'You know for certain whether the post is live on your feed or needs attention.',
+    technicalMechanism: 'Three-signal verification (Queue State → API HTTP Response Log → Visible Feed Check) with clear user status reporting.',
+    relatedDecisionNumber: 4
+  }
+];
+
+export const postForgeProductDecisions: ProductDecisionRecord[] = [
+  {
+    number: 1,
+    title: 'Give users control',
+    whyHeadline: 'Users should be able to review and approve content before it enters the publishing process.',
+    originalProblem:
+      'Fully automatic AI posting tools often publish drafts straight to social media without waiting for a person to read them. A single factual mistake or awkward phrase can damage a person’s reputation before they notice.',
+    decisionMade:
+      'No draft is ever allowed to enter the publishing schedule until a human has reviewed and explicitly approved it.',
+    whyChosen:
+      'AI is helpful for preparing a first draft, but a real person is responsible for every word published under their name. Putting an approval step in front of the scheduler keeps the human in charge.',
+    alternativesAndLimitations:
+      'We considered auto-publishing drafts after a countdown timer, or only requiring approval for long posts. Both alternatives still risked publishing unreviewed content if the user was busy.',
+    howImplemented:
+      'Built a mobile-friendly approval dashboard where every new post starts in a locked draft state. The scheduling workflow ignores any item that does not carry an explicit human approval status.',
+    howTested:
+      'Tested attempting to trigger the publishing workflow against unapproved drafts and confirmed the runner skips them cleanly without sending anything to LinkedIn.',
+    personalContribution:
+      'Defined the human-in-the-loop requirement, designed the approval state transitions, and connected the mobile review dashboard to the queue state.',
+    whatILearned:
+      'Automation is most valuable when it removes repetitive setup work while leaving final judgement with the user.',
+    verifiedStatus: 'Implemented & Tested'
+  },
+  {
+    number: 2,
+    title: 'Prevent unnecessary duplicate publishing',
+    whyHeadline: 'A repeated workflow should not accidentally create the same post again.',
+    originalProblem:
+      'Scheduled cloud workflows can occasionally run twice if a job is retried, a user clicks a button twice, or a timer overlaps. On LinkedIn, publishing the exact same post twice in a row looks careless and unprofessional.',
+    decisionMade:
+      'Add duplicate-protection rules so that once a post has been sent or locked for sending, a repeated workflow run cannot publish it a second time.',
+    whyChosen:
+      'Users need confidence that retrying a delayed schedule or refreshing the dashboard will never result in double-posting.',
+    alternativesAndLimitations:
+      'Relying solely on LinkedIn to reject duplicates is unreliable if timestamps or metadata differ slightly between retries. The protection had to live inside our own publishing state before the API call.',
+    howImplemented:
+      'Implemented duplicate-protection checks in the publishing workflow that inspect the item’s publication state and unique identifier before dispatching any HTTP request to LinkedIn.',
+    howTested:
+      'Deliberately ran the publishing workflow a second time against an already-processed item and verified in the logs that the duplicate guard stopped the second send before reaching the API.',
+    personalContribution:
+      'Designed the duplicate-protection rules, tested repeated-run edge cases, and verified the guard behaviour in workflow execution logs.',
+    whatILearned:
+      'Reliable automation must be safe to run more than once; preventing a duplicate action is much easier than cleaning one up after it goes public.',
+    verifiedStatus: 'Implemented & Tested'
+  },
+  {
+    number: 3,
+    title: 'Separate scheduling from successful publishing',
+    whyHeadline: 'Reaching the scheduled time does not prove that LinkedIn received the post.',
+    originalProblem:
+      'Simple scheduling tools often assume that once 9:00 AM passes, the 9:00 AM post must be "Published". In reality, a scheduled job can be delayed, an API token can expire, or a network request can fail.',
+    decisionMade:
+      'Treat "scheduled time reached" and "successfully accepted by LinkedIn" as two completely separate states.',
+    whyChosen:
+      'If a dashboard marks a failed post as "Published" just because the clock passed its scheduled time, the user has no idea that their post never went out.',
+    alternativesAndLimitations:
+      'GitHub Actions cron schedules can experience short delays during busy periods, and OAuth tokens expire periodically. A timestamp comparison alone cannot detect either issue.',
+    howImplemented:
+      'Separated the queue schedule state from the downstream API execution result. An item remains in a pending/dispatched state until the GitHub Actions workflow records a verified response from the LinkedIn API.',
+    howTested:
+      'Simulated expired or invalid API credentials during a scheduled run to confirm that the system records an explicit failure state rather than falsely marking the item published.',
+    personalContribution:
+      'Investigated real scheduling and token failures in GitHub Actions logs, separated the state transitions, and ensured API credentials were stored strictly in environment secrets.',
+    whatILearned:
+      'A clock passing a deadline is not proof of work completed; every external integration needs its own confirmation step.',
+    verifiedStatus: 'Implemented & Tested'
+  },
+  {
+    number: 4,
+    title: 'Check the visible result',
+    whyHeadline: 'A successful system response is not the same as seeing the actual post on LinkedIn.',
+    originalProblem:
+      'Even when a script finishes without crashing—or receives an initial server response—a post can still fail to appear as expected on the live feed if a payload field was malformed or visibility settings were wrong.',
+    decisionMade:
+      'Establish a three-stage verification habit: (1) Queue state, (2) API response log, and (3) Visible post actually rendered on LinkedIn.',
+    whyChosen:
+      'What matters to the user is what readers actually see on LinkedIn, not just what an internal log file says.',
+    alternativesAndLimitations:
+      'Automated scripts can read HTTP response codes (such as 201 Created), while confirming visual formatting on the live feed includes an end-to-end human or feed-level verification check.',
+    howImplemented:
+      'Structured the workflow and verification checklist around three distinct evidence checkpoints so a post is only confirmed complete after end-to-end output verification.',
+    howTested:
+      'Performed end-to-end publishing tests through the full pipeline and compared the queue record, the GitHub Actions HTTP response log, and the live rendered post on LinkedIn.',
+    personalContribution:
+      'Formulated the three-signal verification model, ran the end-to-end publication checks, and documented the verification boundaries in the repository.',
+    whatILearned:
+      'In software and cybersecurity alike, you should always check the final result at the boundary where the real user experiences it.',
+    verifiedStatus: 'Implemented & Tested'
+  },
+  {
+    number: 5,
+    title: 'Make the system understandable',
+    whyHeadline: 'Users need clear feedback when something succeeds, fails or requires attention.',
+    originalProblem:
+      'When an automated workflow fails silently in the background, a non-technical user is left guessing: "Did I forget to approve it? Did the schedule skip? Or did my LinkedIn login expire?"',
+    decisionMade:
+      'Provide clear, plain-English status feedback and straightforward recovery documentation so the user knows what succeeded, what failed, and what action to take.',
+    whyChosen:
+      'A tool is only trustworthy if the person using it can tell what is happening without digging through raw server traces.',
+    alternativesAndLimitations:
+      'Raw GitHub Actions console logs contain hundreds of lines of runner output. Surfacing clear status stages and writing plain setup guides makes troubleshooting much faster.',
+    howImplemented:
+      'Added clear status labels across the approval, scheduling, and publishing stages, wrote step-by-step setup documentation for environment secrets, and defined recovery steps for failed runs.',
+    howTested:
+      'Reviewed failure logs from deliberate misconfiguration tests to verify that the error messages clearly identify whether the fault lies in approval state, scheduling, or API authentication.',
+    personalContribution:
+      'Improved the dashboard status feedback, designed the recovery workflows for failed runs, and wrote the user setup and credential-hygiene documentation.',
+    whatILearned:
+      'Good engineering does not hide errors; it explains them clearly so anyone can fix the problem calmly.',
+    verifiedStatus: 'Implemented & Actively Refined'
+  }
+];
+
 export const caseStudies: CaseStudy[] = [
   {
     slug: 'postforge-ai',
@@ -106,27 +347,66 @@ export const caseStudies: CaseStudy[] = [
     category: 'Independent Project',
     statusLabel: 'Public code repository & end-to-end verified publishing workflow',
     environmentType: 'Public repository & live workflow',
-    openingQuestion: 'The scheduled time passed. Did the post actually publish?',
+    openingQuestion:
+      'What happens when your scheduled LinkedIn post is supposed to publish, but you cannot tell whether it actually appeared?',
     summary:
-      'An AI-assisted LinkedIn publishing system with scheduling, human approval controls, a mobile dashboard, GitHub Actions automation, API integration, duplicate protection, and end-to-end publication checks.',
+      'A human-in-the-loop LinkedIn publishing system built to solve silent scheduling failures—giving users explicit approval control, duplicate protection, and clear verification from draft to live post.',
+    twoLevel: {
+      simpleOverview:
+        'PostForge AI helps you draft, review, approve, and schedule LinkedIn posts without worrying that an unreviewed draft will publish by accident or fail silently in the background.',
+      whyItMatters:
+        'Many scheduling tools say a post is "Published" simply because the scheduled time passed. PostForge AI separates approval, scheduling, and live publication so you stay in control and know whether your post actually appeared.',
+      technicalSummary:
+        'Built with a mobile-friendly approval dashboard, duplicate-protection state guards, scheduled GitHub Actions runners (.github/workflows), isolated GitHub Environment Secrets for OAuth credentials, and three-stage verification across application queue state, LinkedIn REST API HTTP response logs, and live feed output.',
+      technologiesUsed: [
+        'Python & TypeScript',
+        'GitHub Actions (Cron Automation)',
+        'LinkedIn REST API',
+        'GitHub Environment Secrets',
+        'Idempotency & Duplicate Guards'
+      ]
+    },
+    evidenceLedger: {
+      whatIPlanned: [
+        'A publishing system where AI assists with drafting, but a human always controls approval and can verify whether a scheduled post actually appeared on LinkedIn.'
+      ],
+      whatIPersonallyCompleted: [
+        'Defined the 5 product decisions: human approval control, duplicate protection, separating schedule time from API success, checking visible feed output, and clear failure feedback.',
+        'Integrated GitHub Actions scheduling, LinkedIn API requests, environment secret configuration, and the mobile review dashboard.',
+        'Investigated real scheduling and API failures using workflow logs and repeat testing, then wrote the setup and recovery documentation.'
+      ],
+      whatICompletedWithAiAssistance: [
+        'Initial code scaffolding, UI component iteration, and draft generation templates.'
+      ],
+      whatExistingToolsProvided: [
+        'GitHub Actions provided the scheduled workflow runner and encrypted environment secret storage; LinkedIn provided the publishing REST API.'
+      ],
+      whatHasActuallyBeenTested: [
+        'Human approval gating (unapproved drafts cannot schedule), duplicate-protection locking on repeated runs, failure logging when credentials are invalid, and end-to-end live publication on LinkedIn.'
+      ],
+      whatIsStillBeingDeveloped: [
+        'Automated JSON schema validation tests for upstream LinkedIn API response changes, and a redacted static sample log bundle inside the repository documentation for offline reviewers.'
+      ]
+    },
     editorialSections: {
       problem: [
-        'Automating social publishing is easy to describe as a single button, but in practice a scheduled post can fail silently at several points: the cron schedule in GitHub Actions can drift or skip, an API credential can expire, an approval gate can be bypassed, or an HTTP response can be mistaken for a live post.',
-        'If a system marks a draft "published" simply because its scheduled time passed—or because an intermediate script exited without throwing an unhandled error—the user cannot trust the dashboard.'
+        'What happens when your scheduled LinkedIn post is supposed to publish, but you cannot tell whether it actually appeared?',
+        'In practice, a scheduled post can fail silently at several points: the timer in GitHub Actions can be delayed, an API login token can expire, a repeated run can risk sending the same post twice, or a system log can be mistaken for a live post.',
+        'If a tool marks a draft "Published" simply because its scheduled time passed, the user cannot trust what they see on screen.'
       ],
       personalContribution: [
-        'Defined the system requirements around human-in-the-loop publishing: drafts require explicit approval before entering the publication queue, with duplicate protection to prevent repeated posting.',
-        'Integrated GitHub Actions scheduling, LinkedIn API requests, and a mobile-friendly dashboard for reviewing drafts and checking status.',
-        'Investigated publishing, scheduling, and deployment failures using workflow error logs, configuration checks, and repeat testing to isolate causes and confirm fixes.',
-        'Improved approval controls, recovery workflows for failed runs, and user setup documentation, with close attention to keeping API credentials in environment secrets rather than committed files.'
+        'Defined the product rules around human control: every draft requires explicit human review and approval before entering the publishing queue.',
+        'Engineered duplicate protection so a retried or repeated workflow cannot publish the same post twice.',
+        'Integrated GitHub Actions scheduling, LinkedIn API requests, and a mobile-friendly dashboard while keeping all API credentials isolated in environment secrets.',
+        'Investigated scheduling, API, and deployment failures using workflow logs and repeat testing to separate queue state, API response logs, and visible publication.'
       ],
       howChecked: [
-        'Treated three signals as separate pieces of evidence: (1) a queued item waiting in the application state, (2) a successful HTTP response returned by the publishing API during a GitHub Actions run, and (3) a visible post actually rendered on LinkedIn.',
-        'Tested failure cases deliberately—checking what the logs record when configuration values or tokens are invalid, verifying that duplicate-protection logic stops a second run from re-sending the same post, and confirming end-to-end publication on a real target output.'
+        'Treated three signals as separate pieces of evidence: (1) an approved item waiting in the queue, (2) a verified HTTP response recorded by the publishing API during a GitHub Actions run, and (3) a visible post actually rendered on LinkedIn.',
+        'Tested failure cases deliberately—checking what the logs record when tokens are invalid, verifying that duplicate-protection stops a second run from re-sending the same post, and confirming end-to-end publication on a real target feed.'
       ],
       inspectableEvidence: [
         'Public GitHub repository (SalamCircle/postforge-ai) containing the application code, GitHub Actions workflows, duplicate-protection logic, and setup documentation.',
-        'Explanatory three-stage verification diagram on this page illustrating how queue state, API response logs, and visible publication are checked separately.'
+        'Interactive 7-step product journey and 5 product decision breakdowns on this page, with an optional technical architecture diagram for developers.'
       ],
       whatToImprove: [
         'Add automated schema validation tests for every external API response payload so unexpected upstream field changes fail fast with a clear diagnostic message.',
@@ -142,7 +422,7 @@ export const caseStudies: CaseStudy[] = [
       'A queued item, a 200 OK API log, and a visible published post are three different pieces of evidence. Public repository destination verified (HTTP 200) on 2 December 2026.',
     evidenceLinks: [
       {
-        label: 'Inspect the public code',
+        label: 'Inspect the public code on GitHub',
         url: 'https://github.com/SalamCircle/postforge-ai',
         external: true,
         verifiedDate: '2 December 2026',
@@ -161,9 +441,45 @@ export const caseStudies: CaseStudy[] = [
     category: 'Paid Internship',
     statusLabel: 'Completed paid internship with two live web prototypes',
     environmentType: 'Live public demo & internship presentation',
-    openingQuestion: 'How do you turn a team brief and budget into a working prototype before the presentation deadline?',
+    openingQuestion:
+      'How do you turn a team brief and budget into a working prototype before the presentation deadline?',
     summary:
-      'During a paid internship with EY Smart Futures, my teams worked on business ideas, budgets, and professional presentations. I built and deployed the EcoGlow website during a one-day team challenge and contributed to the MealMind prototype during a separate four-hour team challenge.',
+      'During a paid internship with EY Smart Futures in Manchester, I worked in teams on business concepts, budgets, and presentations—building and deploying live web prototypes under strict one-day (EcoGlow) and four-hour (MealMind) deadlines.',
+    twoLevel: {
+      simpleOverview:
+        'Instead of presenting only slide decks during our EY internship challenges, I built and published two working websites—EcoGlow in one day and MealMind in four hours—so the audience could try the ideas live.',
+      whyItMatters:
+        'Shows the ability to collaborate under real commercial deadlines, align a digital product with a team budget, and deliver a working result before a live presentation.',
+      technicalSummary:
+        'Responsive front-end web prototypes built and deployed to live public URLs on Netlify within 1-day and 4-hour sprint windows, tested across mobile and desktop viewports prior to stakeholder presentations.',
+      technologiesUsed: [
+        'HTML5 & Responsive CSS',
+        'JavaScript Interactive UI',
+        'Netlify Production Deployment',
+        'Rapid Team Sprint Delivery'
+      ]
+    },
+    evidenceLedger: {
+      whatIPlanned: [
+        'Pair our team business and budget presentations with live, clickable web prototypes that EY staff could inspect during the pitch.'
+      ],
+      whatIPersonallyCompleted: [
+        'Built and deployed the EcoGlow web prototype within a single-day team challenge.',
+        'Collaborated with a newly formed team in a four-hour challenge to build and present the MealMind prototype.'
+      ],
+      whatICompletedWithAiAssistance: [
+        'Rapid copy refinement and UI layout ideation during the timed sprint windows.'
+      ],
+      whatExistingToolsProvided: [
+        'Netlify provided static web hosting and instant public HTTPS deployment.'
+      ],
+      whatHasActuallyBeenTested: [
+        'Both live URLs (ecoglow1.netlify.app and mealmind1.netlify.app) were tested during the live EY presentations and re-verified HTTP 200 on 2 December 2026.'
+      ],
+      whatIsStillBeingDeveloped: [
+        'These remain preserved internship sprint prototypes; a production version would add full keyboard form validation and automated unit tests.'
+      ]
+    },
     editorialSections: {
       problem: [
         'In short internship challenges—one lasting a single day (EcoGlow) and another lasting four hours with a newly formed team (MealMind)—teams often spend all their time on slide decks and run out of time to show a working digital product.',
@@ -216,9 +532,44 @@ export const caseStudies: CaseStudy[] = [
     category: 'Independent Project',
     statusLabel: 'Local development environment (not publicly deployed)',
     environmentType: 'Local development environment only',
-    openingQuestion: 'Why did the application refuse to connect when the Docker container reported it was running?',
+    openingQuestion:
+      'Why did the application refuse to connect when the Docker container reported it was running?',
     summary:
-      'An independent development project built in a local environment using PostgreSQL, Prisma ORM, and Docker—used as practical training in diagnosing database authentication, container networking, and environment variable mismatches.',
+      'An independent local development project using PostgreSQL, Prisma ORM, and Docker—used as hands-on training in diagnosing database login errors, container port conflicts, and configuration mismatches.',
+    twoLevel: {
+      simpleOverview:
+        'A local software project where I practised setting up a database inside a container and diagnosing step by step why an application fails to connect even when the database appears to be running.',
+      whyItMatters:
+        'In real IT and engineering work, fixing a fault calmly means checking logs, ports, and login details one by one rather than guessing or changing three settings at once.',
+      technicalSummary:
+        'Local PostgreSQL instance running in Docker connected to a Node/TypeScript application via Prisma ORM. Diagnosed container readiness vs. process status (`docker logs`), host port collisions (`5432:5432`), and `.env` / `DATABASE_URL` authentication mismatches.',
+      technologiesUsed: [
+        'PostgreSQL',
+        'Prisma ORM',
+        'Docker & Docker Compose',
+        'Environment Variable Diagnostics'
+      ]
+    },
+    evidenceLedger: {
+      whatIPlanned: [
+        'Configure a local relational database stack using Docker, PostgreSQL, and Prisma ORM to practise structured database troubleshooting.'
+      ],
+      whatIPersonallyCompleted: [
+        'Configured the local Docker and PostgreSQL environment, traced connection and authentication errors through container logs, and verified schema migrations locally.'
+      ],
+      whatICompletedWithAiAssistance: [
+        'Initial Prisma schema boilerplate and Docker command syntax look-ups.'
+      ],
+      whatExistingToolsProvided: [
+        'Docker Desktop provided container runtime isolation; PostgreSQL and Prisma ORM provided the database engine and schema client.'
+      ],
+      whatHasActuallyBeenTested: [
+        'Local container readiness checks, port-mapping verification, credential alignment across `.env` files, and local Prisma query execution.'
+      ],
+      whatIsStillBeingDeveloped: [
+        'Packaging a minimal, reproducible `docker-compose.yml` teaching repository so visitors can inspect the diagnostic scenarios publicly.'
+      ]
+    },
     editorialSections: {
       problem: [
         'When setting up a relational database with PostgreSQL inside Docker and connecting through Prisma ORM locally, a running container does not guarantee that the application can authenticate or migrate schemas.',
@@ -254,9 +605,44 @@ export const caseStudies: CaseStudy[] = [
     category: 'Academic Lab',
     statusLabel: 'Academic labs in progress (Year 1 started September 2026)',
     environmentType: 'Academic laboratory environment',
-    openingQuestion: 'How do you verify that a network path is reachable and remote administration is encrypted?',
+    openingQuestion:
+      'How do you verify that a network path is reachable and remote administration is encrypted?',
     summary:
-      'Academic networking and defensive threat detection labs completed as part of my FdSc Cyber Security degree at UCEN Manchester, using Cisco Packet Tracer for IP connectivity checks, routing verification, and SSH configuration.',
+      'Academic networking and defensive threat detection labs completed during Year 1 of my FdSc Cyber Security degree at UCEN Manchester, using Cisco Packet Tracer to test network connections and secure remote device logins.',
+    twoLevel: {
+      simpleOverview:
+        'Hands-on university cybersecurity labs where I configure simulated routers and switches, replace insecure plain-text logins with encrypted SSH connections, and test network paths step by step.',
+      whyItMatters:
+        'Securing real organisations starts with basic discipline: never leave network equipment open to unencrypted logins, and always test that security rules actually block unauthorized access.',
+      technicalSummary:
+        'Cisco IOS configuration in Cisco Packet Tracer: domain configuration, RSA cryptographic key generation (`crypto key generate rsa`), local authentication, VTY line restriction (`transport input ssh`), interface state verification (`show ip interface brief`), and multi-subnet `ping`/`tracert` fault isolation.',
+      technologiesUsed: [
+        'Cisco Packet Tracer',
+        'Cisco IOS CLI',
+        'SSHv2 & VTY Hardening',
+        'IPv4 Subnetting & Routing Diagnostics'
+      ]
+    },
+    evidenceLedger: {
+      whatIPlanned: [
+        'Build practical network security and fault-isolation skills through my FdSc Cyber Security degree labs at UCEN Manchester.'
+      ],
+      whatIPersonallyCompleted: [
+        'Configured simulated routers, switches, VLANs, and SSHv2 remote management in Cisco Packet Tracer, and ran step-by-step IP connectivity checks.'
+      ],
+      whatICompletedWithAiAssistance: [
+        'Reviewing networking concepts and summarising study notes outside laboratory assessments.'
+      ],
+      whatExistingToolsProvided: [
+        'Cisco Networking Academy and UCEN Manchester provided the laboratory curriculum and Cisco Packet Tracer simulation environment.'
+      ],
+      whatHasActuallyBeenTested: [
+        'Interface `up/up` verification, subnet gateway reachability, authenticated SSHv2 remote login, and rejection of unencrypted Telnet on VTY lines.'
+      ],
+      whatIsStillBeingDeveloped: [
+        'Ongoing Year 1 and Year 2 FdSc Cyber Security modules (expected completion 2028), adding public-safe exported lab checklists as coursework progresses.'
+      ]
+    },
     editorialSections: {
       problem: [
         'In network administration and defensive cybersecurity, assuming a topology works because cables are connected in a diagram leads to missed misconfigurations. Administrators also need encrypted remote management (SSH) rather than plaintext administration.'
@@ -300,9 +686,44 @@ export const caseStudies: CaseStudy[] = [
     category: 'Independent Project',
     statusLabel: 'Independent wholesale website concept & prototype',
     environmentType: 'Concept & local prototype',
-    openingQuestion: 'How do you keep wholesale carton pricing, draft quotations, and catalogue administration structured and predictable?',
+    openingQuestion:
+      'How do you keep wholesale carton pricing, draft quotations, and catalogue administration structured and predictable?',
     summary:
-      'An independent wholesale website concept involving structured product catalogues, carton pricing, draft quotations, reseller-margin calculations, and administration workflows.',
+      'An independent wholesale website concept focusing on clear carton pricing, draft trade quotations, reseller-margin calculations, and structured catalogue administration.',
+    twoLevel: {
+      simpleOverview:
+        'A concept website for wholesale trade where products are sold in multi-unit cartons rather than single items, helping buyers build accurate draft quotes without pricing confusion.',
+      whyItMatters:
+        'Demonstrates how to design clear business interfaces and test pricing calculations carefully so layout updates never break underlying numbers.',
+      technicalSummary:
+        'TypeScript and React component architecture modelling carton quantities, unit-to-carton multipliers, reseller margin arithmetic, and no-regression build/type verification.',
+      technologiesUsed: [
+        'TypeScript & React',
+        'Carton & Margin Arithmetic',
+        'Structured Catalogue State',
+        'Responsive Layout Testing'
+      ]
+    },
+    evidenceLedger: {
+      whatIPlanned: [
+        'Design a clean wholesale catalogue and quotation concept that handles carton quantities and reseller margins predictably.'
+      ],
+      whatIPersonallyCompleted: [
+        'Designed the catalogue structure, draft quotation flow, carton-pricing presentation, and administration views, and verified pricing maths against test inputs.'
+      ],
+      whatICompletedWithAiAssistance: [
+        'UI component scaffolding and layout iteration.'
+      ],
+      whatExistingToolsProvided: [
+        'React, TypeScript, and Vite provided the front-end component framework and type-checking build pipeline.'
+      ],
+      whatHasActuallyBeenTested: [
+        'Carton and reseller-margin calculations against test quotation inputs, responsive desktop/mobile navigation alignment, and TypeScript build integrity.'
+      ],
+      whatIsStillBeingDeveloped: [
+        'Publishing a standalone interactive quotation calculator demo with unit-tested pricing rules.'
+      ]
+    },
     editorialSections: {
       problem: [
         'Wholesale ordering differs from single-item retail: buyers need clear carton quantities, structured product catalogues, draft quotation summaries, and administration views that keep pricing rules consistent.'
